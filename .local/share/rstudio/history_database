@@ -843,3 +843,840 @@
 1663838965932:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_1))
 1663838968816:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_1)) %>% view()
 1663838978121:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% view()
+1663839106062:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% view()
+1663839184447:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & !is.na(Kod.fMRI.2)) %>% view()
+1663839190891:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & is.na(Kod.fMRI.2)) %>% view()
+1663839212682:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & is.na(Kod.fMRI.1)) %>% view()
+1663839226300:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & is.na(Kod.fMRI1)) %>% view()
+1663839241618:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% view()
+1663839328891:pre.sc.data.to.MRI %>% nrow()
+1663839338087:2/76
+1663839400133:nrow(pre.sc.data.to.MRI)/2
+1663839407540:nrow(pre.sc.data.to.MRI)
+1663839412931:ě/nrow(pre.sc.data.to.MRI)
+1663839416691:2/nrow(pre.sc.data.to.MRI)
+1663839457640:# however there were only 2 particpants with missing TEQ values who also underwent MRI scaning.
+1663839457643:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% nrow()
+1663839461245:teq.mis.with.MRI
+1663839466190:teq.mis.with.MRI/nrow(pre.sc.data.to.MRI)
+1663839559084:teq.mis.with.MRI %>% view()
+1663839568189:pre.sc.data.to.MRI %>% view()
+1663839641540:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)
+1663839642913:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1))
+1663839644998:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1))
+1663839648862:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% nrow()
+1663839684766:# so when filering partipants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663839684771:pre.sc.data.to.MRI %>% filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% nrow()
+1663839703213:# however there were only 2 particpants with missing TEQ values who also underwent MRI scaning.
+1663839703214:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% nrow()
+1663839705964:# This is less then 3% of all particpants, so imputation of missing data is not adequate
+1663839705965:teq.mis.with.MRI/nrow(pre.sc.data.to.MRI)
+1663839794509:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% nrow()
+1663839825620:# therefore, missing observations were removed listwise:
+1663839825622:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & !is.na(Kod.fMRI1))
+1663839835511:# therefore, missing observations were removed listwise:
+1663839835514:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% view()
+1663839854754:# therefore, missing observations were removed listwise:
+1663839854755:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & is.na(Kod.fMRI1)) %>% view()
+1663839866314:# therefore, missing observations were removed listwise:
+1663839866317:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16) & is.na(Kod.fMRI1)) %>% view()
+1663840250908:67/4
+1663840594685:# na values screening
+1663840594686:#......................
+1663840594687:# there are 4 participants with all TEQ items missing
+1663840594688:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+1663840594908:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_16)) %>% nrow()
+1663840601069:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_16)) %>% nrow()
+1663840601377:# This is less then 3% of all participants, so imputation of missing data is not adequate
+1663840601380:teq.mis.with.MRI/nrow(pre.sc.data.to.MRI)
+1663840610667:teq.mis.with.MRI
+1663840615300:nrow(pre.sc.data.to.MRI)
+1663840646325:# This is less then6 % of all participants, so imputation of missing data is not adequate
+1663840646326:teq.mis.with.MRI/nrow(pre.sc.data.to.MRI)
+1663840672329:# na values screening
+1663840672331:#......................
+1663840672332:# there are 4 participants with all TEQ items missing
+1663840672333:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+1663840672796:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_16)) %>% nrow()
+1663840673637:# This is less then6 % of all participants, so imputation of missing data does not seem to be necessary
+1663840673639:teq.mis.with.MRI/nrow(pre.sc.data.to.MRI)
+1663840691328:# This is less then6 % of all participants, so imputation of missing data does not seem to be necessary
+1663840691329:percent.teq.miss <- round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI))
+1663840695357:percent.teq.miss
+1663840703963:# This is less then6 % of all participants, so imputation of missing data does not seem to be necessary
+1663840703966:percent.teq.miss <- round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI), digits = 2)
+1663840704232:percent.teq.miss
+1663840748267:# This is less then 6 % of all participants, so imputation of missing data does not seem to be necessary
+1663840748270:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI), digits = 2) * 100)
+1663840748599:percent.teq.miss
+1663840810039:# therefore, missing observations were removed listwise:
+1663840810039:pre.sc.data.to.MRI %>% filter(is.na(TEQ_16)) %>% view()
+1663840835610:# therefore, missing observations were removed listwise:
+1663840835613:pre.sc.data.to.MRI <- pre.sc.data.to.MRI %>%
+1663840835614:filter(is.na(TEQ_16))
+1663840843783:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663840843786:pre.sc.data.to.MRI %>% nrow(pre.sc.data.to.MRI)
+1663840850251:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663840850254:pre.sc.data.to.MRI %>% nrow()
+1663850762367:# quality control based on age can not be done because the item "age" is missing in the data
+1663850762368:# only speeders are possible
+1663850762370:# this command do the same job as full_join with multiple datasets
+1663850762371:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE), all = TRUE), all = T)
+1663850762371:# however, when codes are duplicated, it preservers them on a separate rows
+1663850762372:# when the code is added, there are no duplicated codes but .x and .y suffix is added to columns
+1663850762373:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE,by = "code"), all = TRUE,by = "code"),
+1663850762374:# all = T, by = "code")
+1663850762375:# similar problems are present in dplyr in fact dplyr preserves larger number of duplicated codes compared with "merge" from base R
+1663850762376:# data.to.mri.std.raw.1=full_join(fmri.std,oxy.std)
+1663850762376:# data.to.mri.std.raw.2=full_join(sp.hlth.std,intro.std)
+1663850762377:# data.to.mri.std.raw = full_join(data.to.mri.std.raw.1, data.to.mri.std.raw.2)
+1663850762378:# what we need is to merge two datasets by "code" variable and replace NAs with values from another dataset in the same columns which is done by the following function exported from coalesce_join script. This function was developed by https://alistaire.rbind.io/blog/coalescing-joins/
+1663850762379:# example
+1663850762380:# poks1=coalesce_join(x = fmri.std, y = oxy.std, by = "code")
+1663850762380:# poks2=coalesce_join(x = sp.hlth.std, y = intro.std, by = "code")
+1663850762381:# poks=coalesce_join(x = poks1, y = poks2, by = "code")
+1663850762382:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663850762382:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663850762384:# after this function is runned, it will replace NAs with values from another merging dataset. When conflicts (merging two different existing values into one) occurs, than it will keep vale from datset placed behind "x". Thus in our example, when x = pokus.2, coalence_join will fovourize values from pokus2 dataset in case of a conflict.
+1663850762385:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663850762385:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663850762387:# To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.
+1663850762388:# variable HSES has nonly two obertations, thus there is no need to have it in analysis
+1663850762389:fmri.std.sel = fmri.std %>%
+1663850762389:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663850762390:"narodnost","questionnaire_finished","questionnaire_finished","duration")))
+1663850762426:oxy.std.sel = oxy.std %>%
+1663850762427:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663850762428:"narodnost","questionnaire_finished","questionnaire_finished","duration")))
+1663850762451:source("coalesce_join.R")
+1663850762454:# merging datasets togather
+1663850762455:data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
+1663850766738:###########################################################################################xxx[[]]
+1663850766740:# joining data togather
+1663850766741:pre.sc.data.to.MRI <- full_join(
+1663850766742:data.to.mri.std.raw, excel.dat,
+1663850766742:by=c("code")
+1663850766743:)
+1663850766748:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663850766749:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>%
+1663850766750:filter(!is.na(source)) %>%
+1663850766751:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663850766763:#......................................................................
+1663850766764:# Description of respondents exclusion
+1663850766765:#......................................................................
+1663850766766:# there is 4 participants who do not have any TEQ data present
+1663850766767:# TEQ 15
+1663850766768:pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% summary()
+1663850766779:# na values screening
+1663850766780:#......................
+1663850766780:# there are 4 participants with all TEQ items missing
+1663850766781:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+1663850766785:teq.mis.with.MRI <- pre.sc.data.to.MRI %>% filter(is.na(TEQ_16)) %>% nrow()
+1663850766799:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663850766800:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI), digits = 2) * 100)
+1663850766801:percent.teq.miss
+1663850766802:# therefore, missing observations were removed listwise:
+1663850766803:pre.sc.data.to.MRI <- pre.sc.data.to.MRI %>%
+1663850766804:filter(!is.na(TEQ_16))
+1663850766808:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663850766809:pre.sc.data.to.MRI %>% nrow()
+1663850766810:#......................................................................
+1663850766810:# exporting only relevant data for the TEQ structural study 22.9.2022
+1663850766812:# there were removed those respondents, who did not fill a single TEQ item (n = 1) and respondents who did not have fMRI code (n=2)
+1663850766812:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>%
+1663850766813:filter(!code %in% c("RGCB",
+1663850766814:"RICHARD",
+1663850766814:"BRTJ")) # 3430B
+1663850766819:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663850766819:rename(Gender = sex,
+1663850766820:Family_status = marital_status,
+1663850766821:Nationality = narodnost,
+1663850766821:Education = education,
+1663850766822:Religiosity = faith) %>%
+1663850766822:mutate(Gender = recode_factor(Gender,
+1663850766823:"1" = "Male",
+1663850766824:"0" = "Female"),
+1663850766824:Family_status = recode_factor(Family_status,
+1663850766825:"1"= "Not married",
+1663850766825:"2"= "Married",
+1663850766826:"3" = "Not married", # previously: "Divorced";
+1663850766827:"4"= "Not married", # previously coded as Widow
+1663850766828:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663850766828:Education = recode_factor(Education,
+1663850766829:"1" = "High school or lower", # previously: "Basic school"
+1663850766830:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663850766831:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663850766831:"4" = "University"),
+1663850766832:Nationality = recode_factor(Nationality,
+1663850766833:"a" = "Czech",
+1663850766833:"b" = "Slovak",
+1663850766834:"c" = "Other"),
+1663850766834:Religiosity = recode_factor(Religiosity,
+1663850766835:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663850766835:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663850766836:"3"="No, I am not religious",
+1663850766837:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663850766838:across(starts_with("TEQ"), ~ as.numeric(.)),
+1663850766838:TEQ = rowMeans(across(starts_with("TEQ"))),
+1663850766839:church = as_factor(church)
+1663850766839:)
+1663850774605:# na values screening
+1663850774608:#......................
+1663850774609:# there are 4 participants with all TEQ items missing
+1663850774610:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+1663850779423:# there is 4 participants who do not have any TEQ data present
+1663850779426:# TEQ 15
+1663850779428:pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% summary()
+1663850782939:# na values screening
+1663850782942:#......................
+1663850782943:# there are 4 participants with all TEQ items missing
+1663850782944:pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+1663850789892:# na values screening
+1663850789895:#......................
+1663850789896:# there are 4 participants with all TEQ items missing
+1663850789897:pre.sc.data.to.MRI %>% filter(is.na("TEQ_16")) %>% nrow
+1663850797275:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663850797278:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI), digits = 2) * 100)
+1663850797899:percent.teq.miss
+1663850799359:# therefore, missing observations were removed listwise:
+1663850799360:pre.sc.data.to.MRI <- pre.sc.data.to.MRI %>%
+1663850799361:filter(!is.na(TEQ_16))
+1663850802102:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663850802108:pre.sc.data.to.MRI %>% nrow()
+1663850884555:# quality control based on age can not be done because the item "age" is missing in the data
+1663850884558:# only speeders are possible
+1663850884559:# this command do the same job as full_join with multiple datasets
+1663850884560:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE), all = TRUE), all = T)
+1663850884561:# however, when codes are duplicated, it preservers them on a separate rows
+1663850884562:# when the code is added, there are no duplicated codes but .x and .y suffix is added to columns
+1663850884563:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE,by = "code"), all = TRUE,by = "code"),
+1663850884563:# all = T, by = "code")
+1663850884564:# similar problems are present in dplyr in fact dplyr preserves larger number of duplicated codes compared with "merge" from base R
+1663850884565:# data.to.mri.std.raw.1=full_join(fmri.std,oxy.std)
+1663850884566:# data.to.mri.std.raw.2=full_join(sp.hlth.std,intro.std)
+1663850884567:# data.to.mri.std.raw = full_join(data.to.mri.std.raw.1, data.to.mri.std.raw.2)
+1663850884568:# what we need is to merge two datasets by "code" variable and replace NAs with values from another dataset in the same columns which is done by the following function exported from coalesce_join script. This function was developed by https://alistaire.rbind.io/blog/coalescing-joins/
+1663850884569:# example
+1663850884570:# poks1=coalesce_join(x = fmri.std, y = oxy.std, by = "code")
+1663850884571:# poks2=coalesce_join(x = sp.hlth.std, y = intro.std, by = "code")
+1663850884572:# poks=coalesce_join(x = poks1, y = poks2, by = "code")
+1663850884573:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663850884573:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663850884575:# after this function is runned, it will replace NAs with values from another merging dataset. When conflicts (merging two different existing values into one) occurs, than it will keep vale from datset placed behind "x". Thus in our example, when x = pokus.2, coalence_join will fovourize values from pokus2 dataset in case of a conflict.
+1663850884576:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663850884576:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663850884577:# To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.
+1663850884579:# variable HSES has nonly two obertations, thus there is no need to have it in analysis
+1663850884579:fmri.std.sel = fmri.std %>%
+1663850884580:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663850884580:"narodnost","questionnaire_finished","questionnaire_finished","duration")))
+1663850884593:oxy.std.sel = oxy.std %>%
+1663850884594:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663850884595:"narodnost","questionnaire_finished","questionnaire_finished","duration")))
+1663850884610:source("coalesce_join.R")
+1663850884612:# merging datasets togather
+1663850884613:data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
+1663850888798:###########################################################################################xxx[[]]
+1663850888800:# joining data togather
+1663850888801:pre.sc.data.to.MRI <- full_join(
+1663850888802:data.to.mri.std.raw, excel.dat,
+1663850888803:by=c("code")
+1663850888803:)
+1663850888808:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663850888809:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663850888810:filter(!is.na(source)) %>%
+1663850888810:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663850888822:#......................................................................
+1663850888823:# Description of respondents exclusion
+1663850888823:#......................................................................
+1663850888825:# there is 4 participants who do not have any TEQ data present
+1663850888826:# TEQ 15
+1663850888827:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663850888848:# na values screening
+1663850888849:#......................
+1663850888850:# there are 4 participants with all TEQ items missing
+1663850888850:pre.sc.data.to.MRI.with.na %>% filter(is.na("TEQ_16")) %>% nrow
+1663850888854:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663850888858:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663850888859:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+1663850888859:percent.teq.miss
+1663850888861:# therefore, missing observations were removed listwise:
+1663850888862:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.with.na %>%
+1663850888863:filter(!is.na(TEQ_16))
+1663850888867:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663850888868:pre.sc.data.to.MRI %>% nrow()
+1663850888868:#......................................................................
+1663850888869:# exporting only relevant data for the TEQ structural study 22.9.2022
+1663850888871:# there were removed those respondents, who did not fill a single TEQ item (n = 1) and respondents who did not have fMRI code (n=2)
+1663850888871:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>%
+1663850888872:filter(!code %in% c("RGCB",
+1663850888873:"RICHARD",
+1663850888874:"BRTJ")) # 3430B
+1663850888879:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663850888879:rename(Gender = sex,
+1663850888880:Family_status = marital_status,
+1663850888881:Nationality = narodnost,
+1663850888882:Education = education,
+1663850888883:Religiosity = faith) %>%
+1663850888883:mutate(Gender = recode_factor(Gender,
+1663850888884:"1" = "Male",
+1663850888885:"0" = "Female"),
+1663850888886:Family_status = recode_factor(Family_status,
+1663850888888:"1"= "Not married",
+1663850888888:"2"= "Married",
+1663850888889:"3" = "Not married", # previously: "Divorced";
+1663850888890:"4"= "Not married", # previously coded as Widow
+1663850888891:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663850888892:Education = recode_factor(Education,
+1663850888892:"1" = "High school or lower", # previously: "Basic school"
+1663850888893:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663850888894:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663850888895:"4" = "University"),
+1663850888896:Nationality = recode_factor(Nationality,
+1663850888897:"a" = "Czech",
+1663850888897:"b" = "Slovak",
+1663850888898:"c" = "Other"),
+1663850888899:Religiosity = recode_factor(Religiosity,
+1663850888900:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663850888900:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663850888901:"3"="No, I am not religious",
+1663850888902:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663850888902:across(starts_with("TEQ"), ~ as.numeric(.)),
+1663850888903:TEQ = rowMeans(across(starts_with("TEQ"))),
+1663850888904:church = as_factor(church)
+1663850888904:)
+1663850893920:# joining data togather
+1663850893923:pre.sc.data.to.MRI <- full_join(
+1663850893925:data.to.mri.std.raw, excel.dat,
+1663850893926:by=c("code")
+1663850893927:)
+1663850894685:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663850894688:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663850894689:filter(!is.na(source)) %>%
+1663850894690:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663850895415:# there is 4 participants who do not have any TEQ data present
+1663850895417:# TEQ 15
+1663850895418:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663850897408:# na values screening
+1663850897411:#......................
+1663850897412:# there are 4 participants with all TEQ items missing
+1663850897414:pre.sc.data.to.MRI.with.na %>% filter(is.na("TEQ_16")) %>% nrow
+1663850898045:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663850902295:# na values screening
+1663850902298:#......................
+1663850902299:# there are 4 participants with all TEQ items missing
+1663850902300:pre.sc.data.to.MRI.with.na %>% filter(is.na("TEQ_16")) %>% nrow
+1663850915730:# joining data togather
+1663850915731:pre.sc.data.to.MRI <- full_join(
+1663850915732:data.to.mri.std.raw, excel.dat,
+1663850915733:by=c("code")
+1663850915733:)
+1663850916674:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663850916675:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663850916676:filter(!is.na(source)) %>%
+1663850916677:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663850917508:# there is 4 participants who do not have any TEQ data present
+1663850917512:# TEQ 15
+1663850917513:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663850918419:# na values screening
+1663850918420:#......................
+1663850918421:# there are 4 participants with all TEQ items missing
+1663850918423:pre.sc.data.to.MRI.with.na %>% filter(is.na("TEQ_16")) %>% nrow
+1663850926680:pre.sc.data.to.MRI.with.na %>% filter(is.na("TEQ_16"))
+1663850935298:# na values screening
+1663850935299:#......................
+1663850935300:# there are 4 participants with all TEQ items missing
+1663850935302:pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow
+1663850940979:# na values screening
+1663850940982:#......................
+1663850940983:# there are 4 participants with all TEQ items missing
+1663850940984:pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow
+1663850941485:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663850944187:teq.mis.with.MRI
+1663850945668:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663850945669:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+1663850946043:percent.teq.miss
+1663850952689:# therefore, missing observations were removed listwise:
+1663850952692:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.with.na %>%
+1663850952694:filter(!is.na(TEQ_16))
+1663850953629:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663850953632:pre.sc.data.to.MRI %>% nrow()
+1663850964063:pre.sc.data.to.MRI.with.na %>% nrow()
+1663850971632:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663850971635:pre.sc.data.to.MRI %>% nrow()
+1663851001298:pre.sc.data.to.MRI
+1663851040736:#......................................................................
+1663851040739:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663851040740:rename(Gender = sex,
+1663851040740:Family_status = marital_status,
+1663851040741:Nationality = narodnost,
+1663851040742:Education = education,
+1663851040742:Religiosity = faith) %>%
+1663851040743:mutate(Gender = recode_factor(Gender,
+1663851040744:"1" = "Male",
+1663851040744:"0" = "Female"),
+1663851040745:Family_status = recode_factor(Family_status,
+1663851040746:"1"= "Not married",
+1663851040747:"2"= "Married",
+1663851040747:"3" = "Not married", # previously: "Divorced";
+1663851040748:"4"= "Not married", # previously coded as Widow
+1663851040749:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663851040749:Education = recode_factor(Education,
+1663851040750:"1" = "High school or lower", # previously: "Basic school"
+1663851040751:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663851040751:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663851040752:"4" = "University"),
+1663851040752:Nationality = recode_factor(Nationality,
+1663851040753:"a" = "Czech",
+1663851040753:"b" = "Slovak",
+1663851040754:"c" = "Other"),
+1663851040755:Religiosity = recode_factor(Religiosity,
+1663851040755:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663851040756:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663851040757:"3"="No, I am not religious",
+1663851040758:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663851040758:TEQ = rowSums(across(starts_with("TEQ"))),
+1663851040759:church = as_factor(church)
+1663851040760:)
+1663851065490:pre.sc.data.to.MRI$status %>% table
+1663851109808:pre.sc.data.to.MRI %>% filter(status == "SPEEDER")
+1663851115481:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% view()
+1663851142403:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% view()
+1663851187715:pre.sc.data.to.MRI$duration
+1663851195648:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% select(duration)
+1663851204869:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% view()
+1663851441091:pre.sc.data.to.MRI$status %>% table
+1663851498411:# quality control based on age can not be done because the item "age" is missing in the data
+1663851498412:# only speeders are possible
+1663851498414:# this command do the same job as full_join with multiple datasets
+1663851498415:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE), all = TRUE), all = T)
+1663851498416:# however, when codes are duplicated, it preservers them on a separate rows
+1663851498417:# when the code is added, there are no duplicated codes but .x and .y suffix is added to columns
+1663851498418:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE,by = "code"), all = TRUE,by = "code"),
+1663851498419:# all = T, by = "code")
+1663851498420:# similar problems are present in dplyr in fact dplyr preserves larger number of duplicated codes compared with "merge" from base R
+1663851498421:# data.to.mri.std.raw.1=full_join(fmri.std,oxy.std)
+1663851498421:# data.to.mri.std.raw.2=full_join(sp.hlth.std,intro.std)
+1663851498422:# data.to.mri.std.raw = full_join(data.to.mri.std.raw.1, data.to.mri.std.raw.2)
+1663851498423:# what we need is to merge two datasets by "code" variable and replace NAs with values from another dataset in the same columns which is done by the following function exported from coalesce_join script. This function was developed by https://alistaire.rbind.io/blog/coalescing-joins/
+1663851498425:# example
+1663851498425:# poks1=coalesce_join(x = fmri.std, y = oxy.std, by = "code")
+1663851498426:# poks2=coalesce_join(x = sp.hlth.std, y = intro.std, by = "code")
+1663851498427:# poks=coalesce_join(x = poks1, y = poks2, by = "code")
+1663851498428:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663851498429:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663851498431:# after this function is runned, it will replace NAs with values from another merging dataset. When conflicts (merging two different existing values into one) occurs, than it will keep vale from datset placed behind "x". Thus in our example, when x = pokus.2, coalence_join will fovourize values from pokus2 dataset in case of a conflict.
+1663851498432:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663851498432:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663851498434:# To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.
+1663851498434:# variable HSES has nonly two obertations, thus there is no need to have it in analysis
+1663851498435:fmri.std.sel = fmri.std %>%
+1663851498435:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663851498436:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663851498450:oxy.std.sel = oxy.std %>%
+1663851498451:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663851498451:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663851498466:source("coalesce_join.R")
+1663851498468:# merging datasets togather
+1663851498469:data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
+1663851503039:###########################################################################################xxx[[]]
+1663851503041:# joining data togather
+1663851503042:pre.sc.data.to.MRI <- full_join(
+1663851503043:data.to.mri.std.raw, excel.dat,
+1663851503043:by=c("code")
+1663851503044:)
+1663851503049:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663851503049:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663851503050:filter(!is.na(source)) %>%
+1663851503051:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663851503062:#......................................................................
+1663851503062:# Description of respondents exclusion
+1663851503063:#......................................................................
+1663851503065:# there is 4 participants who do not have any TEQ data present
+1663851503066:# TEQ 15
+1663851503067:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663851503091:# na values screening
+1663851503092:#......................
+1663851503093:# there are 4 participants with all TEQ items missing
+1663851503094:pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow
+1663851503098:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663851503103:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663851503104:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+1663851503105:percent.teq.miss
+1663851503107:# therefore, missing observations were removed listwise:
+1663851503108:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.with.na %>%
+1663851503108:filter(!is.na(TEQ_16))
+1663851503114:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663851503115:pre.sc.data.to.MRI %>% nrow()
+1663851503116:#......................................................................
+1663851503117:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663851503117:rename(Gender = sex,
+1663851503118:Family_status = marital_status,
+1663851503119:Nationality = narodnost,
+1663851503120:Education = education,
+1663851503121:Religiosity = faith) %>%
+1663851503122:mutate(Gender = recode_factor(Gender,
+1663851503123:"1" = "Male",
+1663851503124:"0" = "Female"),
+1663851503124:Family_status = recode_factor(Family_status,
+1663851503125:"1"= "Not married",
+1663851503126:"2"= "Married",
+1663851503127:"3" = "Not married", # previously: "Divorced";
+1663851503127:"4"= "Not married", # previously coded as Widow
+1663851503128:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663851503129:Education = recode_factor(Education,
+1663851503129:"1" = "High school or lower", # previously: "Basic school"
+1663851503130:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663851503131:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663851503131:"4" = "University"),
+1663851503132:Nationality = recode_factor(Nationality,
+1663851503133:"a" = "Czech",
+1663851503134:"b" = "Slovak",
+1663851503134:"c" = "Other"),
+1663851503135:Religiosity = recode_factor(Religiosity,
+1663851503136:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663851503136:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663851503137:"3"="No, I am not religious",
+1663851503138:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663851503138:TEQ = rowSums(across(starts_with("TEQ"))),
+1663851503139:church = as_factor(church)
+1663851503140:)
+1663851506687:pre.sc.data.to.MRI$status %>% table
+1663851521896:pre.sc.data.to.MRI %>% filter(status == "SPEEDER")
+1663851525289:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% view()
+1663851605982:fmri.std %>% filter(code == "JLAN")
+1663851614033:fmri.std %>% filter(code == "JLAN") %>% view()
+1663851655779:oxy.std %>% filter(code == "JLAN") %>% view()
+1663851711776:pre.sc.data.to.MRI %>% filter(status == "SPEEDER") %>% view()
+1663851871865:pre.sc.data.to.MRI.with.na
+1663851875940:teq.mis.with.MRI
+1663851890733:nrow(teq.mis.with.MRI)
+1663851898127:teq.mis.with.MRI
+1663851908589:percent.teq.miss
+1663851918858:teq.mis.with.MRI
+1663851929239:percent.teq.miss
+1663852061072:# calculating MAD
+1663852061074:library(Routliers)
+1663852070164:install.packages("Routliers")
+1663852078455:# calculating MAD
+1663852078458:library(Routliers)
+1663852078985:out_MAD.1=outliers_mad(pre.sc.data.to.MRI$TEQ, b = 1.4826,threshold = 2.5, na.rm = T)
+1663852082582:pre.sc.data.to.MRI %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852152474:pre.sc.data.to.MRI %>% select(start)
+1663852159019:pre.sc.data.to.MRI %>% select(starts_with("TEQ")) %>% names
+1663852291707:# quality control based on age can not be done because the item "age" is missing in the data
+1663852291710:# only speeders are possible
+1663852291712:# this command do the same job as full_join with multiple datasets
+1663852291712:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE), all = TRUE), all = T)
+1663852291713:# however, when codes are duplicated, it preservers them on a separate rows
+1663852291714:# when the code is added, there are no duplicated codes but .x and .y suffix is added to columns
+1663852291715:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE,by = "code"), all = TRUE,by = "code"),
+1663852291715:# all = T, by = "code")
+1663852291717:# similar problems are present in dplyr in fact dplyr preserves larger number of duplicated codes compared with "merge" from base R
+1663852291717:# data.to.mri.std.raw.1=full_join(fmri.std,oxy.std)
+1663852291718:# data.to.mri.std.raw.2=full_join(sp.hlth.std,intro.std)
+1663852291718:# data.to.mri.std.raw = full_join(data.to.mri.std.raw.1, data.to.mri.std.raw.2)
+1663852291720:# what we need is to merge two datasets by "code" variable and replace NAs with values from another dataset in the same columns which is done by the following function exported from coalesce_join script. This function was developed by https://alistaire.rbind.io/blog/coalescing-joins/
+1663852291721:# example
+1663852291721:# poks1=coalesce_join(x = fmri.std, y = oxy.std, by = "code")
+1663852291722:# poks2=coalesce_join(x = sp.hlth.std, y = intro.std, by = "code")
+1663852291723:# poks=coalesce_join(x = poks1, y = poks2, by = "code")
+1663852291724:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663852291725:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663852291726:# after this function is runned, it will replace NAs with values from another merging dataset. When conflicts (merging two different existing values into one) occurs, than it will keep vale from datset placed behind "x". Thus in our example, when x = pokus.2, coalence_join will fovourize values from pokus2 dataset in case of a conflict.
+1663852291728:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663852291728:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663852291730:# To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.
+1663852291731:# variable HSES has nonly two obertations, thus there is no need to have it in analysis
+1663852291731:fmri.std.sel = fmri.std %>%
+1663852291732:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663852291733:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663852291751:oxy.std.sel = oxy.std %>%
+1663852291752:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663852291753:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663852291825:source("coalesce_join.R")
+1663852291828:# merging datasets togather
+1663852291828:data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
+1663852296363:###########################################################################################xxx[[]]
+1663852296365:# joining data togather
+1663852296365:pre.sc.data.to.MRI <- full_join(
+1663852296366:data.to.mri.std.raw, excel.dat,
+1663852296367:by=c("code")
+1663852296368:)
+1663852296374:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663852296375:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663852296376:filter(!is.na(source)) %>%
+1663852296377:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663852296392:#......................................................................
+1663852296393:# Description of respondents exclusion
+1663852296393:#......................................................................
+1663852296395:# there is 4 participants who do not have any TEQ data present
+1663852296396:# TEQ 15
+1663852296397:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663852296411:# na values screening
+1663852296411:#......................
+1663852296412:# there are 4 participants with all TEQ items missing
+1663852296413:pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow
+1663852296417:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663852296421:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663852296422:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+1663852296422:percent.teq.miss
+1663852296424:# therefore, missing observations were removed listwise:
+1663852296425:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.with.na %>%
+1663852296426:filter(!is.na(TEQ_16))
+1663852296430:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663852296430:pre.sc.data.to.MRI %>% nrow()
+1663852296431:#......................................................................
+1663852296432:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663852296433:rename(Gender = sex,
+1663852296434:Family_status = marital_status,
+1663852296434:Nationality = narodnost,
+1663852296435:Education = education,
+1663852296436:Religiosity = faith) %>%
+1663852296437:mutate(Gender = recode_factor(Gender,
+1663852296438:"1" = "Male",
+1663852296438:"0" = "Female"),
+1663852296439:Family_status = recode_factor(Family_status,
+1663852296440:"1"= "Not married",
+1663852296441:"2"= "Married",
+1663852296441:"3" = "Not married", # previously: "Divorced";
+1663852296442:"4"= "Not married", # previously coded as Widow
+1663852296443:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663852296444:Education = recode_factor(Education,
+1663852296445:"1" = "High school or lower", # previously: "Basic school"
+1663852296445:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663852296446:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663852296447:"4" = "University"),
+1663852296448:Nationality = recode_factor(Nationality,
+1663852296449:"a" = "Czech",
+1663852296449:"b" = "Slovak",
+1663852296450:"c" = "Other"),
+1663852296451:Religiosity = recode_factor(Religiosity,
+1663852296452:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663852296453:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663852296453:"3"="No, I am not religious",
+1663852296454:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663852296455:TEQ = rowSums(across(ends_with(c("TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14")))),
+1663852296455:church = as_factor(church)
+1663852296456:)
+1663852308301:# calculating MAD
+1663852308303:library(Routliers)
+1663852308575:out_MAD.1=outliers_mad(pre.sc.data.to.MRI$TEQ, b = 1.4826,threshold = 2.5, na.rm = T)
+1663852309079:pre.sc.data.to.MRI %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852459273:pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852461903:# calculating MAD
+1663852461906:library(Routliers)
+1663852462480:out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5, na.rm = T)
+1663852470247:# quality control based on age can not be done because the item "age" is missing in the data
+1663852470250:# only speeders are possible
+1663852470251:# this command do the same job as full_join with multiple datasets
+1663852470252:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE), all = TRUE), all = T)
+1663852470253:# however, when codes are duplicated, it preservers them on a separate rows
+1663852470254:# when the code is added, there are no duplicated codes but .x and .y suffix is added to columns
+1663852470255:# data.to.mri.std.raw = merge(oxy.std, merge(fmri.std, merge(sp.hlth.std,intro.std, all = TRUE,by = "code"), all = TRUE,by = "code"),
+1663852470256:# all = T, by = "code")
+1663852470258:# similar problems are present in dplyr in fact dplyr preserves larger number of duplicated codes compared with "merge" from base R
+1663852470258:# data.to.mri.std.raw.1=full_join(fmri.std,oxy.std)
+1663852470259:# data.to.mri.std.raw.2=full_join(sp.hlth.std,intro.std)
+1663852470260:# data.to.mri.std.raw = full_join(data.to.mri.std.raw.1, data.to.mri.std.raw.2)
+1663852470261:# what we need is to merge two datasets by "code" variable and replace NAs with values from another dataset in the same columns which is done by the following function exported from coalesce_join script. This function was developed by https://alistaire.rbind.io/blog/coalescing-joins/
+1663852470263:# example
+1663852470263:# poks1=coalesce_join(x = fmri.std, y = oxy.std, by = "code")
+1663852470264:# poks2=coalesce_join(x = sp.hlth.std, y = intro.std, by = "code")
+1663852470264:# poks=coalesce_join(x = poks1, y = poks2, by = "code")
+1663852470266:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663852470266:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663852470267:# after this function is runned, it will replace NAs with values from another merging dataset. When conflicts (merging two different existing values into one) occurs, than it will keep vale from datset placed behind "x". Thus in our example, when x = pokus.2, coalence_join will fovourize values from pokus2 dataset in case of a conflict.
+1663852470269:####################x[]####################x[]####################x[]####################x[]####################x[]
+1663852470269:####################x[]####################x[]!!!!!!!!!!!!!!!!!!!!!!!!####################x[]####################x[]
+1663852470270:# To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.
+1663852470272:# variable HSES has nonly two obertations, thus there is no need to have it in analysis
+1663852470272:fmri.std.sel = fmri.std %>%
+1663852470273:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663852470273:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663852470286:oxy.std.sel = oxy.std %>%
+1663852470287:select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+1663852470288:"narodnost","questionnaire_started","questionnaire_finished","duration")))
+1663852470305:source("coalesce_join.R")
+1663852470307:# merging datasets togather
+1663852470308:data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
+1663852474990:###########################################################################################xxx[[]]
+1663852474991:# joining data togather
+1663852474992:pre.sc.data.to.MRI <- full_join(
+1663852474993:data.to.mri.std.raw, excel.dat,
+1663852474994:by=c("code")
+1663852474994:)
+1663852474999:# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
+1663852475000:pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
+1663852475000:filter(!is.na(source)) %>%
+1663852475001:mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+1663852475012:#......................................................................
+1663852475013:# Description of respondents exclusion
+1663852475014:#......................................................................
+1663852475016:# there is 4 participants who do not have any TEQ data present
+1663852475017:# TEQ 15
+1663852475017:pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
+1663852475029:# na values screening
+1663852475030:#......................
+1663852475030:# there are 4 participants with all TEQ items missing
+1663852475031:pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow
+1663852475035:teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
+1663852475039:# This is 5% of all participants, so imputation of missing data does not seem to be necessary
+1663852475039:percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+1663852475041:percent.teq.miss
+1663852475043:# therefore, missing observations were removed listwise:
+1663852475044:pre.sc.data.to.MRI.out <- pre.sc.data.to.MRI.with.na %>%
+1663852475044:filter(!is.na(TEQ_16))
+1663852475049:# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+1663852475049:pre.sc.data.to.MRI.out %>% nrow()
+1663852475050:#......................................................................
+1663852475051:pre.sc.data.to.MRI.out = pre.sc.data.to.MRI.out %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+1663852475052:rename(Gender = sex,
+1663852475053:Family_status = marital_status,
+1663852475054:Nationality = narodnost,
+1663852475055:Education = education,
+1663852475056:Religiosity = faith) %>%
+1663852475056:mutate(Gender = recode_factor(Gender,
+1663852475057:"1" = "Male",
+1663852475058:"0" = "Female"),
+1663852475059:Family_status = recode_factor(Family_status,
+1663852475059:"1"= "Not married",
+1663852475060:"2"= "Married",
+1663852475061:"3" = "Not married", # previously: "Divorced";
+1663852475062:"4"= "Not married", # previously coded as Widow
+1663852475063:"5"= "Not married"), # the same as in the oxytocin.json; previously coded as cleric
+1663852475063:Education = recode_factor(Education,
+1663852475064:"1" = "High school or lower", # previously: "Basic school"
+1663852475065:"2" = "High school or lower", #previously:"vocational school or non-maturity high school"
+1663852475065:"3" = "High school or lower", # previously: "High school or higher vocational schoool"
+1663852475066:"4" = "University"),
+1663852475067:Nationality = recode_factor(Nationality,
+1663852475067:"a" = "Czech",
+1663852475068:"b" = "Slovak",
+1663852475069:"c" = "Other"),
+1663852475070:Religiosity = recode_factor(Religiosity,
+1663852475070:"1"="I am religious", # previously: "Yes, I am a member or church/rel.society"
+1663852475071:"2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society"
+1663852475071:"3"="No, I am not religious",
+1663852475072:"4"="No, I am not religious"), # previously: "No, I am convinced atheist"
+1663852475073:TEQ = rowSums(across(ends_with(c("TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14")))),
+1663852475073:church = as_factor(church)
+1663852475074:)
+1663852476829:# calculating MAD
+1663852476832:library(Routliers)
+1663852477097:out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5, na.rm = T)
+1663852477594:pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852486669:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.out %>%
+1663852486670:!filter("code" == "KLARA")
+1663852491954:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.out %>%
+1663852491955:filter(!"code" == "KLARA")
+1663852498566:pre.sc.data.to.MRI %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852508876:pre.sc.data.to.MRI$code
+1663852512619:pre.sc.data.to.MRI$code == "Klara"
+1663852517649:pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+1663852529412:pre.sc.data.to.MRI$code == "KLARA"
+1663852533842:pre.sc.data.to.MRI$code == "KLARA" %>% sum()
+1663852540408:pre.sc.data.to.MRI$code == "KLARA"
+1663852547999:pre.sc.data.to.MRI <- pre.sc.data.to.MRI.out %>%
+1663852548002:filter(!code == "KLARA")
+1663852550920:pre.sc.data.to.MRI$code == "KLARA"
+1663852560198:pre.sc.data.to.MRI$code == "KLARA"
+1663852567890:pre.sc.data.to.MRI$code == "KLARA" %>% sum(na.rm = T)
+1663852575507:pre.sc.data.to.MRI$code == "KLARA" %>% length()
+1663852579604:pre.sc.data.to.MRI$code == "KLARA"
+1663852585317:pre.sc.data.to.MRI$code == "KLARA"  %>% sum()
+1663852595099:pre.sc.data.to.MRI$code == "KLARA"  %>% sum()
+1663852600558:pre.sc.data.to.MRI.out$code == "KLARA"  %>% sum()
+1663852631932:pre.sc.data.to.MRI.out$code == "KLARA"  %>% table
+1663852633533:pre.sc.data.to.MRI.out$code == "KLARA"  %>% table()
+1663852636219:pre.sc.data.to.MRI.out$code == "KLARA"
+1663852642496:(pre.sc.data.to.MRI.out$code == "KLARA" )
+1663852644979:(pre.sc.data.to.MRI.out$code == "KLARA" ) %>% table
+1663852652516:(pre.sc.data.to.MRI$code == "KLARA" ) %>% table
+1663852689467:nrow(pre.sc.data.to.MRI)
+1663852726013:per.male_female.s1=table(pre.sc.data.to.MRI$Gender)/length(pre.sc.data.to.MRI$Gender)
+1663852730134:per.male_female.s1
+1663852826429:round(per.male_female.s1[["Female"]]*100,digits = 2)
+1663852830971:nrow(pre.sc.data.to.MRI)
+1663852834657:mean(pre.sc.data.to.MRI$Age, na.rm = T) %>% round(digits = 2)
+1663852838000:mean(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)
+1663852847844:paste0(min(pre.sc.data.to.MRI$age,na.rm = T),"-",max(pre.sc.data.to.MRI$age,na.rm = T))
+1663852852925:sd(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)
+1663852855177:round(per.male_female.s1[["Female"]]*100,digits = 2)
+1663852858020:nrow(pre.sc.data.to.MRI)
+1663852860711:mean(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)
+1663852866845:sd(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)
+1663852868994:round(per.male_female.s1[["Female"]]*100,digits = 2)
+1663852921061:regress.sbm=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
+1663852921064:"E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
+1663852921065:{.[str_detect(string = ., pattern = "/surf/s15.mesh.thickness.resampled_32k.ANAT")]} %>%
+1663852921066:str_subset(string = ., pattern =  ".gii") %>%
+1663852921067:# sQuote(., "single") %>%
+1663852921068:as_tibble()
+1663852955392:values.to.export=
+1663852955394:pre.sc.data.to.MRI %>%
+1663852955395:filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code
+1663852955396:filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>%
+1663852955397:arrange(Kod.fMRI1) %>%
+1663852955398:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
+1663852955399:relocate(Kod.fMRI1,TEQ,age)
+1663853091764:pre.sc.data.to.MRI
+1663853099340:pre.sc.data.to.MRI %>% view()
+1663853161044:pre.sc.data.to.MRI %>% filter(Kod.fMRI1 %in% "3995B" & Kod.fMRI1 %in% "4045B")
+1663853171303:# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+1663853171305:code.to.filer = pre.sc.data.to.MRI %>%
+1663853171306:select(starts_with(c("Kod.fMRI1","TEQ_"))) %>%
+1663853171307:filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>%
+1663853171308:arrange(Kod.fMRI1) %>%
+1663853171309:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
+1663853171310:select(Kod.fMRI1)
+1663853198528:# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+1663853198531:pre.sc.data.to.MRI = pre.sc.data.to.MRI %>%
+1663853198532:filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>%
+1663853198533:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B")
+1663853202600:pre.sc.data.to.MRI %>% nrow()
+1663853211525:# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+1663853211528:code.to.filer = pre.sc.data.to.MRI %>%
+1663853211529:select(starts_with(c("Kod.fMRI1","TEQ_"))) %>%
+1663853211529:filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>%
+1663853211530:arrange(Kod.fMRI1) %>%
+1663853211531:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
+1663853211532:select(Kod.fMRI1)
+1663853216513:code.to.filer %>% nrow()
+1663853230381:values.to.export=
+1663853230383:pre.sc.data.to.MRI %>%
+1663853230384:filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code
+1663853230385:filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>%
+1663853230386:arrange(Kod.fMRI1) %>%
+1663853230387:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
+1663853230388:relocate(Kod.fMRI1,TEQ,age)
+1663853233843:values.to.export
+1663853244808:values.to.export$TEQ
+1663853247540:# creating sigle vector from TEQ
+1663853247542:write.table(x = values.to.export$TEQ,
+1663853247543:file = "paths_to_df_imgs/teq.scores.txt",
+1663853247544:col.names = F,
+1663853247545:row.names = F,
+1663853247546:quote = F)
+1663853256321:reg.img.path=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
+1663853256323:paste0(getwd(),"/data_MRI_for_analysis" ),full.names = T,recursive = T) %>%
+1663853256324:{.[str_detect(string = ., pattern = "smwrp1ANAT") ]} %>%
+1663853256325:paste0(., ",1") %>%
+1663853256326:sQuote(., "single") %>%
+1663853256327:as_tibble()
+1663853294228:# import data from matlab
+1663853294231:raw.roi.data = read.csv2(paste0(getwd(),"/ROI_for_R/ROI_catROIs_aparc_HCP_MMP1_thickness.csv"))
+1663853295742:# create column code
+1663853295745:raw.roi.data = raw.roi.data %>%
+1663853295745:as_tibble() %>%
+1663853295746:mutate(names = as.character(names)) %>%
+1663853295747:mutate(Kod.fMRI1 = stringi::stri_extract_last_regex(raw.roi.data$names, "(\\d{4})+([:alpha:])")) # this function was used because interestingly the following command did not work: str_extract(names, string = "(d{4})+([:alpha:])"))
+1663853299237:teq.with.roi =
+1663853299240:pre.sc.data.to.MRI %>%
+1663853299241:filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code
+1663853299242:filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>%
+1663853299243:arrange(Kod.fMRI1) %>%
+1663853299243:filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B")
+1663853300075:merged.roi.dat = full_join(raw.roi.data, teq.with.roi, by = "Kod.fMRI1")
+1663853302207:# ORBITOFRONTOAL CORTEXT - LEFT
+1663853302209:lm(TEQ ~ l25 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% summary()

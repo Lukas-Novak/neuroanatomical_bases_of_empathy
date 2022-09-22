@@ -295,11 +295,11 @@ intro.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 # variable HSES has nonly two obertations, thus there is no need to have it in analysis
 fmri.std.sel = fmri.std %>% 
   select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
-                       "narodnost","questionnaire_finished","questionnaire_finished","duration")))
+                       "narodnost","questionnaire_started","questionnaire_finished","duration")))
 
 oxy.std.sel = oxy.std %>% 
   select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
-                       "narodnost","questionnaire_finished","questionnaire_finished","duration")))
+                       "narodnost","questionnaire_started","questionnaire_finished","duration")))
 
 source("coalesce_join.R")
 
@@ -314,7 +314,7 @@ pre.sc.data.to.MRI <- full_join(
   )
  
 # filtering respondens who were part of some data collection and mutating TEQ items to be numeric
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
+pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>% 
   filter(!is.na(source)) %>% 
   mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
   
@@ -325,38 +325,27 @@ pre.sc.data.to.MRI = pre.sc.data.to.MRI %>%
 
 # there is 4 participants who do not have any TEQ data present
 # TEQ 15
-pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% summary()
+pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
 
 
 # na values screening
-# pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+#......................
+# there are 4 participants with all TEQ items missing
+pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow 
+teq.mis.with.MRI <- pre.sc.data.to.MRI.with.na %>% filter(is.na(TEQ_16)) %>% nrow()
 
+# This is 5% of all participants, so imputation of missing data does not seem to be necessary 
+percent.teq.miss <- (round(teq.mis.with.MRI/nrow(pre.sc.data.to.MRI.with.na), digits = 2) * 100)
+percent.teq.miss
 
+# therefore, missing observations were removed listwise:
+pre.sc.data.to.MRI.out <- pre.sc.data.to.MRI.with.na %>%
+  filter(!is.na(TEQ_16)) 
 
-
-# however there is need to subtract 2 respondents ("3995B", "4045B") as they had no MRI data under their codes, this results in 57 participants: 
-# pre.sc.data.to.MRI %>% filter(!is.na(TEQ_1)) %>% filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% nrow
-
-# in addition 5 codes were missing in fMRI survey, thus after their repomoval 52 responents remained:
-# pre.sc.data.to.MRI %>% filter(!is.na(TEQ15)) %>% filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% select(Kod.fMRI1) %>% filter(!is.na(Kod.fMRI1)) %>% nrow() 
-
-# thus we had fmri and online survey data from 52 + 17 
+# so when filtering participants with NAs in TEQ and with missing MRI scales we still have 67 participants
+pre.sc.data.to.MRI.out %>% nrow()
 #......................................................................
-
-# removing TEQ item not being present in the Czech version and renaming one item
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  rename(TEQ_15 = TEQ15)
-
-# exporting only relevant data for the TEQ structural study 24.10.2021
-
-# there were removed those respondents, who did not fill a single TEQ item (n = 1) and respondents who did not have fMRI code (n=2)
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  filter(!code %in% c("RGCB",
-                     "RICHARD",
-                     "BRTJ")) # 3430B
-            
-
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
+pre.sc.data.to.MRI.out = pre.sc.data.to.MRI.out %>% # luckily, all sources containing socio-dem information are coded in a same way, so they can be receded in the end
   rename(Gender = sex,
          Family_status = marital_status,
          Nationality = narodnost,
@@ -385,28 +374,32 @@ pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% # luckily, all sources containing so
                                "2"="I am religious", # previously: "Yes, but I am not a member of church/rel.society" 
                                "3"="No, I am not religious",
                                "4"="No, I am not religious"), # previously: "No, I am convinced atheist" 
-    across(starts_with("TEQ"), ~ as.numeric(.)),
-    TEQ = rowMeans(across(starts_with("TEQ"))),
+    TEQ = rowSums(across(ends_with(c("TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14")))),
     church = as_factor(church)
 )
 ```
 
-```{r data screening}
-pre.sc.data.to.MRI$status %>% table
-# although there were found three speeders, two of them did not finished survey so they are in fact no speeders and in one respondent (code == "JLAN") one part of data were merged from the one cohort, wheras another part from second cohort. After thorough data screening (from oxy survey) participant can not be labeled as speeder, because he filled questionnaire for a relatively long time. 
+```{r quatliy check-speeders}
+pre.sc.data.to.MRI.out$status %>% table
 
-# pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% view()
+# there were 2 speeders in the dataset; however both of these respondents did not finished questionnaires in the "oxy.std" and "fmri.std" datasets. This is the reason, why they were clasified as speeders. Therefore, in fact there are no speeders in the dateset. 
 ```
-
-Screening of the missing values indicated that TEQ data from 4 respondents were missing. 
 
 ```{r identifiing outliers}
 # calculating MAD 
 library(Routliers)
-out_MAD.1=outliers_mad(pre.sc.data.to.MRI$TEQ, b = 1.4826,threshold = 2.5, na.rm = T) 
+out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5, na.rm = T) 
 
-# pre.sc.data.to.MRI %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+
+pre.sc.data.to.MRI <- pre.sc.data.to.MRI.out %>% 
+  filter(!code == "KLARA")
+
+per.male_female.s1=table(pre.sc.data.to.MRI$Gender)/length(pre.sc.data.to.MRI$Gender) 
 ```
+
+Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that one respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis resulting in This resulted in final number of participants:This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI)` (Age: *M* = `r mean(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI$age,na.rm = T),"-",max(pre.sc.data.to.MRI$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
+
 
 # Code help for working in matlab
 
@@ -414,14 +407,14 @@ out_MAD.1=outliers_mad(pre.sc.data.to.MRI$TEQ, b = 1.4826,threshold = 2.5, na.rm
 # selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
 code.to.filer = pre.sc.data.to.MRI %>% 
   select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
-  filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
   arrange(Kod.fMRI1) %>% 
   filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
   select(Kod.fMRI1)
 
 # selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
 pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
   filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B")
 
 # 31.10.2021
