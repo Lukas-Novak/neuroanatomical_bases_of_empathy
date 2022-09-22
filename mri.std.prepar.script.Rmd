@@ -97,15 +97,6 @@ set.seed(64125)
 unfortunatelly, the code above was not working, thus, new chunk was written
 # Joining the researches by respondendent codes
 ```{r fist join}
-# final_data <- full_join(
-#   researches[['oxy']], researches[['cont']], 
-#   by=c("code" = "code")
-# )
-# nrow(final_data)
-# 
-# # in this join the data are correct
-# final_data %>% filter(code %in% "KEXR")
-
 # dotaznik_spiritualita_a_zdravi___uvod
 path_to_data <- paste(getwd(),"/raw_data/Experiment_tabulka_respondentu.xlsx", sep = "") #setting path
 excel.dat=openxlsx::read.xlsx(xlsxFile = path_to_data) %>% 
@@ -155,11 +146,10 @@ data are merged; procedure was chceked with randomly selected raw data (*n*= 4) 
 # }
 ```
 
-
 ```{r include=FALSE}
 single_file <- tibble()
 
-# the code below has to be that long because in the previous solution when datasets in large format wer merged using "bind_rows" results in omition of duplicated records; thus data were recoded correctly but duplicated records (with the same code) were missing
+# the code below has to be that long because in the previous solution when datasets in large format were merged using "bind_rows" results in omition of duplicated records; thus data were recoded correctly but duplicated records (with the same code) were missing
 
 # dotaznik_fmri
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
@@ -302,28 +292,14 @@ intro.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 
 # To avoid undesired replacement it is optimal to export not overlapping variables in seance of their values and them merge them together as in the example below. In example below, there are still some overlapping variables with real values. However, as participants filled questionnaire battery in a second trial in a roughly same time as in the first trial, this is not a problem in this case.  
 
-
-# filter data for klara (16.4.2022)
-
-data.for.Klara = full_join(fmri.std,oxy.std) %>%
-  select(!starts_with(c("EBA_","G3","G2","trauma_","question_"))) %>%
-  rename_with(~str_replace(., c("15_"), "")) %>%
-  rename_with(~str_replace(., c("16_"), "")) %>%
-  rename_with(~str_replace(., c("-"), "_")) %>% 
-  mutate(across(!starts_with(c("church","code",
-                               "questionnaire_started","questionnaire_finished",
-                               "source","speeder","status","onemocneni_")), ~as.numeric(.)))
-
-data.for.Klara %>% haven::write_sav("data.for.Klara.sav")
-
-
+# variable HSES has nonly two obertations, thus there is no need to have it in analysis
 fmri.std.sel = fmri.std %>% 
   select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
-                       "narodnost","questionnaire_finished","questionnaire_finished","duration","HSPS")))
+                       "narodnost","questionnaire_finished","questionnaire_finished","duration")))
 
 oxy.std.sel = oxy.std %>% 
   select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
-                       "narodnost","questionnaire_finished","questionnaire_finished","duration","HSPS")))
+                       "narodnost","questionnaire_finished","questionnaire_finished","duration")))
 
 source("coalesce_join.R")
 
@@ -336,33 +312,30 @@ pre.sc.data.to.MRI <- full_join(
   data.to.mri.std.raw, excel.dat,
   by=c("code")
   )
-
-# selecting data for Klara as a proof that we have as much respondents as possible 
-# pre.sc.data.to.MRI %>% 
-#   select(source,code,TEQ15,Kod.fMRI1) %>%
-#   arrange(TEQ15) %>% 
-#   openxlsx::write.xlsx("proof.xlsx")
  
-# filtering respondens who were part of some data collection§
+# filtering respondens who were part of some data collection and mutating TEQ items to be numeric
 pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  filter(!is.na(source))
-
+  filter(!is.na(source)) %>% 
+  mutate(across(starts_with("TEQ_"), ~as.numeric(.)))
+  
 
 #......................................................................
 # Description of respondents exclusion
 #......................................................................
 
-# there is 17 participants who do not have any TEQ data present
+# there is 4 participants who do not have any TEQ data present
 # TEQ 15
-# pre.sc.data.to.MRI %>% select(TEQ15) %>%  is.na() %>% table
-# TEQ 1
-# pre.sc.data.to.MRI %>% select(TEQ_1) %>%  is.na() %>% table
+pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% summary()
 
-# removing of participants who did not have any data in TEQ items resulting in 59 participants
-# pre.sc.data.to.MRI %>% filter(!is.na(TEQ15)) %>% nrow()
+
+# na values screening
+# pre.sc.data.to.MRI %>% filter(is.na(TEQ_1)) %>% nrow
+
+
+
 
 # however there is need to subtract 2 respondents ("3995B", "4045B") as they had no MRI data under their codes, this results in 57 participants: 
-# pre.sc.data.to.MRI %>% filter(!is.na(TEQ15)) %>% filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% nrow
+# pre.sc.data.to.MRI %>% filter(!is.na(TEQ_1)) %>% filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% nrow
 
 # in addition 5 codes were missing in fMRI survey, thus after their repomoval 52 responents remained:
 # pre.sc.data.to.MRI %>% filter(!is.na(TEQ15)) %>% filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% select(Kod.fMRI1) %>% filter(!is.na(Kod.fMRI1)) %>% nrow() 
@@ -424,6 +397,8 @@ pre.sc.data.to.MRI$status %>% table
 
 # pre.sc.data.to.MRI %>% select(starts_with("TEQ_")) %>% view()
 ```
+
+Screening of the missing values indicated that TEQ data from 4 respondents were missing. 
 
 ```{r identifiing outliers}
 # calculating MAD 

@@ -1,0 +1,14 @@
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ git log
+[33mcommit 60cfcaf15653d45d7e22d1334c9f67ff15c3d478[m[33m ([m[1;36mHEAD -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m, [m[mrefs/pipelines/6467
+97994[m[33m)[m
+Author: Lukas Novak <lukasjirinovak@gmail.com>
+Date:   Wed Sep 21 16:17:44 2022 +0200
+
+[7m--More--[27m    Initial commit
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ [K]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ 
+]0;/home/rstudio]0;rstudio@5ec68e52fa85: ~[01;32mrstudio@5ec68e52fa85[00m:[01;34m~[00m$ git lg "saving [K[K[K[K[K[K[Kscreening NA vales[K[Kues"

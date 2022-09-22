@@ -11,3 +11,11 @@ system("git rebase")
 system("git remote set-url origin https://gitlab.com/lukas.novak/neuroanatomical_bases_of_empathy.git")
 system("git config --global user.email \"lukasjirinovak@gmail.com\"")
 system("git config --global user.name \"lukas.novak\"")
+
+if(!file.exists("Packages")) {
+  dir.create("Packages")
+  .libPaths(new = "Packages")
+} else {
+  print("Package file exists")
+}
+.libPaths(new = "Packages")
