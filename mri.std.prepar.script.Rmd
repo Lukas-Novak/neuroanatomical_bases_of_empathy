@@ -5,23 +5,7 @@ editor_options:
   chunk_output_type: console
 ---
 
-The processing pipeline was as follows:
-Preprocessing:
-
-Surface Based Morphometry - surface operations
-x  Resample and smooth surface data (SBM_TEQ_resample_surfaces_job.m)
-x. Regression model deign  - (Running 'Factorial design specification' - SBM_TEQ_regression_model_job.m) 
-x. Regression analysis (Estimate Surface Model - SBM_TEQ_regression_analysis_job.m)
-x.  there is need in Results section create a contrast and report results - than is is possible to continue
-x. Threshold and transform spmT surfaces (SBM_TEQ_treshold_and_transform_spmT_surfaces_job.m)
-x. extract ROI-based values for cortical thickness  (SBM_TEQ_extract_ROI_based_surface_values_job.m)
-x. Export of ROI to R (SBM_TEQ_ROI_export_to_R_job.m)
-
-Surface Based Morphometry - Gyrification operations
-x. Resample and smooth surface data (SBM_TEQ_resample_surfaces_gyrification.m)
-x. Regression model deign  (Running 'Factorial design specification' - SBM_TEQ_regression_model_gyrification_job.m) x. Regression analysis (Estimate Surface Model - SBM_TEQ_regression_analysis_gyrification_job.m)
-x.  there is need in Results section create a contrast and report results - than is is possible to continue
-x. Threshold and transform spmT surfaces (SBM_TEQ_treshold_and_transform_spmT_surfaces_gyrification_job.m)
+The processing pipeline is depicted in the README file
 
 ```{r}
 # replace text within files
@@ -34,6 +18,8 @@ x. Threshold and transform spmT surfaces (SBM_TEQ_treshold_and_transform_spmT_su
 
 knitr::opts_chunk$set(echo = TRUE)
 library(tidyverse)
+library(reticulate)
+use_virtualenv()
 library(lubridate)
 library(dplyr)
 # library(rstudioapi) # for setting up workind directory
@@ -42,7 +28,7 @@ library(dplyr)
 library(stringr)
 set.seed(64125)
 
-# authorisation <- c(Authorization="Basic a2xhcmE6MTIzRG90YXpuaWs=")
+# authorisation <- c(Authorization="Basic xx=")
 # 
 # # Named lists of researches
 # researchIds <- c(
@@ -96,9 +82,10 @@ set.seed(64125)
 ```
 unfortunatelly, the code above was not working, thus, new chunk was written
 # Joining the researches by respondendent codes
+
 ```{r fist join}
 # dotaznik_spiritualita_a_zdravi___uvod
-path_to_data <- paste(getwd(),"/raw_data/Experiment_tabulka_respondentu.xlsx", sep = "") #setting path
+path_to_data <- paste(getwd(),"/Data//Behavioral_data/Experiment_tabulka_respondentu.xlsx", sep = "") #setting path
 excel.dat=openxlsx::read.xlsx(xlsxFile = path_to_data) %>% 
   as_tibble() %>% 
     rename(code = Kody,
@@ -114,7 +101,7 @@ excel.dat %>% filter(is.na(code)) %>% select(code) %>% nrow()
 
 # further screening indicated that there are also duplicate codes (n= 9):
 excel.dat %>% filter(!is.na(code)) %>% select(code) %>% duplicated() %>% table
-# thus there was need to recede them:
+# thus there was need to recode them:
 
 set.seed(5454154)
 
@@ -154,7 +141,7 @@ single_file <- tibble()
 # dotaznik_fmri
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
-path_to_data <- paste(getwd(),"/raw_data/dotaznik_fmri.csv", sep = "") #setting path
+path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_fmri.csv", sep = "") #setting path
 fmri.std=read.csv(file = path_to_data) %>% as_tibble() %>%     
   select(code, question_name, value) %>%
     distinct(code, question_name, .keep_all = TRUE) %>%
@@ -180,7 +167,7 @@ fmri.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 # dotaznik_spiritualita_a_zdravi___oxytocin
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
-path_to_data <- paste(getwd(),"/raw_data/dotaznik_spiritualita_a_zdravi___oxytocin.csv", sep = "") #setting path
+path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___oxytocin.csv", sep = "") #setting path
 oxy.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
       select(code, question_name, value) %>%
     distinct(code, question_name, .keep_all = TRUE) %>%
@@ -206,7 +193,7 @@ oxy.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 # dotaznik_spiritualita_a_zdravi___pokracovani
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
-path_to_data <- paste(getwd(),"/raw_data/dotaznik_spiritualita_a_zdravi___pokracovani.csv", sep = "") #setting path
+path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___pokracovani.csv", sep = "") #setting path
 sp.hlth.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
       select(code, question_name, value) %>%
     distinct(code, question_name, .keep_all = TRUE) %>%
@@ -232,7 +219,7 @@ sp.hlth.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 # dotaznik_spiritualita_a_zdravi___uvod
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
-path_to_data <- paste(getwd(),"/raw_data/dotaznik_spiritualita_a_zdravi___uvod.csv", sep = "") #setting path
+path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___uvod.csv", sep = "") #setting path
 intro.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
       select(code, question_name, value) %>%
     distinct(code, question_name, .keep_all = TRUE) %>%
@@ -258,6 +245,7 @@ intro.std=read.csv(file = path_to_data) %>% as_tibble() %>%
 
 # when merging datasets togather, there is need to be extra careful in order to not ommit any records 
 # the safest way is outlined in the chunk below
+
 ```{r merging data for neural correlates of TEQ study, include=FALSE}
 # quality control based on age can not be done because the item "age" is missing in the data
 # only speeders are possible
@@ -390,223 +378,235 @@ pre.sc.data.to.MRI.out$status %>% table
 library(Routliers)
 out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5, na.rm = T) 
 
-pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
+# pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
 
-pre.sc.data.to.MRI <- pre.sc.data.to.MRI.out %>% 
+pre.sc.data.to.MRI_no_out <- pre.sc.data.to.MRI.out %>% 
   filter(!code == "KLARA")
 
-per.male_female.s1=table(pre.sc.data.to.MRI$Gender)/length(pre.sc.data.to.MRI$Gender) 
 ```
-
-Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that one respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis resulting in This resulted in final number of participants:This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI)` (Age: *M* = `r mean(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI$age,na.rm = T),"-",max(pre.sc.data.to.MRI$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
-
 
 # Code help for working in matlab
 
 ```{r TEQ segmentation}
 # selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-code.to.filer = pre.sc.data.to.MRI %>% 
+code.to.filer = pre.sc.data.to.MRI_no_out %>% 
   select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
   filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
   arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>%
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>%
   select(Kod.fMRI1)
 
+# This code is present in behavioral data but has no corresponding file in MRI data!!!
+#.....................................................................
+# 3993B, 4000B, 3995B, 4045B; 
+#.....................................................................
+#---------------------------------------------------------------------------------------------------[]
+# These two codes were excluded because of low qiality images as detected in Regression_VBM.m script !!!
+#.....................................................................
+# 3429B, 3175B
+#.....................................................................
+
+
+
+
 # selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
+pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
   filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B")
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
+  arrange(str_rank(Kod.fMRI1))
 
-# 31.10.2021
-# 27 segmented
-# 26 need to be segment 
-# 2 are not present in data (4045B|3995B)
+# saving for matlab
+pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1 %>% noquote() %>% write.table("./Data/MRI_data/codes_to_process.txt",
+                                                           row.names = FALSE,
+                                                           col.names = FALSE,
+                                                           quote = FALSE)
 
-# codes of images which were not segmente0d in previous attempt, thus they were segmented latter on
-# codes.to.segment = c("2900B","2915B","2931B","2937B","2952B","2955B","2957B","2959B","2966B","2968B","2975B","2984B","2986B","2990B","3099B","3101B","3103B","3175B","3181B","3203B","3251B","3254B","3268B","3623B","3856B")
+per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc.data.to.MRI_no_out_cleaned$Gender) 
 
-# two two are not in imaging data although respondents finished TEQ: 3995B,4045B
-
-##################x!
-# detection of number finished segmentation using DARTEL based on gray matter 
-##################x!
-
-# how many respondents are still missing to data segmentation
-
- {
-segmented.codes = dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020/",full.names = T,recursive = T) %>% 
-    {.[str_detect(string = ., pattern = "Anat/mri/p0") ]} %>%
-  str_extract(., "(\\d{4})+([:alpha:])") %>% unique() %>% as_tibble()
-
-# codes which needs segmentation using DARTEL
-code.to.filer %>% filter(!str_detect(Kod.fMRI1, pattern =  paste0(as.character(as.matrix(segmented.codes)),collapse = "|")))
-
-# how many images needs to be segmented
-nrow(code.to.filer) - nrow(segmented.codes)
-
-}
+codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
+merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 ```
 
-```{r export path of T1 img to matlab}
-t1.to.segment=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "Anat/ANAT-HiRes") ]} %>%
-  paste0(., ",1") %>%
-  sQuote(., "single")
+```{python exporting teq_age_and}
+import os
+import pandas as pd
+from pandas.api.types import CategoricalDtype
 
-# t1.to.segment %>% writeClipboard()
+vars_to_extract = ["TEQ","age","Gender"]
+
+def save_column_to_file(column_name, dataframe):
+    """
+    Save a specific column from the dataframe to a text file after converting it to numeric.
+    
+    Args:
+    - column_name (str): The name of the column to be saved.
+    - dataframe (pd.DataFrame): The source dataframe.
+    
+    Returns:
+    - str: The path to the saved file.
+    """
+    file_path = f'{os.getcwd()}/Data/Behavioral_data/aggregated_data/{column_name}.txt'
+    print(f'I am saving {column_name}')
+
+    # If column is categorical, convert it to its codes
+    if isinstance(dataframe[column_name].dtype, CategoricalDtype):
+        dataframe[column_name] = dataframe[column_name].cat.codes
+    # If column has string type values, map them to codes
+    elif dataframe[column_name].dtype == 'O':  # 'O' indicates object, typically strings in pandas
+        unique_values = dataframe[column_name].unique()
+        mapping_dict = {value: idx+1 for idx, value in enumerate(unique_values)}
+        dataframe[column_name] = dataframe[column_name].map(mapping_dict)
+    else:
+        dataframe[column_name] = pd.to_numeric(dataframe[column_name], errors='coerce')
+    
+    # Save the column to the file
+    dataframe[column_name].to_csv(file_path, index=False, header=False)
+    
+    return file_path
+
+# Use the method in the loop
+generated_file_paths_method = {}
+for col in vars_to_extract:
+    generated_file_paths_method[col] = save_column_to_file(col, r.merged_dat_to_python)
+
+    
 ```
 
-```{r registration to MNI space}
+```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
+import os
+import zipfile
+import re
 
-# Flow fields (deformation information)
-flow.fields=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "u_rp1ANAT") ]} %>%
-  sQuote(., "single")
+# Directory path
+base_dir = 'D:/CITECH fMRI MRI data 2020'
+current_working_dir = os.getcwd()  # Get the current working directory where the script is being executed
+output_dir_name = "Data/MRI_data"
+output_dir_path = os.path.join(current_working_dir, output_dir_name)
 
-# flow.fields %>% writeClipboard()
+# Create the output directory if it doesn't exist
+if not os.path.exists(output_dir_path):
+    os.mkdir(output_dir_path)
 
+# Regular expression pattern for directories starting with four digits followed by a letter
+pattern = r'^\d{4}[A-Za-z]'
 
-# gray matter (rp1)
-gm.to.reg=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "mri/rp1ANAT") ]} %>%
-  sQuote(., "single")
+# Iterate through all the .zip files in the base directory
+for filename in os.listdir(base_dir):
+    if filename.endswith(".zip"):
+        filepath = os.path.join(base_dir, filename)
+        
+        with zipfile.ZipFile(filepath, 'r') as zip_ref:
+            # Check each file within the zip
+            for name in zip_ref.namelist():
+                dir_name = os.path.basename(os.path.dirname(name))
+                
+                # Check if the directory matches the pattern
+                if re.match(pattern, dir_name):
+                    zip_ref.extract(name, output_dir_path)
+                # Check if the name contains 'Anat' and its basename starts with 'ANAT-HiRes'
+                elif 'Anat' in name.split('/') and os.path.basename(name).startswith("ANAT-HiRes"):
+                    zip_ref.extract(name, output_dir_path)
 
-# gm.to.reg %>% writeClipboard()
-
-# white matter (rp2)
-wm.to.register=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "mri/rp2ANAT") ]} %>%
-  sQuote(., "single")
-
-# wm.to.register %>% writeClipboard()
+print(f"Extraction completed to {output_dir_path}")
+exit
 ```
 
-```{r copy and pase MRI data to local computer, eval=FALSE, include=FALSE}
-# gray matter
-co.copy.to.loc=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "mri/smwrp1ANAT") ]}
+```{python quality_control_of_mages}
+import subprocess
+import os
+import tkinter as tk
 
-# targetdir = getwd()
-#
-# co.copy = "C:/Users/OUSHI/OneDrive - Univerzita Palackého v Olomouci/OUSHI projekty/operations-with-oushi-survey-data/operations-with-oushi-survey-data/MRI_empa_study/raw_data"
 
-file.copy(co.copy.to.loc, to = "C:/Users/OUSHI/desktop/data_MRI_for_analysis",
-          recursive = T, overwrite = T)
-```
+current_working_dir = os.getcwd()  # Get the current working directory where the script is being executed
+output_dir_name = "Data\\MRI_data"
+output_dir_path = os.path.join(current_working_dir, output_dir_name)
 
-```{r VBM data homogeneity, include=FALSE}
-Check.data.quality=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "mri/smwrp1ANAT") ]} %>%
-  paste0(., ",1") %>%
-  sQuote(., "single")
+# Paths to report folder for all analysed subjects
+reportPaths = []
+for i in r.codes_for_python:
+  reportPaths.append(os.path.join(current_working_dir,
+  output_dir_name, i, "derivatives",
+  "CAT12.8.1_2000","report"))
+  
+# Lising all file names in all subjects and than selecting only pdfs 
+pdf_files = []
+for folder_path in reportPaths:
+    file_list = os.listdir(folder_path)
+    for filename in file_list:
+        if filename.startswith('catreport') and filename.endswith('.pdf'):
+            pdf_files.append(os.path.join(folder_path, filename))
+print("we have",len(pdf_files),"pdf files to display")
 
-# Check.data.quality %>% writeClipboard()
+# Display images to check quality
+# All Images were checked starting from '03'
+display_image = False
 
+# Display one image at time
+if display_image == True:
+  os.startfile(pdf_files[0])
+elif display_image == False:
+  print("you must set 'display_image' to true if you want see images")
+  
+# 2956B (number 13) looks wierd 
+# 3175B (number 36) - high noice but otherwise seems to be ok
+# 3429B (48) - high noice but otherwise seems to be ok
+
+
+
+
+# This is from spirituality study:
 # after VBM data check the following img was removed becuase of presence of artifacts: 3175B
-
-code.to.filer = code.to.filer %>% 
-  filter(!Kod.fMRI1 == "3175B")
-
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  filter(!Kod.fMRI1 == "3175B")
-```
-
-```{r resample and smooth surface data - surface}
-resamle.surf=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/surf/lh.thickness.ANAT")]} %>% 
-  as_tibble()
-  # mutate(value = str_replace_all(value, pattern = "iso_", replacement = "iso")) %>% 
-  # mutate(value = sQuote(x = value, q = "single"))
-
-# as.matrix(resamle.surf) %>% writeClipboard()
-
-resamle.surf = resamle.surf %>%
-  mutate(value = ifelse(row.names(.) == 1,
-                                        str_replace(pattern = "'",
-                                                    replacement = '',
-                                                    string =  value), value),
-                         value = ifelse(last(rownames(resamle.surf)) == rownames(resamle.surf),
-                                        str_replace(pattern = "'$",
-                                                    replacement = '',
-                                                    string =  value), value)
-                         )
-
-
-  write.table(x = resamle.surf,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/resamle.surf.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-```{r Extract optional surface parameters}
-opt.sur.par=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/surf/lh.central.ANAT")]} %>%
-  as_tibble() %>% 
-  mutate(value = sQuote(x = value, q = "single"))
-
-# as.matrix(opt.sur.par) %>% writeClipboard()
-
-opt.sur.par = opt.sur.par %>%
-  mutate(value = ifelse(row.names(.) == 1,
-                                        str_replace(pattern = "'",
-                                                    replacement = '',
-                                                    string =  value), value),
-                         value = ifelse(last(rownames(opt.sur.par)) == rownames(opt.sur.par),
-                                        str_replace(pattern = "'$",
-                                                    replacement = '',
-                                                    string =  value), value)
-                         )
-
-
-  write.table(x = opt.sur.par,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/opt.sur.par.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-this step is not necessary (is not mentioned in the CAT12 manual)
-```{r checking resampled and smoothed surface imanges}
-# thickness file of the merged left and right hemispheres that was resampled and smoothed with the default FWHM
-qual.check.of.res.and.smo.img=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/surf/s15.mesh.thickness.resampled_32k.ANAT")]} %>%
-  as_tibble() %>% 
-  filter(str_detect(value, ".gii"))  # selecting only images which we want
-  # mutate(value = sQuote(value, q = "single")) 
-
-# qual.check.of.res.and.smo.img = qual.check.of.res.and.smo.img %>%
-#   mutate(value = ifelse(row.names(.) == 1,
-#                                         str_replace(pattern = "'",
-#                                                     replacement = '',
-#                                                     string =  value), value),
-#                          value = ifelse(last(rownames(qual.check.of.res.and.smo.img)) == rownames(qual.check.of.res.and.smo.img),
-#                                         str_replace(pattern = "'$",
-#                                                     replacement = '',
-#                                                     string =  value), value)
-#                          )
-
-# as.matrix(qual.check.of.res.and.smo.img) %>% writeClipboard()
-
-  write.table(x = qual.check.of.res.and.smo.img,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/qual.check.of.res.and.smo.img.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
+ 
+# code.to.filer = code.to.filer %>% 
+#   filter(!Kod.fMRI1 == "3175B")
+# pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
+#   filter(!Kod.fMRI1 == "3175B")
 
 ```
+
+Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
 # Regression analysis (SBM)
+
+```{r merging_tiv_to_df}
+# reading TIV data
+tiv_dat_char <- read_table("./Data/MRI_data/aggregated_MRI_data/TIV_empathy_structural.txt", col_names = FALSE) %>% 
+  rename(TIV = X1)
+
+# Merging with df
+pre.sc.data.to.MRI_no_out_cleaned <-  pre.sc.data.to.MRI_no_out_cleaned %>% 
+  bind_cols(tiv_dat_char)
+
+
+# reading extracted ROIs - VBM
+csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_vbm/"))) {
+  csv_with_ROI_atlases <- readr::read_csv2(paste0("./MRI_results/Extracted_ROIs_vbm/", list.files("./MRI_results/Extracted_ROIs_vbm/")[i]),) %>% 
+    mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>% 
+    mutate(names = str_replace_all(names, "_", "")) %>% 
+    rename(to_remove_from_data_ = names)
+  
+  csv_with_ROI_atlases_merged <- bind_cols(csv_with_ROI_atlases_merged,csv_with_ROI_atlases)
+}
+
+# removal of redundant variables
+csv_with_ROI_atlases_merged <- csv_with_ROI_atlases_merged %>% 
+  select(!starts_with("to_remove_from_data_"))
+
+# Merging with main df
+pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
+  full_join(csv_with_ROI_atlases_merged,
+            pre.sc.data.to.MRI_no_out_cleaned, 
+            by = "Kod.fMRI1"
+            )
+
+# insula_vars <- pre.sc.data.to.MRI_no_out_cleaned %>% 
+#   select(contains(c("insula","TEQ"))) %>%
+#   select(!starts_with("TEQ_"))
+# 
+lm(TEQ ~ TIV, data = insula_vars) %>% summary()
+```
+
 
 ```{r selecting paths of images for regression SBM, include=FALSE}
 # as images are imported with single quotes automatically in the beginning and end of the string, there is need to remove these quotes in R before export 
@@ -633,7 +633,7 @@ values.to.export=
   filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code 
   filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
   arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
   relocate(Kod.fMRI1,TEQ,age)
 
 # creating sigle vector from TEQ
@@ -657,7 +657,7 @@ write.table(x = values.to.export$age,
 # as images are imported with single quotes automatically in the beginning and end of the string, there is need to remove these quotes in R before export 
 
 reg.img.path=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    paste0(getwd(),"/data_MRI_for_analysis" ),full.names = T,recursive = T) %>%
+    paste0(getwd(),"/Data/MRI_data" ),full.names = T,recursive = T) %>%
   {.[str_detect(string = ., pattern = "smwrp1ANAT") ]} %>%
   paste0(., ",1") %>%
   sQuote(., "single") %>% 
@@ -692,7 +692,7 @@ values.to.export=
   pre.sc.data.to.MRI %>% 
   filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
   arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B") %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
   relocate(Kod.fMRI1,TEQ,age)
 
 # creating single vector from TEQ
@@ -814,7 +814,7 @@ teq.with.roi =
   filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code 
   filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
   arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B")
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" )
 
 merged.roi.dat = full_join(raw.roi.data, teq.with.roi, by = "Kod.fMRI1")
 

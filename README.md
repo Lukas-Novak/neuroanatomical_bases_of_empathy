@@ -1,91 +1,37 @@
-# neural_networks_of_spirituality
+# Readme
 
-neural_networks_of_spirituality
+This study combines R code with Matlab code in the one processing pipeline. These steps needed for reprodude the study results are as follows:
 
-## Getting started
+1. Download `Behavioral_data` and `MRI_data` folders from google drive and unzip them in [Data](Data) directiry. If you have an access to hard drive with raw MRI data to the following: 
+  
+   a) open [mri.std.prepar.script.Rmd](mri.std.prepar.script.Rmd) and run all code until the chunk named: `Extraction_of_MRI_data`. After running this chunk, you should have MRI data extracted in [Data](Data) directory.  It is necessary that sublolder of `MRI_data` consists of folders of individual subjects (e.g. 3458B, 2879B etc) and not another subfolder called `MRI_data`.
+   Running code until this chunk will also select codes of respondents having some data in TEQ and age variables and save them for futher processing in MATLAB.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+3. In the next step, run `Segment_smooth_normalization_2` script, which can be found in the [Matlab_scripts](Matlab_scripts) directory. This script will do for you:
+   1. Segmentaion - Splits gray matter (GM), white matter (WM) and cerebrospinal fluid (CSF).
+   <!-- 2. Run DARTEL - it will create sample template - this is alternative and is applicable only if DARTEL template is used, currently it is not -->
+   2. Extraction of Additional surface parameters (sulcus depth and gyrification)
+   3. Resampling and smoothing of GYRIFICATION (23 mm filter used for smoothing)
+   4. Resampling and smoothing of SULCUS DEPTH (12 mm filter used for smoothing)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/lukas.novak/neural_networks_of_spirituality.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/integrations/)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Automatically merge when pipeline succeeds](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://docs.gitlab.com/ee/user/clusters/agent/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!).  Thank you to [makeareadme.com](https://gitlab.com/-/experiment/new_project_readme_content:99ec1fd83a799cce7e0db5da44024bbf?https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-
+4. Quality control of images
+   1. In order to perform the first step of image quliaty control, there is need to examine individual image qulity using pdf files resulting from the previous step. This can be done by running chunked named `quality_control_of_mages` in `mri.std.prepar.script.Rmd` file.
+   
+4. There is need to smooth VBM data separatelly. This can be done using the `smoothing_of_VBM_data_and_TIV_estimate` that will smooth estimated gray matter volumes and that will also create a file with estimated Total Intracranial Volume (TIV).
+   - After that, there is need to go back to `mri.std.prepar.script.Rmd` scipt and run chunk named `merging_tiv_to_df` that will merge TIV data to main data frame
+   - It also extctracts VBM ROIs into a *MRI_results* directory
+6. Regression analysis this step has the primary aim of a quality check:
+   - a)  it consists of definition of independent variables and extracts data from text files consisting of values of these independat variables.
+   - b) Consists of quality check of images.
+      - after the last low quality respondents are identified, they must be excluded in `mri.std.prepar.script.Rmd`. In this R script, there is need to add codes of subject that we want to remove. These codes should be added to **every** relevant filter function excluding respondents in Rmd file e.g. `  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B")`
+      - after these respondents are filtered out, there is need to knit `mri.std.prepar.script.Rmd` producing updated txt files files with filered codes
+      - go back to `smoothing_of_VBM_data_and_TIV_estimate.m` script and rerun the code. Than, TIV values are estimated for reduced sampe.
+   - c) after finish quality checking the regression analysis code in  `Regression_quality_check_VBM.m`  can be rurunned. Note that the step `b)`and `c)` can be repeated multiple simes untill all images of problematic subjects are removed.
+- Results
+   - 
+   **VBM regression analyses**
+   - [First regression (MRI_VBM_full_results) - whole brain](./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_full/MRI_VBM_full_results.m):
+      - Independent varibles: TEQ, Age, Gender, TIV
+      - No significant relationship was found
+8. Results reporting
+   - a) after all previous steps are finished, the following file can be runned: `asd_allocentric_memory_vmb.R` and all tables and statistical calculations should be performed. However, it is important to note, that the only procedure which is not automated is **creation of figures**. This has to be done manually inside cat12 toolbox under: Results presentation → Surface overlay. 
