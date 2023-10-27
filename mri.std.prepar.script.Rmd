@@ -468,8 +468,9 @@ def save_column_to_file(column_name, dataframe):
 generated_file_paths_method = {}
 for col in vars_to_extract:
     generated_file_paths_method[col] = save_column_to_file(col, r.merged_dat_to_python)
-
     
+
+
 ```
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
@@ -566,6 +567,84 @@ elif display_image == False:
 
 Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
+
+```{python }
+import numpy as np
+import nibabel as nib
+from nilearn import datasets
+
+# Fetch the Schaefer atlas with 600 regions
+atlas_data = datasets.fetch_atlas_schaefer_2018(n_rois=600)
+atlas_filename = atlas_data.maps
+labels = atlas_data.labels
+
+# Load the atlas using nibabel
+atlas_img = nib.load(atlas_filename)
+
+# Define a function to transform MNI coordinates to voxel space
+def mni_to_voxel(mni_coords, affine):
+    inv_affine = np.linalg.inv(affine)
+    voxel_coords = np.round(np.dot(inv_affine, list(mni_coords) + [1])[:3]).astype(int)
+    return voxel_coords
+
+# Get region label from MNI coordinates
+def get_region_label_from_coords(mni_coords, atlas_img, labels):
+    affine = atlas_img.affine
+    voxel_coords = mni_to_voxel(mni_coords, affine)
+    region_idx = atlas_img.get_fdata()[tuple(voxel_coords)]
+    if region_idx == 0:
+        return "Background"
+    else:
+        return labels[int(region_idx) - 1]  # -1 as label indices start from 0
+
+mni_coords = [-42, 18, 0]  # replace with your MNI coordinates
+region_label = get_region_label_from_coords(mni_coords, atlas_img, labels)
+
+print(f"The region corresponding to MNI coordinates {mni_coords} is {region_label}.")
+
+
+
+
+
+
+```
+
+```{python}
+import numpy as np
+import nibabel as nib
+from nilearn import plotting
+
+# Define the paths
+annot_path = "C:\\Program Files\\MATLAB\\R2021a\\spm12\\toolbox\\cat12\\atlases_surfaces_32k\\rh.aparc_DK40.freesurfer.annot"
+surf_path = "C:\\Users\\OUSHI\\Desktop\\neuroanatomical_bases_of_empathy\\Data\\MRI_data\\2915B\\derivatives\\CAT12.8.1_2000\\surf\\rh.central.ANAT-HiRes_2915B_02s_t1_mprage_sag_p2_1iso.gii"
+
+# Load the surfaces using nibabel
+surf_gii = nib.load(surf_path)
+coords, faces = surf_gii.darrays[0].data, surf_gii.darrays[1].data
+
+# Load the annotation
+labels, ctab, names = nib.freesurfer.read_annot(annot_path)
+background_data = np.zeros_like(labels)
+background_data[labels != 0] = 1  # Create a mask to indicate regions with labels
+
+# Use nilearn to visualize the surface with the annotations
+plotting.view_surf((coords, faces), background_data, cmap='autumn', symmetric_cmap=False)
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Regression analysis (SBM)
 
 ```{r merging_tiv_to_df}
@@ -578,13 +657,21 @@ pre.sc.data.to.MRI_no_out_cleaned <-  pre.sc.data.to.MRI_no_out_cleaned %>%
   bind_cols(tiv_dat_char)
 
 
+# # reading extracted ROIs - VBM
+# csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+# for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_vbm/"))) {
+#   csv_with_ROI_atlases <- readr::read_csv2(paste0("./MRI_results/Extracted_ROIs_vbm/", list.files("./MRI_results/Extracted_ROIs_vbm/")[i]),) %>% 
+#     mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>% 
+#     mutate(names = str_replace_all(names, "_", "")) %>% 
+#     rename(to_remove_from_data_ = names)
+  
 # reading extracted ROIs - VBM
 csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
-for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_vbm/"))) {
-  csv_with_ROI_atlases <- readr::read_csv2(paste0("./MRI_results/Extracted_ROIs_vbm/", list.files("./MRI_results/Extracted_ROIs_vbm/")[i]),) %>% 
-    mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>% 
-    mutate(names = str_replace_all(names, "_", "")) %>% 
-    rename(to_remove_from_data_ = names)
+for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_sbm/",pattern = "gyr"))) {
+  csv_with_ROI_atlases <- readr::read_csv(paste0("./MRI_results/Extracted_ROIs_sbm/", list.files("./MRI_results/Extracted_ROIs_sbm/",pattern = "gyr")[i])) %>% 
+    mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>%
+    mutate(names = str_replace_all(names, "_", "")) %>%
+    rename(to_remove_from_data_ = names) 
   
   csv_with_ROI_atlases_merged <- bind_cols(csv_with_ROI_atlases_merged,csv_with_ROI_atlases)
 }
@@ -604,7 +691,19 @@ pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>%
 #   select(contains(c("insula","TEQ"))) %>%
 #   select(!starts_with("TEQ_"))
 # 
-lm(TEQ ~ TIV, data = insula_vars) %>% summary()
+lm(TEQ ~ risthmuscingulate, data = a) %>% summary()
+
+pre.sc.data.to.MRI_no_out_cleaned %>% select(contains(c("cingu","TEQ"))) %>% select(!starts_with("TEQ_")) %>% as.matrix() %>% corx::corx()
+a = pre.sc.data.to.MRI_no_out_cleaned %>% select(contains(c("cingu","TEQ"))) %>% select(!starts_with("TEQ_")) 
+
+nlme::lme(
+  TEQ ~ rG_cingul-Post-ventral.x,
+  method="REML",
+  na.action = "na.omit",
+  random= list(~1|code), # when post_vs_baseline was set as a random effect no p-value was calculated
+  data = pre.sc.data.to.MRI_no_out_cleaned
+) %>% summary()
+
 ```
 
 

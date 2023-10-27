@@ -184,7 +184,7 @@ end
 file_path = fullfile(directories.rdir, '\Extracted_ROIs\');
 cell_array_result = {file_path};
 
-for sub = subs                                                             % subject loop
+for sub = ["2901B"]                                                              % subject loop
      directories.sdir = sub;                                % subject specific directory
     for fol = 1:numel(folders)
 clear matlabbatch
