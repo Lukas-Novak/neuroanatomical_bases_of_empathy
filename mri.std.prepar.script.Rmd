@@ -546,6 +546,7 @@ display_image = False
 if display_image == True:
   os.startfile(pdf_files[0])
 elif display_image == False:
+  
   print("you must set 'display_image' to true if you want see images")
   
 # 2956B (number 13) looks wierd 
@@ -604,9 +605,6 @@ print(f"The region corresponding to MNI coordinates {mni_coords} is {region_labe
 
 
 
-
-
-
 ```
 
 ```{python}
@@ -642,10 +640,105 @@ plotting.view_surf((coords, faces), background_data, cmap='autumn', symmetric_cm
 
 
 
-
-
-
 # Regression analysis (SBM)
+
+```{r data export for Will}
+# Initialize the dataframe with a placeholder column (if necessary)
+xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels <- tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+# Process files matching the pattern
+for (file_name in list.files("./MRI_results/Extracted_ROIs_sbm/", pattern = "ROI_Schaefer2018_600Parcels_17Networks_order_")) {
+  file_path <- paste0("./MRI_results/Extracted_ROIs_sbm/", file_name)
+  # Read the CSV file
+  xlsx_with_ROI_atlases <- read_csv(file_path)
+  # Extract suffix from the file name
+  suffix <- str_extract(file_name, "(?<=ROI_Schaefer2018_600Parcels_17Networks_order_)[^\\.]+(?=\\.csv)")
+  # Check if suffix is NA, and handle the case
+  # Rename columns with the suffix
+  names(xlsx_with_ROI_atlases) <- ifelse(names(xlsx_with_ROI_atlases) == "Kod.fMRI1", "Kod.fMRI1", paste0(names(xlsx_with_ROI_atlases), "_", suffix))
+  # Merge with the main dataframe
+  xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels <- bind_cols(xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, xlsx_with_ROI_atlases)
+}
+
+# Merging with main df
+xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels <- xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% 
+  rename(Code = "Kod.fMRI1") %>% 
+  select(!starts_with("names_")) %>% 
+  full_join(select(rename(pre.sc.data.to.MRI_no_out_cleaned, Code = Kod.fMRI1), c("Code","TEQ")))
+#......................................................................................................................................................
+# Initialize the dataframe with a placeholder column (if necessary)
+xlsx_with_ROI_atlases_merged_HCP <- tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+# Process files matching the pattern
+for (file_name in list.files("./MRI_results/Extracted_ROIs_sbm/", pattern = "ROI_aparc_HCP_MMP1_")) {
+  file_path <- paste0("./MRI_results/Extracted_ROIs_sbm/", file_name)
+  # Read the CSV file
+  xlsx_with_ROI_atlases <- read_csv(file_path)
+  # Extract suffix from the file name
+  suffix <- str_extract(file_name, "(?<=ROI_aparc_HCP_MMP1_)[^\\.]+(?=\\.csv)")
+  # Rename columns with the suffix
+  names(xlsx_with_ROI_atlases) <- ifelse(names(xlsx_with_ROI_atlases) == "Kod.fMRI1", "Kod.fMRI1", paste0(names(xlsx_with_ROI_atlases), "_", suffix))
+  # Merge with the main dataframe
+  xlsx_with_ROI_atlases_merged_HCP <- bind_cols(xlsx_with_ROI_atlases_merged_HCP, xlsx_with_ROI_atlases)
+}
+
+# Merging with main df
+xlsx_with_ROI_atlases_merged_HCP <- xlsx_with_ROI_atlases_merged_HCP %>% 
+  rename(Code = "Kod.fMRI1") %>% 
+  select(!starts_with("names_")) %>% 
+  full_join(select(rename(pre.sc.data.to.MRI_no_out_cleaned, Code = Kod.fMRI1), c("Code","TEQ")))
+#......................................................................................................................................................
+# Initialize the dataframe with a placeholder column (if necessary)
+xlsx_with_ROI_atlases_merged_DK40 <- tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+# Process files matching the pattern
+for (file_name in list.files("./MRI_results/Extracted_ROIs_sbm/", pattern = "ROI_aparc_DK40_")) {
+  file_path <- paste0("./MRI_results/Extracted_ROIs_sbm/", file_name)
+  # Read the CSV file
+  xlsx_with_ROI_atlases <- read_csv(file_path)
+  # Extract suffix from the file name
+  suffix <- str_extract(file_name, "(?<=ROI_aparc_DK40_)[^\\.]+(?=\\.csv)")
+  # Rename columns with the suffix
+  names(xlsx_with_ROI_atlases) <- ifelse(names(xlsx_with_ROI_atlases) == "Kod.fMRI1", "Kod.fMRI1", paste0(names(xlsx_with_ROI_atlases), "_", suffix))
+  # Merge with the main dataframe
+  xlsx_with_ROI_atlases_merged_DK40 <- bind_cols(xlsx_with_ROI_atlases_merged_DK40, xlsx_with_ROI_atlases)
+}
+
+# Merging with main df
+xlsx_with_ROI_atlases_merged_DK40 <- xlsx_with_ROI_atlases_merged_DK40 %>% 
+  rename(Code = "Kod.fMRI1") %>% 
+  select(!starts_with("names_")) %>% 
+  full_join(select(rename(pre.sc.data.to.MRI_no_out_cleaned, Code = Kod.fMRI1), c("Code","TEQ")))
+#......................................................................................................................................................
+# Initialize the dataframe with a placeholder column (if necessary)
+xlsx_with_ROI_atlases_merged_a2009s <- tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
+# Process files matching the pattern
+for (file_name in list.files("./MRI_results/Extracted_ROIs_sbm/", pattern = "ROI_aparc_a2009s_")) {
+  file_path <- paste0("./MRI_results/Extracted_ROIs_sbm/", file_name)
+  # Read the CSV file
+  xlsx_with_ROI_atlases <- read_csv(file_path)
+  # Extract suffix from the file name
+  suffix <- str_extract(file_name, "(?<=ROI_aparc_a2009s_)[^\\.]+(?=\\.csv)")
+  # Rename columns with the suffix
+  names(xlsx_with_ROI_atlases) <- ifelse(names(xlsx_with_ROI_atlases) == "Kod.fMRI1", "Kod.fMRI1", paste0(names(xlsx_with_ROI_atlases), "_", suffix))
+  # Merge with the main dataframe
+  xlsx_with_ROI_atlases_merged_a2009s <- bind_cols(xlsx_with_ROI_atlases_merged_a2009s, xlsx_with_ROI_atlases)
+}
+
+# Merging with main df
+xlsx_with_ROI_atlases_merged_Destrieux  <- xlsx_with_ROI_atlases_merged_a2009s %>% 
+  rename(Code = "Kod.fMRI1") %>% 
+  select(!starts_with("names_")) %>% 
+  full_join(select(rename(pre.sc.data.to.MRI_no_out_cleaned, Code = Kod.fMRI1), c("Code","TEQ")))
+#......................................................................................................................................................
+
+
+# Write excel files 
+xlsx_with_ROI_atlases_merged_Destrieux %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Destrieux.xlsx")
+xlsx_with_ROI_atlases_merged_DK40 %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_DK40.xlsx")
+xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_HCP.xlsx")
+xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
+
+```
+
+
 
 ```{r merging_tiv_to_df}
 # reading TIV data
@@ -655,7 +748,6 @@ tiv_dat_char <- read_table("./Data/MRI_data/aggregated_MRI_data/TIV_empathy_stru
 # Merging with df
 pre.sc.data.to.MRI_no_out_cleaned <-  pre.sc.data.to.MRI_no_out_cleaned %>% 
   bind_cols(tiv_dat_char)
-
 
 # # reading extracted ROIs - VBM
 # csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
