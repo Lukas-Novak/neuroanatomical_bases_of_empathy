@@ -81,7 +81,9 @@ clear matlabbatch
 clear matlabbatch
 
 %-----------------------------------------------------------------------
-% Results Report
+% Results Report (previously F contrastrast were used, however, now t
+% contrasts are used. For this reason, we everywhere changed "f.con" for
+% "t.con". 
 %-----------------------------------------------------------------------
 matlabbatch{1}.spm.stats.con.spmmat = {fullfile(directories.rdir,'\MRI_results\MRI_results_sbm\MRI_results_full_t_minus_contrast\SPM.mat')};
 matlabbatch{1}.spm.stats.con.consess{1}.tcon.name = 'empathy';
