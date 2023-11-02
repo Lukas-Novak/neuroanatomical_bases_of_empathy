@@ -736,6 +736,15 @@ xlsx_with_ROI_atlases_merged_DK40 %>% openxlsx::write.xlsx("./MRI_results/Extrac
 xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_HCP.xlsx")
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
 
+
+lm_model <- lm(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels)
+
+lme_model <- lme(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, random = list(~1|code), data = xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, method = "REML")
+
+nlme::anova.lme(lm_model, lme_model)
+
+lme_model %>% summary()
+
 ```
 
 
