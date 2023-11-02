@@ -387,131 +387,6 @@ pre.sc.data.to.MRI_no_out <- pre.sc.data.to.MRI.out %>%
 
 # Code help for working in matlab
 
-```{r TEQ segmentation}
-# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-code.to.filer = pre.sc.data.to.MRI_no_out %>% 
-  select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
-  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>%
-  select(Kod.fMRI1)
-
-# This code is present in behavioral data but has no corresponding file in MRI data!!!
-#.....................................................................
-# 3993B, 4000B, 3995B, 4045B; 
-#.....................................................................
-#---------------------------------------------------------------------------------------------------[]
-# These two codes were excluded because of low qiality images as detected in Regression_VBM.m script !!!
-#.....................................................................
-# 3429B, 3175B
-#.....................................................................
-
-
-
-
-# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
-  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
-  arrange(str_rank(Kod.fMRI1))
-
-# saving for matlab
-pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1 %>% noquote() %>% write.table("./Data/MRI_data/codes_to_process.txt",
-                                                           row.names = FALSE,
-                                                           col.names = FALSE,
-                                                           quote = FALSE)
-
-per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc.data.to.MRI_no_out_cleaned$Gender) 
-
-codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
-merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
-```
-
-```{python exporting teq_age_and}
-import os
-import pandas as pd
-from pandas.api.types import CategoricalDtype
-
-vars_to_extract = ["TEQ","age","Gender"]
-
-def save_column_to_file(column_name, dataframe):
-    """
-    Save a specific column from the dataframe to a text file after converting it to numeric.
-    
-    Args:
-    - column_name (str): The name of the column to be saved.
-    - dataframe (pd.DataFrame): The source dataframe.
-    
-    Returns:
-    - str: The path to the saved file.
-    """
-    file_path = f'{os.getcwd()}/Data/Behavioral_data/aggregated_data/{column_name}.txt'
-    print(f'I am saving {column_name}')
-
-    # If column is categorical, convert it to its codes
-    if isinstance(dataframe[column_name].dtype, CategoricalDtype):
-        dataframe[column_name] = dataframe[column_name].cat.codes
-    # If column has string type values, map them to codes
-    elif dataframe[column_name].dtype == 'O':  # 'O' indicates object, typically strings in pandas
-        unique_values = dataframe[column_name].unique()
-        mapping_dict = {value: idx+1 for idx, value in enumerate(unique_values)}
-        dataframe[column_name] = dataframe[column_name].map(mapping_dict)
-    else:
-        dataframe[column_name] = pd.to_numeric(dataframe[column_name], errors='coerce')
-    
-    # Save the column to the file
-    dataframe[column_name].to_csv(file_path, index=False, header=False)
-    
-    return file_path
-
-# Use the method in the loop
-generated_file_paths_method = {}
-for col in vars_to_extract:
-    generated_file_paths_method[col] = save_column_to_file(col, r.merged_dat_to_python)
-    
-
-
-```
-
-```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
-import os
-import zipfile
-import re
-
-# Directory path
-base_dir = 'D:/CITECH fMRI MRI data 2020'
-current_working_dir = os.getcwd()  # Get the current working directory where the script is being executed
-output_dir_name = "Data/MRI_data"
-output_dir_path = os.path.join(current_working_dir, output_dir_name)
-
-# Create the output directory if it doesn't exist
-if not os.path.exists(output_dir_path):
-    os.mkdir(output_dir_path)
-
-# Regular expression pattern for directories starting with four digits followed by a letter
-pattern = r'^\d{4}[A-Za-z]'
-
-# Iterate through all the .zip files in the base directory
-for filename in os.listdir(base_dir):
-    if filename.endswith(".zip"):
-        filepath = os.path.join(base_dir, filename)
-        
-        with zipfile.ZipFile(filepath, 'r') as zip_ref:
-            # Check each file within the zip
-            for name in zip_ref.namelist():
-                dir_name = os.path.basename(os.path.dirname(name))
-                
-                # Check if the directory matches the pattern
-                if re.match(pattern, dir_name):
-                    zip_ref.extract(name, output_dir_path)
-                # Check if the name contains 'Anat' and its basename starts with 'ANAT-HiRes'
-                elif 'Anat' in name.split('/') and os.path.basename(name).startswith("ANAT-HiRes"):
-                    zip_ref.extract(name, output_dir_path)
-
-print(f"Extraction completed to {output_dir_path}")
-exit
-```
-
 ```{python quality_control_of_mages}
 import subprocess
 import os
@@ -565,82 +440,6 @@ elif display_image == False:
 #   filter(!Kod.fMRI1 == "3175B")
 
 ```
-
-Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
-
-
-```{python }
-import numpy as np
-import nibabel as nib
-from nilearn import datasets
-
-# Fetch the Schaefer atlas with 600 regions
-atlas_data = datasets.fetch_atlas_schaefer_2018(n_rois=600)
-atlas_filename = atlas_data.maps
-labels = atlas_data.labels
-
-# Load the atlas using nibabel
-atlas_img = nib.load(atlas_filename)
-
-# Define a function to transform MNI coordinates to voxel space
-def mni_to_voxel(mni_coords, affine):
-    inv_affine = np.linalg.inv(affine)
-    voxel_coords = np.round(np.dot(inv_affine, list(mni_coords) + [1])[:3]).astype(int)
-    return voxel_coords
-
-# Get region label from MNI coordinates
-def get_region_label_from_coords(mni_coords, atlas_img, labels):
-    affine = atlas_img.affine
-    voxel_coords = mni_to_voxel(mni_coords, affine)
-    region_idx = atlas_img.get_fdata()[tuple(voxel_coords)]
-    if region_idx == 0:
-        return "Background"
-    else:
-        return labels[int(region_idx) - 1]  # -1 as label indices start from 0
-
-mni_coords = [-42, 18, 0]  # replace with your MNI coordinates
-region_label = get_region_label_from_coords(mni_coords, atlas_img, labels)
-
-print(f"The region corresponding to MNI coordinates {mni_coords} is {region_label}.")
-
-
-
-```
-
-```{python}
-import numpy as np
-import nibabel as nib
-from nilearn import plotting
-
-# Define the paths
-annot_path = "C:\\Program Files\\MATLAB\\R2021a\\spm12\\toolbox\\cat12\\atlases_surfaces_32k\\rh.aparc_DK40.freesurfer.annot"
-surf_path = "C:\\Users\\OUSHI\\Desktop\\neuroanatomical_bases_of_empathy\\Data\\MRI_data\\2915B\\derivatives\\CAT12.8.1_2000\\surf\\rh.central.ANAT-HiRes_2915B_02s_t1_mprage_sag_p2_1iso.gii"
-
-# Load the surfaces using nibabel
-surf_gii = nib.load(surf_path)
-coords, faces = surf_gii.darrays[0].data, surf_gii.darrays[1].data
-
-# Load the annotation
-labels, ctab, names = nib.freesurfer.read_annot(annot_path)
-background_data = np.zeros_like(labels)
-background_data[labels != 0] = 1  # Create a mask to indicate regions with labels
-
-# Use nilearn to visualize the surface with the annotations
-plotting.view_surf((coords, faces), background_data, cmap='autumn', symmetric_cmap=False)
-
-
-```
-
-
-
-
-
-
-
-
-
-
-# Regression analysis (SBM)
 
 ```{r data export for Will}
 # Initialize the dataframe with a placeholder column (if necessary)
@@ -729,25 +528,264 @@ xlsx_with_ROI_atlases_merged_Destrieux  <- xlsx_with_ROI_atlases_merged_a2009s %
   full_join(select(rename(pre.sc.data.to.MRI_no_out_cleaned, Code = Kod.fMRI1), c("Code","TEQ")))
 #......................................................................................................................................................
 
-
 # Write excel files 
 xlsx_with_ROI_atlases_merged_Destrieux %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Destrieux.xlsx")
 xlsx_with_ROI_atlases_merged_DK40 %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_DK40.xlsx")
 xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_HCP.xlsx")
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
+```
+
+```{r TEQ segmentation}
+# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+code.to.filer = pre.sc.data.to.MRI_no_out %>% 
+  select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
+  arrange(Kod.fMRI1) %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>%
+  select(Kod.fMRI1)
+
+# This code is present in behavioral data but has no corresponding file in MRI data!!!
+#.....................................................................
+# 3993B, 4000B, 3995B, 4045B; 
+#.....................................................................
+#---------------------------------------------------------------------------------------------------[]
+# These two codes were excluded because of low qiality images as detected in quality check  script !!!
+#.....................................................................
+# 3429B, 3175B
+#.....................................................................
 
 
-lm_model <- lm(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels)
+# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
+  arrange(str_rank(Kod.fMRI1))
 
-lme_model <- lme(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, random = list(~1|code), data = xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, method = "REML")
+# saving for matlab
+pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1 %>% noquote() %>% write.table("./Data/MRI_data/codes_to_process.txt",
+                                                           row.names = FALSE,
+                                                           col.names = FALSE,
+                                                           quote = FALSE)
 
-nlme::anova.lme(lm_model, lme_model)
+per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc.data.to.MRI_no_out_cleaned$Gender) 
 
-lme_model %>% summary()
+codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
+merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
+```
+
+```{python exporting teq_age_and}
+import os
+import pandas as pd
+from pandas.api.types import CategoricalDtype
+
+vars_to_extract = ["TEQ","age","Gender"]
+
+def save_column_to_file(column_name, dataframe):
+    """
+    Save a specific column from the dataframe to a text file after converting it to numeric.
+    
+    Args:
+    - column_name (str): The name of the column to be saved.
+    - dataframe (pd.DataFrame): The source dataframe.
+    
+    Returns:
+    - str: The path to the saved file.
+    """
+    file_path = f'{os.getcwd()}/Data/Behavioral_data/aggregated_data/{column_name}.txt'
+    print(f'I am saving {column_name}')
+
+    # If column is categorical, convert it to its codes
+    if isinstance(dataframe[column_name].dtype, CategoricalDtype):
+        dataframe[column_name] = dataframe[column_name].cat.codes
+    # If column has string type values, map them to codes
+    elif dataframe[column_name].dtype == 'O':  # 'O' indicates object, typically strings in pandas
+        unique_values = dataframe[column_name].unique()
+        mapping_dict = {value: idx+1 for idx, value in enumerate(unique_values)}
+        dataframe[column_name] = dataframe[column_name].map(mapping_dict)
+    else:
+        dataframe[column_name] = pd.to_numeric(dataframe[column_name], errors='coerce')
+    
+    # Save the column to the file
+    dataframe[column_name].to_csv(file_path, index=False, header=False)
+    
+    return file_path
+
+# Use the method in the loop
+generated_file_paths_method = {}
+for col in vars_to_extract:
+    generated_file_paths_method[col] = save_column_to_file(col, r.merged_dat_to_python)
+    
+
 
 ```
 
+```{python Extraction_of_MRI_data}
+import os
+import zipfile
+import re
 
+# Directory path
+base_dir = 'D:/CITECH fMRI MRI data 2020'
+current_working_dir = os.getcwd()  # Get the current working directory where the script is being executed
+output_dir_name = "Data/MRI_data"
+output_dir_path = os.path.join(current_working_dir, output_dir_name)
+
+# Create the output directory if it doesn't exist
+if not os.path.exists(output_dir_path):
+    os.mkdir(output_dir_path)
+
+# Regular expression pattern for directories starting with four digits followed by a letter
+pattern = r'^\d{4}[A-Za-z]'
+
+# Iterate through all the .zip files in the base directory
+for filename in os.listdir(base_dir):
+    if filename.endswith(".zip"):
+        filepath = os.path.join(base_dir, filename)
+        
+        with zipfile.ZipFile(filepath, 'r') as zip_ref:
+            # Check each file within the zip
+            for name in zip_ref.namelist():
+                dir_name = os.path.basename(os.path.dirname(name))
+                
+                # Check if the directory matches the pattern
+                if re.match(pattern, dir_name):
+                    zip_ref.extract(name, output_dir_path)
+                # Check if the name contains 'Anat' and its basename starts with 'ANAT-HiRes'
+                elif 'Anat' in name.split('/') and os.path.basename(name).startswith("ANAT-HiRes"):
+                    zip_ref.extract(name, output_dir_path)
+
+print(f"Extraction completed to {output_dir_path}")
+exit
+```
+
+Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
+
+```{r}
+# my function
+lin_reg_assump <- function(model = model)  {
+  # currently function with lm model from R
+  if (!is.list(model)) {
+    model = as.list(model)
+  }
+  if (suppressWarnings(any(lapply(model, function(x) (sum(str_detect(model, "\\+") == T)) >= 2) == TRUE))) {
+    regression_heteroscedasticity_test <- list()
+    for (i in seq_along(model)) {
+      regression_heteroscedasticity_test[[i]] <- c(BP_test = car::ncvTest(model[[i]]), 
+                                                   model =  names(model)[i],
+                                                   high_VIF =  nrow(filter(as_tibble(performance::multicollinearity(model[[i]])), VIF >= "4")),
+                                                   DW_test_r = round(durbinWatsonTest(model[[i]])[c("r")][[1]], digits = 2),
+                                                   DW_test_p = format_p(durbinWatsonTest(model[[i]])[c("p")][[1]])
+                                                   )
+    }
+    regression_heteroscedasticity_test <- data.frame(Reduce(rbind, regression_heteroscedasticity_test))
+    return(regression_heteroscedasticity_test)
+  } else {
+    regression_heteroscedasticity_test <- list()
+    for (i in seq_along(model)) {
+      regression_heteroscedasticity_test[[i]] <- c(BP_test = car::ncvTest(model[[i]]),
+                                                   model = names(model)[i],
+                                                   DW_test_r = round(durbinWatsonTest(model[[i]])[c("r")][[1]], digits = 2),
+                                                   DW_test_p = format_p(durbinWatsonTest(model[[i]])[c("p")][[1]])
+                                                   )
+    }
+    regression_heteroscedasticity_test <- data.frame(Reduce(rbind, regression_heteroscedasticity_test))
+    return(regression_heteroscedasticity_test)
+  }
+}
+
+```
+
+```{r Linear mixed effects model Left Insula, include=FALSE}
+# merging Schaffer atlas with behavioral data: 
+pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
+  full_join(rename(xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, Kod.fMRI1 = Code)) 
+
+# fitting a baseline model
+lm_model_left_insula <- lm(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, pre.sc.data.to.MRI_no_out_cleaned)
+
+# assumptions checking:
+# Autocorrelation of residuals:
+DescTools::DurbinWatsonTest(formula = lm_model_left_insula) # seems ok 
+
+# Homegeneity of variances:
+car::ncvTest(lm_model_left_insula) # seems ok
+
+# Fit a linear mixed effect model with 
+lme_model_left_insula <- nlme::lme(l17Networks_LH_DefaultB_PFCv_7_thickness ~ TEQ + age + Gender, random = list(~1|Kod.fMRI1), data = pre.sc.data.to.MRI_no_out_cleaned, method = "REML")
+
+# Compare models in anova
+nlme::anova.lme(lm_model_left_insula, lme_model_left_insula)
+
+# making df tidy
+lme_model_left_insula_tidy <-  broom.mixed::tidy(
+  lme_model_left_insula, conf.int = T) 
+
+lme_model %>% summary()
+```
+
+```{r Linear mixed effects model Right Insula, include=FALSE}
+# fitting a baseline model
+lm_model_right_insula <- lm(r17Networks_RH_SalVentAttnB_Ins_2_thickness ~ TEQ + age + Gender, pre.sc.data.to.MRI_no_out_cleaned)
+
+# assumptions checking:
+# Autocorrelation of residuals:
+DescTools::DurbinWatsonTest(formula = lm_model_right_insula) # seems ok 
+
+# Homegeneity of variances:
+car::ncvTest(lm_model_right_insula) # seems ok
+
+# Fit a linear mixed effect model with 
+lme_model_right_insula <- nlme::lme(r17Networks_RH_SalVentAttnB_Ins_2_thickness ~ TEQ + age + Gender, random = list(~1|Kod.fMRI1), data = pre.sc.data.to.MRI_no_out_cleaned, method = "REML")
+
+# making df tidy
+lme_model_right_insula_tidy <-  broom.mixed::tidy(
+  lme_model_right_insula, conf.int = T) 
+
+# Compare models in anova
+nlme::anova.lme(lm_model_right_insula, lme_model_right_insula)
+
+lme_model_right_insula %>% summary()
+```
+
+```{r Linear mixed effects model Left  Acc, include=FALSE}
+# fitting a baseline model
+lm_model_left_acc <- lm(l17Networks_LH_ContB_PFCmp_1_thickness ~ TEQ + age + Gender, pre.sc.data.to.MRI_no_out_cleaned)
+
+# assumptions checking:
+# Autocorrelation of residuals:
+DescTools::DurbinWatsonTest(formula = lm_model_left_acc) # seems ok 
+
+# Homegeneity of variances:
+car::ncvTest(lm_model_left_acc) # seems ok
+
+# Fit a linear mixed effect model with 
+lme_model_left_acc <- nlme::lme(l17Networks_LH_ContB_PFCmp_1_thickness ~ TEQ + age + Gender, random = list(~1|Kod.fMRI1), data = pre.sc.data.to.MRI_no_out_cleaned, method = "REML")
+
+library(lme4)
+lmer_model_left_acc_lme4<- lme4::lmer(l17Networks_LH_ContB_PFCmp_1_thickness ~ TEQ + age + Gender + (1|Kod.fMRI1), data = pre.sc.data.to.MRI_no_out_cleaned, REML = TRUE,  control=lmerControl(check.nobs.vs.nlev = "ignore",
+     check.nobs.vs.rankZ = "ignore",
+     check.nobs.vs.nRE="ignore"))
+
+
+# making df tidy
+lme_model_left_acc_tidy <-  broom.mixed::tidy(
+  lme_model_left_acc, conf.int = T) 
+
+# Compare models in anova
+nlme::anova.lme(lm_model_left_acc, lme_model_left_acc)
+
+lme_model_left_acc %>% summary()
+```
+
+
+```{r}
+equatiomatic::extract_eq(lmer_model_left_acc_lme4)
+```
+
+
+## Association between cortical thickness and empathy
+    
+  Using linear mixed effect models, it was revealed that there was a significant negative association between cortical thickness of left Insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term == "TEQ")$p.value)`. In contrast, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "TEQ")$p.value)`.   Finally, there as a significant negative association between cortical thickness in the left ACC and empathy:  *b* = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "TEQ")$p.value)`.   
 
 ```{r merging_tiv_to_df}
 # reading TIV data
