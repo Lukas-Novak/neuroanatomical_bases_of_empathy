@@ -1,13 +1,66 @@
 ---
-title: "FMRi"
-output: word_document
-editor_options: 
-  chunk_output_type: console
+title             : "The title"
+shorttitle        : "Title"
+
+author: 
+  - name          : "First Author"
+    affiliation   : "1"
+    corresponding : yes    # Define only one corresponding author
+    address       : "Postal address"
+    email         : "my@email.com"
+    role: # Contributorship roles (e.g., CRediT, https://credit.niso.org/)
+      - "Conceptualization"
+      - "Writing - Original Draft Preparation"
+      - "Writing - Review & Editing"
+  - name          : "Ernst-August Doelle"
+    affiliation   : "1,2"
+    role:
+      - "Writing - Review & Editing"
+      - "Supervision"
+
+affiliation:
+  - id            : "1"
+    institution   : "Wilhelm-Wundt-University"
+  - id            : "2"
+    institution   : "Konstanz Business School"
+
+authornote: |
+  Add complete departmental affiliations for each author here. Each new line herein must be indented, like this line.
+
+  Enter author note here.
+
+abstract: |
+  One or two sentences providing a **basic introduction** to the field,  comprehensible to a scientist in any discipline.
+  Two to three sentences of **more detailed background**, comprehensible  to scientists in related disciplines.
+  One sentence clearly stating the **general problem** being addressed by  this particular study.
+  One sentence summarizing the main result (with the words "**here we show**" or their equivalent).
+  Two or three sentences explaining what the **main result** reveals in direct comparison to what was thought to be the case previously, or how the  main result adds to previous knowledge.
+  One or two sentences to put the results into a more **general context**.
+  Two or three sentences to provide a **broader perspective**, readily comprehensible to a scientist in any discipline.
+  
+  <!-- https://tinyurl.com/ybremelq -->
+  
+keywords          : "keywords"
+wordcount         : "X"
+
+bibliography      : "r-references.bib"
+
+floatsintext      : no
+linenumbers       : yes
+draft             : no
+mask              : no
+
+figurelist        : no
+tablelist         : no
+footnotelist      : no
+
+classoption       : "man"
+output            : papaja::apa6_pdf
 ---
 
 The processing pipeline is depicted in the README file
 
-```{r}
+```{r include=FALSE}
 # replace text within files
 # devtools::install_github("skranz/ReplaceInFiles")
 # ReplaceInFiles::replaceInFilesAddin()
@@ -15,8 +68,7 @@ The processing pipeline is depicted in the README file
 # change name of a text in filenames
 # file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
 
-
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(cache.extra = knitr::rand_seed)
 library(tidyverse)
 library(reticulate)
 use_virtualenv()
@@ -26,7 +78,11 @@ library(dplyr)
 # setwd(dirname(getActiveDocumentContext()$path)) 
 library(dplyr)
 library(stringr)
+library(insight)
 set.seed(64125)
+
+library("papaja")
+r_refs("r-references.bib")
 
 # authorisation <- c(Authorization="Basic xx=")
 # 
@@ -83,7 +139,7 @@ set.seed(64125)
 unfortunatelly, the code above was not working, thus, new chunk was written
 # Joining the researches by respondendent codes
 
-```{r fist join}
+```{r fist join, include=FALSE}
 # dotaznik_spiritualita_a_zdravi___uvod
 path_to_data <- paste(getwd(),"/Data//Behavioral_data/Experiment_tabulka_respondentu.xlsx", sep = "") #setting path
 excel.dat=openxlsx::read.xlsx(xlsxFile = path_to_data) %>% 
@@ -736,70 +792,24 @@ lme_model_left_acc %>% summary()
 při analýze 
 predikovat TEQ by thickness to samé pak depth a gyrification a chceme odpovědět na otázu, jestli tyto features jsou důležité pro míru empatie
 
-```{r}
+```{r echo=TRUE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
-
 
 ## Association between cortical thickness and empathy
     
   Using linear mixed effect models, it was revealed that there was a significant negative association between cortical thickness of left Insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term == "TEQ")$p.value)`. In contrast, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "TEQ")$p.value)`.   Finally, there as a significant negative association between cortical thickness in the left ACC and empathy:  *b* = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "TEQ")$p.value)`.   
 
-```{r merging_tiv_to_df, eval=FALSE, include=FALSE}
-# reading TIV data
-tiv_dat_char <- read_table("./Data/MRI_data/aggregated_MRI_data/TIV_empathy_structural.txt", col_names = FALSE) %>% 
-  rename(TIV = X1)
-
-# Merging with df
-pre.sc.data.to.MRI_no_out_cleaned <-  pre.sc.data.to.MRI_no_out_cleaned %>% 
-  bind_cols(tiv_dat_char)
-
-# # reading extracted ROIs - VBM
-# csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
-# for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_vbm/"))) {
-#   csv_with_ROI_atlases <- readr::read_csv2(paste0("./MRI_results/Extracted_ROIs_vbm/", list.files("./MRI_results/Extracted_ROIs_vbm/")[i]),) %>% 
-#     mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>% 
-#     mutate(names = str_replace_all(names, "_", "")) %>% 
-#     rename(to_remove_from_data_ = names)
+## Predicting degree of empathy  from morphological features
   
-# reading extracted ROIs - VBM
-csv_with_ROI_atlases_merged = tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
-for (i in seq_along(list.files("./MRI_results/Extracted_ROIs_sbm/",pattern = "gyr"))) {
-  csv_with_ROI_atlases <- readr::read_csv(paste0("./MRI_results/Extracted_ROIs_sbm/", list.files("./MRI_results/Extracted_ROIs_sbm/",pattern = "gyr")[i])) %>% 
-    mutate(names = str_extract(names, "[:digit:]+[:digit:]+[:digit:]+[:digit:]+[:alpha:]")) %>%
-    mutate(names = str_replace_all(names, "_", "")) %>%
-    rename(to_remove_from_data_ = names) 
-  
-  csv_with_ROI_atlases_merged <- bind_cols(csv_with_ROI_atlases_merged,csv_with_ROI_atlases)
-}
-
-# removal of redundant variables
-csv_with_ROI_atlases_merged <- csv_with_ROI_atlases_merged %>% 
-  select(!starts_with("to_remove_from_data_"))
-
-# Merging with main df
-pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
-  full_join(csv_with_ROI_atlases_merged,
-            pre.sc.data.to.MRI_no_out_cleaned, 
-            by = "Kod.fMRI1"
-            )
-
-# insula_vars <- pre.sc.data.to.MRI_no_out_cleaned %>% 
-#   select(contains(c("insula","TEQ"))) %>%
-#   select(!starts_with("TEQ_"))
-# 
-lm(TEQ ~ risthmuscingulate, data = a) %>% summary()
-
-pre.sc.data.to.MRI_no_out_cleaned %>% select(contains(c("cingu","TEQ"))) %>% select(!starts_with("TEQ_")) %>% as.matrix() %>% corx::corx()
-a = pre.sc.data.to.MRI_no_out_cleaned %>% select(contains(c("cingu","TEQ"))) %>% select(!starts_with("TEQ_")) 
-
-nlme::lme(
-  TEQ ~ rG_cingul-Post-ventral.x,
-  method="REML",
-  na.action = "na.omit",
-  random= list(~1|code), # when post_vs_baseline was set as a random effect no p-value was calculated
-  data = pre.sc.data.to.MRI_no_out_cleaned
-) %>% summary()
+```{r}
 
 ```
 
+
+\newpage
+
+# References
+
+::: {#refs custom-style="Bibliography"}
+:::
