@@ -385,7 +385,43 @@ pre.sc.data.to.MRI_no_out <- pre.sc.data.to.MRI.out %>%
 
 ```
 
-# Code help for working in matlab
+```{r TEQ segmentation}
+# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+code.to.filer = pre.sc.data.to.MRI_no_out %>% 
+  select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
+  arrange(Kod.fMRI1) %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>%
+  select(Kod.fMRI1)
+
+# This code is present in behavioral data but has no corresponding file in MRI data!!!
+#.....................................................................
+# 3993B, 4000B, 3995B, 4045B; 
+#.....................................................................
+#---------------------------------------------------------------------------------------------------[]
+# These two codes were excluded because of low qiality images as detected in quality check  script !!!
+#.....................................................................
+# 3429B, 3175B
+#.....................................................................
+
+
+# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
+pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
+  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
+  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
+  arrange(str_rank(Kod.fMRI1))
+
+# saving for matlab
+pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1 %>% noquote() %>% write.table("./Data/MRI_data/codes_to_process.txt",
+                                                           row.names = FALSE,
+                                                           col.names = FALSE,
+                                                           quote = FALSE)
+
+per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc.data.to.MRI_no_out_cleaned$Gender) 
+
+codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
+merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
+```
 
 ```{python quality_control_of_mages}
 import subprocess
@@ -421,23 +457,11 @@ display_image = False
 if display_image == True:
   os.startfile(pdf_files[0])
 elif display_image == False:
-  
   print("you must set 'display_image' to true if you want see images")
   
 # 2956B (number 13) looks wierd 
 # 3175B (number 36) - high noice but otherwise seems to be ok
 # 3429B (48) - high noice but otherwise seems to be ok
-
-
-
-
-# This is from spirituality study:
-# after VBM data check the following img was removed becuase of presence of artifacts: 3175B
- 
-# code.to.filer = code.to.filer %>% 
-#   filter(!Kod.fMRI1 == "3175B")
-# pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-#   filter(!Kod.fMRI1 == "3175B")
 
 ```
 
@@ -535,43 +559,8 @@ xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extract
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
 ```
 
-```{r TEQ segmentation}
-# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-code.to.filer = pre.sc.data.to.MRI_no_out %>% 
-  select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
-  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>%
-  select(Kod.fMRI1)
 
-# This code is present in behavioral data but has no corresponding file in MRI data!!!
-#.....................................................................
-# 3993B, 4000B, 3995B, 4045B; 
-#.....................................................................
-#---------------------------------------------------------------------------------------------------[]
-# These two codes were excluded because of low qiality images as detected in quality check  script !!!
-#.....................................................................
-# 3429B, 3175B
-#.....................................................................
-
-
-# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
-  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
-  arrange(str_rank(Kod.fMRI1))
-
-# saving for matlab
-pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1 %>% noquote() %>% write.table("./Data/MRI_data/codes_to_process.txt",
-                                                           row.names = FALSE,
-                                                           col.names = FALSE,
-                                                           quote = FALSE)
-
-per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc.data.to.MRI_no_out_cleaned$Gender) 
-
-codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
-merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
-```
+# Code help for working in matlab
 
 ```{python exporting teq_age_and}
 import os
@@ -619,7 +608,9 @@ for col in vars_to_extract:
 
 ```
 
-```{python Extraction_of_MRI_data}
+# This code aimed to extract anatomical images from zip files
+
+```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 import os
 import zipfile
 import re
@@ -660,41 +651,6 @@ exit
 
 Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
-```{r}
-# my function
-lin_reg_assump <- function(model = model)  {
-  # currently function with lm model from R
-  if (!is.list(model)) {
-    model = as.list(model)
-  }
-  if (suppressWarnings(any(lapply(model, function(x) (sum(str_detect(model, "\\+") == T)) >= 2) == TRUE))) {
-    regression_heteroscedasticity_test <- list()
-    for (i in seq_along(model)) {
-      regression_heteroscedasticity_test[[i]] <- c(BP_test = car::ncvTest(model[[i]]), 
-                                                   model =  names(model)[i],
-                                                   high_VIF =  nrow(filter(as_tibble(performance::multicollinearity(model[[i]])), VIF >= "4")),
-                                                   DW_test_r = round(durbinWatsonTest(model[[i]])[c("r")][[1]], digits = 2),
-                                                   DW_test_p = format_p(durbinWatsonTest(model[[i]])[c("p")][[1]])
-                                                   )
-    }
-    regression_heteroscedasticity_test <- data.frame(Reduce(rbind, regression_heteroscedasticity_test))
-    return(regression_heteroscedasticity_test)
-  } else {
-    regression_heteroscedasticity_test <- list()
-    for (i in seq_along(model)) {
-      regression_heteroscedasticity_test[[i]] <- c(BP_test = car::ncvTest(model[[i]]),
-                                                   model = names(model)[i],
-                                                   DW_test_r = round(durbinWatsonTest(model[[i]])[c("r")][[1]], digits = 2),
-                                                   DW_test_p = format_p(durbinWatsonTest(model[[i]])[c("p")][[1]])
-                                                   )
-    }
-    regression_heteroscedasticity_test <- data.frame(Reduce(rbind, regression_heteroscedasticity_test))
-    return(regression_heteroscedasticity_test)
-  }
-}
-
-```
-
 ```{r Linear mixed effects model Left Insula, include=FALSE}
 # merging Schaffer atlas with behavioral data: 
 pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
@@ -720,7 +676,7 @@ nlme::anova.lme(lm_model_left_insula, lme_model_left_insula)
 lme_model_left_insula_tidy <-  broom.mixed::tidy(
   lme_model_left_insula, conf.int = T) 
 
-lme_model %>% summary()
+lme_model_left_insula %>% summary()
 ```
 
 ```{r Linear mixed effects model Right Insula, include=FALSE}
@@ -777,6 +733,8 @@ nlme::anova.lme(lm_model_left_acc, lme_model_left_acc)
 lme_model_left_acc %>% summary()
 ```
 
+při analýze 
+predikovat TEQ by thickness to samé pak depth a gyrification a chceme odpovědět na otázu, jestli tyto features jsou důležité pro míru empatie
 
 ```{r}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
@@ -787,7 +745,7 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
     
   Using linear mixed effect models, it was revealed that there was a significant negative association between cortical thickness of left Insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term == "TEQ")$p.value)`. In contrast, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "TEQ")$p.value)`.   Finally, there as a significant negative association between cortical thickness in the left ACC and empathy:  *b* = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "TEQ")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "TEQ")$p.value)`.   
 
-```{r merging_tiv_to_df}
+```{r merging_tiv_to_df, eval=FALSE, include=FALSE}
 # reading TIV data
 tiv_dat_char <- read_table("./Data/MRI_data/aggregated_MRI_data/TIV_empathy_structural.txt", col_names = FALSE) %>% 
   rename(TIV = X1)
@@ -845,420 +803,3 @@ nlme::lme(
 
 ```
 
-
-```{r selecting paths of images for regression SBM, include=FALSE}
-# as images are imported with single quotes automatically in the beginning and end of the string, there is need to remove these quotes in R before export 
-
-regress.sbm=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/surf/s15.mesh.thickness.resampled_32k.ANAT")]} %>% 
-  str_subset(string = ., pattern =  ".gii") %>% 
-  # sQuote(., "single") %>% 
-  as_tibble()
-
-write.table(x = regress.sbm,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/reg.sbm.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# regress.sbm$value %>% writeClipboard()
-```
-
-```{r exporting TEQ scores and age vectors}
-values.to.export= 
-  pre.sc.data.to.MRI %>% 
-  filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code 
-  filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
-  arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
-  relocate(Kod.fMRI1,TEQ,age)
-
-# creating sigle vector from TEQ
-write.table(x = values.to.export$TEQ, 
-            file = "paths_to_df_imgs/teq.scores.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-
-# creating sigle vector from age
-write.table(x = values.to.export$age, 
-            file = "paths_to_df_imgs/ages.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-# Regression analysis (VBM)
-```{r selecting paths of images for regression VBM}
-# as images are imported with single quotes automatically in the beginning and end of the string, there is need to remove these quotes in R before export 
-
-reg.img.path=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    paste0(getwd(),"/Data/MRI_data" ),full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "smwrp1ANAT") ]} %>%
-  paste0(., ",1") %>%
-  sQuote(., "single") %>% 
-  as_tibble()
-
-# reg.img.path = reg.img.path %>% 
-#   mutate(value = ifelse(row.names(.) == 1,
-#                                         str_replace(pattern = "'",
-#                                                     replacement = '',
-#                                                     string =  value), value),
-#                          value = ifelse(last(rownames(reg.img.path)) == rownames(reg.img.path),
-#                                         str_replace(pattern = "'$",
-#                                                     replacement = '',
-#                                                     string =  value), value)
-#                          ) 
-
-# replacing forward slash to backslas
-reg.img.path=reg.img.path %>% 
-  mutate(value = str_replace_all(string = value,"/", "\\\\"))
-
-write.table(x = reg.img.path,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/reg.img.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# reg.img.path$value %>% writeClipboard()
-```
-
-```{r exporting TEQ scores age and other covariates vectors}
-values.to.export= 
-  pre.sc.data.to.MRI %>% 
-  filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
-  arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
-  relocate(Kod.fMRI1,TEQ,age)
-
-# creating single vector from TEQ
-write.table(x = values.to.export$TEQ, 
-            file = "paths_to_df_imgs/teq.scores.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-
-# creating single vector from age
-write.table(x = values.to.export$age, 
-            file = "paths_to_df_imgs/ages.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# creating single vector from Gender
-write.table(x = as.numeric(values.to.export$Gender),  # 1 = male
-            file = "paths_to_df_imgs/Gender.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# creating single vector from Education
-write.table(x = as.numeric(values.to.export$Education),  
-            file = "paths_to_df_imgs/Education.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# creating single vector from Family_status
-write.table(x = as.numeric(values.to.export$Family_status),
-            file = "paths_to_df_imgs/Family_status.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# creating single vector from Religiosity
-write.table(x = as.numeric(values.to.export$Religiosity), 
-            file = "paths_to_df_imgs/Religiosity.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-# Region of interest analysis (ROI)
-- For cortical parcelation we used the Multi-Modal Parcellation proposed by Glasser et al., 2016 this was because the newer atlas Developed by Schaefer et al., 2018 does not works well in Matlab (there were errors not allowing to display images in viewer) and there were also absence of labels translating shortcuts of Schaefer´s atlas into labels widely used for neural areas.  
-
-- The process of ROI was as follows: based on neuroanatomical label reported in previous studies, we found corresponding label in cortical parcellation atlas (Glasser et al., 2016) and consequently examined association between cortical thickness in given ROI with spirituality. Identification of more accurate location of ROIs was not possible as previous studies either did not report exact coordinates or did not report whether reported coordinates refers to MNI or Talarach space.   
-
-- The more accurate estimatin of ROI can be done based on materials in "ROI_identification_based_on_MNI_coor" directory
-
-```{r extract ROI-based values for cortical thickness}
-ext.ROI.fr.surf=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/surf/lh.thickness.ANAT")]} %>%
-  as_tibble() 
-  # mutate(value = sQuote(x = value, q = "single"))
-
-# ext.ROI.fr.surf = ext.ROI.fr.surf %>%
-#   mutate(value = ifelse(row.names(.) == 1,
-#                                         str_replace(pattern = "'",
-#                                                     replacement = '',
-#                                                     string =  value), value),
-#                          value = ifelse(last(rownames(ext.ROI.fr.surf)) == rownames(ext.ROI.fr.surf),
-#                                         str_replace(pattern = "'$",
-#                                                     replacement = '',
-#                                                     string =  value), value)
-#                          )
-
-
-  write.table(x = ext.ROI.fr.surf,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/ext.ROI.fr.surf.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-```{r export ROI data to R}
-extract.ROI.to.R=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/label/catROIs_ANAT")]} %>%
-  as_tibble() %>% 
-  filter(str_detect(value, "xml"))
-  # mutate(value = sQuote(x = value, q = "single"))
-
-# extract.ROI.to.R = extract.ROI.to.R %>%
-#   mutate(value = ifelse(row.names(.) == 1,
-#                                         str_replace(pattern = "'",
-#                                                     replacement = '',
-#                                                     string =  value), value),
-#                          value = ifelse(last(rownames(extract.ROI.to.R)) == rownames(extract.ROI.to.R),
-#                                         str_replace(pattern = "'$",
-#                                                     replacement = '',
-#                                                     string =  value), value)
-#                          )
-
-
-  write.table(x = extract.ROI.to.R,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/extract.ROI.to.R.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-```{r regression analysis of imported ROI data from matlab, echo=FALSE}
-# import data from matlab
-raw.roi.data = read.csv2(paste0(getwd(),"/ROI_for_R/ROI_catROIs_aparc_HCP_MMP1_thickness.csv"))
-
-# create column code 
-raw.roi.data = raw.roi.data %>%
-  as_tibble() %>% 
-  mutate(names = as.character(names)) %>% 
-  mutate(Kod.fMRI1 = stringi::stri_extract_last_regex(raw.roi.data$names, "(\\d{4})+([:alpha:])")) # this function was used because interestingly the following command did not work: str_extract(names, string = "(d{4})+([:alpha:])"))
-           
-teq.with.roi = 
-  pre.sc.data.to.MRI %>% 
-  filter(str_detect(Kod.fMRI1, paste(code.to.filer$Kod.fMRI1, collapse="|"))) %>%  # removel of 1 prob res. based on code 
-  filter(!is.na(TEQ_1) & !is.na(Kod.fMRI1)) %>% 
-  arrange(Kod.fMRI1) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" )
-
-merged.roi.dat = full_join(raw.roi.data, teq.with.roi, by = "Kod.fMRI1")
-
-############################################################################################[]
-# Statistical analysis 
-############################################################################################[]
-
-# because there was no user-friendly translator of shorcuts for nural ares to widely used anatomical label there was need to udnertake the following:
-# 1) in cat12 gui, we selected: view results (in Results presentation section)
-# 2) Surface overlay (for volumes and surfaces)
-# 3) random available image was used
-# 4) after figure with 5 images was displayed, we click on the area, which was suspected to be a ROI 
-# 5) then, three labels were displayed, based on labeling from different atlas i.e. Destrieux (see for labeling of shortcuts: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2937159/table/T1/) we found desired are in the atlas in HCP parcelation atlas
-
-# this was run just to examine assumptions
-# ds=lm(TEQ ~ l25 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) 
-# bp.t.1 = car::ncvTest(ds) # homogeneity of variances can be assumed 
-# bp.t.1=lmtest::bptest(fake_regres) 
-
-# library(robustbase)
-# res <- lmrob(TEQ ~ l5mv + Gender + age + Education +Family_status+ Religiosity, setting = "KS2014",
-#   data=merged.roi.dat)
-# summary(res)
-# cbind(coef(res),confint(res, level = 0.95))
-############################################################################################[]
-
-# ORBITOFRONTOAL CORTEXT - LEFT
-lm(TEQ ~ l25 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% summary()
-lm.ofc.l.apa=lm(TEQ ~ l25 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% papaja::apa_print()
-
-# just for extraction of equation
-ds= lm(TEQ ~ l25 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat)
-
-merged.roi.dat %>% 
-  ggplot(aes(y = TEQ, x = l25))+
-  geom_point()+geom_smooth(method = "lm")+
-  ylab("mean TEQ")+xlab("Cortical thickness (mm) in left OFC")
-#.............................................................................................
-# PRECUNEUS - LEFT
-lm(TEQ ~ l5mv + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% summary()
-lm.prec.l.apa=lm(TEQ ~ l5mv + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% papaja::apa_print()
-#.............................................................................................
-# MIDDLE TEMPORAL GYRUS - RIGHT 
-lm(TEQ ~ rTE1m + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% summary()
-lm.TE1m.r.apa=lm(TEQ ~ rTE1m + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% papaja::apa_print()
-
-
-
-lm(TEQ ~ l4 + Gender + age + Education +Family_status+ Religiosity, data = merged.roi.dat) %>% summary()
-
-cor.test(merged.roi.dat$TEQ, merged.roi.dat$l4, method = "pearson", exact = F)
-
-```
-
-$$
-\operatorname{TEQ} = \alpha + \beta_{1}(\operatorname{l25}) + \beta_{2}(\operatorname{Gender}_{\operatorname{Female}}) + \beta_{3}(\operatorname{age}) + \beta_{4}(\operatorname{Education}_{\operatorname{University}}) + \beta_{5}(\operatorname{Family\_status}_{\operatorname{Married}}) + \beta_{6}(\operatorname{Religiosity}_{\operatorname{No,\ I\ am\ not\ religious}}) + \epsilon
-$$
-
-In first multiple regression analysis, it was revealed decreased cortical thickness in left orbitofrontal cortex significantly predicted higher spirituality  `r lm.ofc.l.apa$full_result$l25`. However, no relationship was found between cortical thickness in left precuneus and spirituality `r lm.prec.l.apa$full_result$l5mv`. Finally, there was no significant relationship between cortical thickness in right middle temporal gyrus and spirituality `r lm.TE1m.r.apa$full_result$rTE1m`.     
-
-<!-- Figure 1: -->
-<!-- - approach visualization of ROI results was as follows: -->
-<!-- 1. We used SPM.mat file, previously used in regression analysis to estimate cortical thickness in whole brain analysis: CAT12 gui → Statistical analysis section → ROI analysis, here we selected contrast and in settings: -->
-<!--  - p-value: 0.05  -->
-<!--  - select atlas: aparc_HCP_MMP1  -->
-<!--  - also show inverse effects?: yes -->
-<!--  - display ROI results?: uncorrected -->
-
-It is important to note that when results are displayed using SPM12 main window → results → selecting SPM.mat → selecting contrast → applyed masking (none) → p value adjustment to control, results printed in the resulting table are DIFFERENT compared with results obrained using seemingly same procedure but via different way i.e. via cat12 main window statistical analysis → ROI analysis selecting SPM.mat file → selecting contrast → p.value. 
-THE **ONLY WAY** how to assure that results from SPM main window → results will be homogeneous with those obtained by CAT12 toolbox is to transform "spmT_0001.gii" file using the following script: "SBM_TEQ_treshold_and_transform_spmT_surfaces_job.m". This can be however done after results are displayed using SPM12 main window → results → etc. It is because after this step "spmT_0001.gii" file is created.  It is very important to have the *same* thresholds set in the script ("SBM_TEQ_treshold_and_transform_spmT_surfaces_job.m") as were used for display of the results in the SPM12 main window → results → etc. After "spmT_0001.gii" file is transformed, resulting new file can be opened using CAT12 → results presentation → Surface Overlay → than select resulting new file and results are displayed. These results can be printed in consose using atlas labeling → select desired atlas. Thse prented results and results displayed in figure should be the same as in the SPM12 main window → results → etc.   
-
-# Gyrification index
-- the is need to use 20 mm filter !!!
-```{r resample and smooth surface data - gyrification}
-resample.gyr=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/Anat/surf/lh.gyrification.ANAT-HiRes")]} %>% 
-  as_tibble()
-  # mutate(value = str_replace_all(value, pattern = "iso_", replacement = "iso")) %>% 
-  # mutate(value = sQuote(x = value, q = "single"))
-
-resample.gyr = resample.gyr %>%
-  mutate(value = ifelse(row.names(.) == 1,
-                                        str_replace(pattern = "'",
-                                                    replacement = '',
-                                                    string =  value), value),
-                         value = ifelse(last(rownames(resample.gyr)) == rownames(resample.gyr),
-                                        str_replace(pattern = "'$",
-                                                    replacement = '',
-                                                    string =  value), value)
-                         )
-
-
-  write.table(x = resample.gyr,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/resample.gyr.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-```
-
-```{r selecting paths of images for regression SBM - gyrification}
-regress.sbm.gyrif=dir(pattern =  paste0(as.character(as.matrix(code.to.filer)),collapse = "|"),
-    "E:/CITECH fMRI MRI data 2020",full.names = T,recursive = T) %>%
-  {.[str_detect(string = ., pattern = "/surf/s20.mesh.gyrification.resampled_32k.ANAT")]} %>% 
-  str_subset(string = ., pattern =  ".gii") %>% 
-  # sQuote(., "single") %>% 
-  as_tibble()
-
-write.table(x = regress.sbm.gyrif,  # for a some reason, matlab does not read txt data 
-            file = "paths_to_df_imgs/regress.sbm.gyrif.txt", 
-            col.names = F,
-            row.names = F,
-            quote = F)
-
-# regress.sbm$value %>% writeClipboard()
-```
-
-# Results - behavioral
-
-Mean TEQ score in our sample was `r round(mean(pre.sc.data.to.MRI$TEQ),digits =2)` (*SD* = `r round(sd(pre.sc.data.to.MRI$TEQ),digits =2)`).
-
-```{r}
-# convert TEQ items to numeric
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  mutate(across(starts_with("TEQ"), ~ as.numeric(.)))
-
-TEQ.rel=ufs::scaleDiagnosis(select(starts_with(c("TEQ_")), .data = pre.sc.data.to.MRI), digits = 2, poly = TRUE)
-```
-
-Internal consistency of the TEQ was good: Cronbach's $\alpha$ = `r round(TEQ.rel$scaleReliability$intermediate$alpha$total$raw_alpha,digits=2)`, 95% CI[0.83 - 0.92] and McDonald's $\omega_t$ = `r round(TEQ.rel$scaleReliability$intermediate$omega$est, digits=2 )`, 95% CI[ `r round(TEQ.rel$scaleReliability$intermediate$omega$ci.lower, digits = 2)` - `r round(TEQ.rel$scaleReliability$intermediate$omega$ci.upper, digits = 2)`].
-
-```{r socio-demographic comparison}
-# droping levels which are now unused
-pre.sc.data.to.MRI = pre.sc.data.to.MRI %>% 
-  mutate(Nationality = droplevels(Nationality))
-
-# interestingly the following function produces an error: 
-# psychtoolbox::two.g.comp(y = "TEQ", group.var = "Education", df = pre.sc.data.to.MRI)
-# "cannot compute exact p-value with ties" - however when the wilcoxon test is calculated separately ( wilcox.test(y= pre.sc.data.to.MRI$TEQ, x = as.numeric(pre.sc.data.to.MRI$Education))) p-value is below 0.05 level despite the fact that there is certainly no difference at al!!!! as indicated by visual inspection of box plots and another tests (e.g. Welsh t-test, or the pb2gen from WRS2 package). This problem might be caused by the fact that tied values occurred. Solution was indicated by R. Wilcoxon: "if (...) "there are tied values, this is the only known method that performs well in simulations" (Mair, P., & Wilcox, R. (2020)). For this reason, the "pb2gen" function using median as estimator (M - estimator) from the WRS2 package was used.  
-
-# Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the WRS2 package. Behavior research methods, 52(2), 464-488.
-
-set.seed(5712)
-WRS2::pb2gen(TEQ ~ Gender, data = pre.sc.data.to.MRI, est = "mom", nboot = 1000)
-WRS2::pb2gen(TEQ ~ Family_status, data = pre.sc.data.to.MRI, est = "mom", nboot = 1000)
-WRS2::pb2gen(TEQ ~ Education, data = pre.sc.data.to.MRI, est = "mom", nboot = 1000)
-WRS2::pb2gen(TEQ ~ Religiosity, data = pre.sc.data.to.MRI, est = "mom", nboot = 1000)
-WRS2::pb2gen(TEQ ~ Nationality, data = pre.sc.data.to.MRI, est = "mom", nboot = 1000)
-
-# normality assumptions holds:
-# pre.sc.data.to.MRI %>% ggplot(aes(x = TEQ))+geom_histogram()+geom_density(col=2)
-shapiro.test(pre.sc.data.to.MRI$TEQ) 
-
-# car::leveneTest(TEQ ~ Religiosity, data = pre.sc.data.to.MRI)
-```
-No socio-demographic differences in TEQ were detected in this sample
-```{r participants}
-# how long time was between the finishing online survey and MRI data acquisition:
-# pre.sc.data.to.MRI %>% filter(str_detect(string = Datum.fMRI, pattern = "fmri1|fmri 1")) %>% select(questionnaire_finished, Datum.fMRI) %>% view()
-
-# percentage of female gender
-per.male_female.s1=table(pre.sc.data.to.MRI$Gender)/length(pre.sc.data.to.MRI$Gender) 
-```
-
-Our sample had following characterisics:  (n = `r nrow(pre.sc.data.to.MRI)`, Age: M = `r mean(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`, SD = `r sd(pre.sc.data.to.MRI$age, na.rm = T) %>% round(digits = 2)`, Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%) 
-
-```{r correlation table one, include=FALSE}
-variab.cor.data.pa=pre.sc.data.to.MRI[,c("Gender", "age", "Education", "Family_status", "Religiosity", "church", "TEQ","Nationality")]
-# recode variables to numeric
-variab.cor.data.pa = variab.cor.data.pa %>% 
-  mutate_all(as.numeric)
-
-library(corx)
-iter.cor.teq.fin.data.pa=corx(variab.cor.data.pa, method = "spearman", triangle = "lower", describe = c(M = mean, SD = sd), stars = c(0.05, 0.01, 0.001),note = "M = mean, SD = standard devation")
-iter.cor.teq.fin.data.pa
-```
-
-```{r print cor table pa data, echo=FALSE}
-library(papaja)
-apa_table(iter.cor.teq.fin.data.pa$apa, caption = "Correaltion table with means and standard devations",
-          note = "* p < 0.05; ** p < 0.01; *** p < 0.001; SD = standard deviation, M = mean, Spearman rank correlations were used") 
-```
-
-```{r socio-demographic table, echo=FALSE}
-# Sadly, gtsummary can not handle missing socio-demographic data in terms of percentages -this needs to be done manualy using command below
-
-library(gtsummary)
-cs.tab.1=pre.sc.data.to.MRI %>%
-  dplyr::select(Gender, Family_status , Education, Religiosity,Nationality) %>%
-  tbl_summary( missing = "no",
-                  statistic = list(all_continuous() ~  "{mean}({sd})",
-                                   all_categorical() ~ "{n} ({p}%)"),
-              digits = all_continuous() ~ 2,) %>% 
-  add_n(statistic = "{n_miss} ({p_miss}%)",
-        col_label = "Missing n(%)")
-
-cs.tab.1 = cs.tab.1 %>% gtsummary::as_hux_table()
-
-# percentages of Czechs and Slovaks
- pre.sc.data.to.MRI %>% 
-  group_by(Nationality) %>%
-  summarise(nationality_perc =  n()/nrow(pre.sc.data.to.MRI)*100,
-            nationality_n = n())
-```
-
-```{r print soc-dem tab, echo=FALSE, message=FALSE, warning=FALSE}
-library(ftExtra)
-cs.tab.1
-```
