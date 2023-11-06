@@ -803,249 +803,176 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ## Predicting degree of empathy  from morphological features
   
 ```{r}
-# Compile cross-validation settings
-myfolds <- createMultiFolds(pre.sc.data.to.MRI_no_out_cleaned$TEQ, k = 5, times = 10)
-control <- trainControl("repeatedcv", index = myfolds, selectionFunction = "oneSE")
-
-
-# Define the control
-control <- trainControl(method = "repeatedcv", number = 10, repeats = 3)
-
-# Define the tuning grid
-# For glmnet, alpha = 1 represents the lasso penalty
-tuneGrid <- expand.grid(alpha = 1,
-                        lambda = seq(0.001, 0.1, length = 10))
-
-# Train the model
-mod_lasso <- train(TEQ ~ ., 
-              data = select(pre.sc.data.to.MRI_no_out_cleaned, contains("Networks") | ends_with(c("TEQ","Gender","Religiosity"))),
-              method = "glmnet",
-              trControl = control,
-              tuneGrid = tuneGrid,
-              na.action = na.omit,
-              preProc = c("zv","center","scale")
-             )
-
-mod_lasso$results
-print(mod_lasso)
-
-
-
-# Check if Rsquared is in the model results
-if("Rsquared" %in% names(mod_lasso$results)) {
-    print("Extract the Rsquared values")
-    Rsquared <- mod_lasso$results$Rsquared
-} else {
-    # If Rsquared is not present, you may need to calculate it from RMSE and the total variance
-    # Calculate the total sum of squares (total variance of the response)
-    # total_sum_of_squares <- sum((pre.sc.data.to.MRI_no_out_cleaned$TEQ - mean(pre.sc.data.to.MRI_no_out_cleaned$TEQ, na.rm = TRUE))^2, na.rm = TRUE)
-  print("no R2")
-    
-    # Calculate R2 from RMSE
-    mod_lasso$results$R2 <- 1 - ((mod_lasso$results$RMSE)^2 * (mod_lasso$control$number * mod_lasso$control$repeats) / total_sum_of_squares)
-    
-    # Extract the calculated Rsquared values
-    Rsquared <- mod_lasso$results$R2
-    }
-
-# Plot the Rsquared values
+# Load the necessary libraries
+library(caret)
 library(ggplot2)
-ggplot(mod_lasso$results, aes(x = lambda, y = Rsquared)) +
-    geom_line() +
+library(dplyr)
+
+# Define the column patterns to iterate over
+column_patterns <- c("networks", "depth", "gyrification","thickness")
+
+# Initialize a list to store models' performance
+models_performance <- list()
+
+# Loop over each pattern
+for(pattern in column_patterns) {
+  
+  # Select columns based on the current pattern and TEQ
+  # 'contains' is used to match columns that include the pattern
+  # 'ends_with' is used to match columns that end with "TEQ"
+  selected_data <- select(pre.sc.data.to.MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))
+  
+  # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
+  # 'method' argument specifies the preprocessing methods to apply
+  preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
+  preprocessed_data <- predict(preproc, selected_data)
+  
+  # Split the data into training and testing sets with a balanced partition
+  # 'set.seed' ensures reproducibility of the sample split
+  set.seed(123)
+  # 'createDataPartition' creates balanced partitions of the data
+  split <- createDataPartition(preprocessed_data$TEQ, p = 0.6, list = FALSE)
+  training_data <- preprocessed_data[split, ]  # Training data (80%)
+  testing_data <- preprocessed_data[-split, ]  # Testing data (20%)
+  
+  # Set up control parameters for cross-validation
+  control <- trainControl(
+    method = "repeatedcv",  # Cross-validation method: repeated k-fold cross-validation
+    number = 10,            # Number of folds in k-fold cross-validation
+    repeats = 5,            # Number of repeats for cross-validation
+    verboseIter = TRUE,     # Print training log
+    returnData = FALSE,     # Do not return training data within the model object
+    savePredictions = "final",  # Save predictions from the final model
+    summaryFunction = defaultSummary,  # Function to summarize performance
+    allowParallel = TRUE    # Allow parallel processing
+  )
+  
+  # Train the PLS model
+  mod1 <- train(
+    TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
+    data = training_data,  # The preprocessed training data
+    method = "pls",        # Model method: Partial Least Squares
+    metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
+    tuneLength = 10,       # Number of tuning iterations in the grid search
+    trControl = control    # The control object specifying the training parameters
+  )
+  
+  # Print the summary of the model
+  summary(mod1)
+  
+  # Predict the TEQ values on the testing set
+  test_predictions <- predict(mod1, testing_data)
+  
+  # Evaluate the model's performance
+  test_results <- data.frame(
+    Observed = testing_data$TEQ,    # Actual TEQ values
+    Predicted = test_predictions    # Predicted TEQ values by the model
+  )
+  
+  # 'postResample' calculates performance metrics
+  performance_metrics <- postResample(test_results$Predicted, test_results$Observed)
+  
+  # Perform the correlation test between observed and predicted values
+  correlation_test <- cor.test(test_results$Observed, test_results$Predicted, method = "pearson")
+
+  # Store the correlation coefficient and p-value in the performance metrics
+  performance_metrics_with_cor <- c(performance_metrics,
+                                    Correlation_Coefficient = correlation_test$estimate,
+                                    P_Value = correlation_test$p.value)
+
+  # Store model performance and correlation test results for the current pattern
+  models_performance[[pattern]] <- performance_metrics_with_cor
+  
+  # Create a scatter plot of observed vs. predicted values
+  p <- ggplot(test_results, aes(x = Observed, y = Predicted)) +
     geom_point() +
-    scale_x_log10() +
-    labs(x = "Lambda", y = "R-squared")
+    geom_abline(intercept = 0, slope = 1, color = "red", linetype = "dashed") +
+    coord_fixed(ratio = 1) +
+    expand_limits(x = 0, y = 0) +
+    labs(title = paste("Actual vs Predicted -", pattern), x = "Actual Values", y = "Predicted Values") +
+    theme_minimal()
+  
+  # Save the plot to a file
+  # 'paste' is used to create a filename that includes the pattern
+  plot_filename <- paste("actual_vs_predicted_plot_", pattern, ".png", sep = "")
+  ggsave(plot_filename, plot = p, width = 10, height = 10, dpi = 300)
+  
+  # Print the performance metrics to evaluate the model
+  print(performance_metrics)
 
+}
 
+models_performance %>% as.data.frame() %>% t()
 
+# At the end, 'models_performance' will contain the performance metrics for each pattern
 
-
-
-
-
-# Step 1: Use the predict function to get predictions from the trained model
-predictions <- predict(mod_lasso, pre.sc.data.to.MRI_no_out_cleaned)
-
-# Step 2: Combine the actual and predicted values into a new data frame
-results <- data.frame(
-  Actual = pre.sc.data.to.MRI_no_out_cleaned$TEQ,
-  Predicted = predictions
-)
-
-
-# Step 3: Use ggplot2 to create the plot
-library(ggplot2)
-
-ggplot(results, aes(x = Actual, y = Predicted)) +
-  geom_point() +  # Plot the actual vs predicted values as points
-  geom_abline(intercept = 0, slope = 1, color = "red", linetype = "dashed") +  # Add a 45-degree line for reference
-  xlab("Actual TEQ Values") +
-  ylab("Predicted TEQ Values") +
-  ggtitle("Plot of Actual vs Predicted TEQ Values") +
-  theme_minimal()
-
-
-
-
-
-# Train the model
-mod0 <- train(TEQ ~ ., 
-              data = select(pre.sc.data.to.MRI_no_out_cleaned, contains("Networks") | ends_with(c("TEQ","Gender","Religiosity"))),
-              method = "glmnet",
-              trControl = control,
-              tuneGrid = tuneGrid,
-              na.action = na.omit,
-              preProc = c("zv","center","scale")
-             )
-
-
-mod1$results
-
-
-
-# Train PLS model
-mod1 <- train(TEQ ~ ., data = select(pre.sc.data.to.MRI_no_out_cleaned, contains("networks") | ends_with(c("TEQ"))),
- method = "pls",
- metric = "RMSE",
- tuneLength = 40,
- trControl = control,
- na.action = na.omit,
- preProc = c("zv","center","scale"))
-
-
-plot(mod1)
-summary(mod1)
-mod1$results
-
-
-# Train PLS model
-mod2 <- train(TEQ ~ ., data = select(pre.sc.data.to.MRI_no_out_cleaned, contains("Networks") | ends_with(c("TEQ"))),
- method = "brnn",
- metric = "RMSE",
- tuneLength = 40,
- trControl = control,
- na.action = na.omit,
- preProc = c("zv","center","scale"))
-
-# Check CV profile
-plot(mod1)
-
-python_merged_data <- pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 ```{python lasso_regression}
-from sklearn.linear_model import LassoCV
-from sklearn.model_selection import RepeatedKFold
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
+# Assuming 'pre_sc_data_to_MRI_no_out_cleaned' is your dataframe and is already loaded.
 
-# Assuming 'pre_sc_data_to_MRI_no_out_cleaned' is a pandas DataFrame similar to the one used in R
-# and it has been loaded/prepared up to this point.
+# Define the column patterns to iterate over
+column_patterns = ["networks", "depth", "gyrification", "thickness"]
 
-# Define the control using RepeatedKFold
-control = RepeatedKFold(n_splits=10, n_repeats=3, random_state=1)
+# Initialize a dictionary to store models' performance
+models_performance = {}
 
-# Define the range for lambda (alpha in scikit-learn)
-lambda_range = np.linspace(0.001, 0.1, 10)
+# Loop over each pattern
+for pattern in column_patterns:
+    # Select columns based on the current pattern and TEQ
+    selected_columns = [col for col in pre_sc_data_to_MRI_no_out_cleaned.columns if
+                        pattern in col.lower() or col == 'TEQ']  # Added .lower() for case-insensitive matching
+    selected_data = pre_sc_data_to_MRI_no_out_cleaned[selected_columns]
 
-# Define the model using LassoCV
-# Note that LassoCV automatically performs cross-validation
-lasso_model = make_pipeline(
-    StandardScaler(),  # This will perform centering and scaling as in preProc
-    LassoCV(alphas=lambda_range, cv=control, max_iter=10000)
-)
+    # Define the features (X) and the target (y)
+    X = selected_data.drop('TEQ', axis=1)
+    y = selected_data['TEQ']
 
-# Filter the columns as specified in the R code
-filtered_columns = [col for col in r.python_merged_data if
-                    "Networks" in col or col.endswith(("TEQ", "Religiosity"))]
-filtered_data = r.python_merged_data[filtered_columns]
+    # Create a pipeline to remove zero-variance features, scale the data, and train the PLS model
+    pipeline = make_pipeline(VarianceThreshold(), StandardScaler(), PLSRegression(n_components=2))
 
-# Separate predictors and response
-X = filtered_data.drop(columns='TEQ')
-y = filtered_data['TEQ'].values
+    # Split the data into training and testing sets
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=123)
 
-# Train the model
-lasso_model.fit(X, y)
+    # Fit the model on the full training data
+    pipeline.fit(X_train, y_train)
 
-# Get the model results
-print(lasso_model.named_steps['lassocv'].alpha_)
-print(lasso_model.named_steps['lassocv'].mse_path_)
+    # Make predictions on the test set
+    y_pred = pipeline.predict(X_test).ravel()  # Flatten the array to 1D if necessary
 
-# Use the trained model to get predictions
-predictions = lasso_model.predict(X)
+    # Evaluate the model's performance
+    mse = mean_squared_error(y_test, y_pred)
+    r2 = r2_score(y_test, y_pred)
+    correlation_coef, p_value = pearsonr(y_test, y_pred)  # Fixed indexing issue
 
-# Combine the actual and predicted values into a new DataFrame
-results = pd.DataFrame({
-    'Actual': y,
-    'Predicted': predictions
-})
+    # Store the performance metrics
+    models_performance[pattern] = {'MSE': mse, 'R2': r2, 'Correlation Coefficient': correlation_coef, 'P-value': p_value}
 
-# Use matplotlib to create the plot
-plt.scatter(results['Actual'], results['Predicted'])
-plt.plot([results['Actual'].min(), results['Actual'].max()], [results['Actual'].min(), results['Actual'].max()], 'r--')
-plt.xlabel('Actual TEQ Values')
-plt.ylabel('Predicted TEQ Values')
-plt.title('Plot of Actual vs Predicted TEQ Values')
-plt.show()
+for pattern in column_patterns:
+    # ... (other parts of the loop)
+
+    # Create a scatter plot of observed vs. predicted values
+    plt.scatter(y_test, y_pred)
+    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'k--', lw=2)
+    plt.title(f'Actual vs Predicted - {pattern}')
+    plt.xlabel('Actual Values')
+    plt.ylabel('Predicted Values')
+    
+    # Save the figure
+    plt.savefig(f'./actual_vs_predicted_{pattern}.png')  # Save the figure to a file
+    
+    # Show the plot
+    plt.show()
+
+# Convert the performance dictionary to a DataFrame
+models_performance_df = pd.DataFrame(models_performance).T
+print(models_performance_df)
 
 
-```
-
-
-```{python}
-import pandas as pd
-from sklearn.cross_decomposition import PLSRegression
-from sklearn.model_selection import GridSearchCV, cross_val_score
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import make_scorer, mean_squared_error
-import matplotlib.pyplot as plt
-
-# Assuming 'pre_sc_data_to_MRI_no_out_cleaned' is a pandas DataFrame
-# with similar structure to the R data frame.
-
-# Select features containing "Networks" or ending with "TEQ"
-features = [col for col in pre_sc_data_to_MRI_no_out_cleaned.columns if "Networks" in col or col.endswith("TEQ")]
-
-# Prepare the data
-X = pre_sc_data_to_MRI_no_out_cleaned[features]
-y = pre_sc_data_to_MRI_no_out_cleaned['TEQ']
-
-# Preprocessing and PLS regression pipeline
-pls_pipeline = Pipeline([
-    ('preprocess', StandardScaler()),
-    ('pls', PLSRegression())
-])
-
-# Grid search for hyperparameter tuning
-param_grid = {
-    'pls__n_components': range(1, 41)  # Equivalent to tuneLength = 40
-}
-scorer = make_scorer(mean_squared_error, greater_is_better=False)
-grid_search = GridSearchCV(pls_pipeline, param_grid, scoring=scorer, cv=5)
-
-# Train the model
-grid_search.fit(X, y)
-
-# Plotting the model (for example, showing RMSE over different number of components)
-rmse = [(-1 * x)**0.5 for x in grid_search.cv_results_['mean_test_score']]
-plt.plot(range(1, 41), rmse)
-plt.xlabel('Number of PLS Components')
-plt.ylabel('RMSE')
-plt.title('PLS Components vs RMSE')
-plt.show()
-
-# Summary of the model (best parameters and RMSE)
-print(f"Best parameters: {grid_search.best_params_}")
-print(f"Best RMSE: {(-grid_search.best_score_)**0.5}")
-
-# Results of the model
-print(grid_search.cv_results_)
 
 ```
+
+
 
 
 \newpage
