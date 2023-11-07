@@ -450,7 +450,7 @@ simes untill all images of problematic subjects are removed.</li>
 <td><strong>VBM regression analyses</strong></td>
 </tr>
 <tr class="even">
-<td>- <a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_full/MRI_VBM_full_results.m">First
+<td>- <a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_vbm/MRI_results_full/MRI_VBM_full_results.m">First
 regression (MRI_VBM_full_results) - whole brain</a>:</td>
 </tr>
 <tr class="odd">
@@ -459,43 +459,53 @@ regression (MRI_VBM_full_results) - whole brain</a>:</td>
 <tr class="even">
 <td>- No significant relationship was found</td>
 </tr>
-<tr class="odd">
-<td><strong>SBM regression analyses</strong></td>
-</tr>
-<tr class="even">
-<td>- <a href="./neuroanatomical_bases_of_empathy/RI_results\RMRI_results_sbm\MRI_results_full.m">First
-SBM regression (MRI_results_full) - whole brain</a>:</td>
-</tr>
-<tr class="odd">
-<td>- Independent varibles: TEQ, Age, Gender</td>
-</tr>
-<tr class="even">
-<td>- No significant relationship was found</td>
-</tr>
-<tr class="odd">
-<td>- <a href="./neuroanatomical_bases_of_empathy/RI_results\RMRI_results_sbm\MRI_SBM_results_full_no_FWE.m">Second
-SBM rebression (MRI_results_full_no_FWE) - whole brain</a>:</td>
-</tr>
-<tr class="even">
-<td>- number of significant associations found</td>
-</tr>
-<tr class="odd">
-<td>- as this threshold was too high - likely producing a lot of false
-positives, we decreased it to <code>0.001</code> level</td>
-</tr>
-<tr class="even">
-<td>- <a href="./neuroanatomical_bases_of_empathy/RI_results\RMRI_results_sbm\MRI_results_full_no_FWE_decreased_treshold.m">Third
-SBM rebression (MRI_results_full_no_FWE_decreased_treshold) - whole
-brain</a>:</td>
-</tr>
-<tr class="odd">
-<td>- only three areas remained significant</td>
-</tr>
-<tr class="even">
-<td>- This is a final product of</td>
-</tr>
 </tbody>
-</table></li>
+</table>
+<ul>
+<li><strong>SBM regression analyses</strong>
+<ul>
+<li><a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_sbm/MRI_results_full/MRI_SBM_results_full.m">First
+SBM regression (MRI_results_full) - whole brain</a>:
+<ul>
+<li>Independent varibles: TEQ, Age, Gender</li>
+<li>No significant relationship was found</li>
+</ul></li>
+<li><a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_sbm/MRI_results_full_no_FWE/MRI_SBM_results_full_no_FWE.m">Second
+SBM rebression (MRI_results_full_no_FWE) - whole brain</a>:
+<ul>
+<li>number of significant associations found</li>
+<li>as this threshold was too high - likely producing a lot of false
+positives, we decreased it to <code>0.001</code> level</li>
+</ul></li>
+<li><a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_sbm/MRI_results_full_no_FWE_decreased_treshold/MRI_results_full_no_FWE_decreased_treshold.m">Third
+SBM rebression (MRI_results_full_no_FWE_decreased_treshold) - whole
+brain</a>:
+<ul>
+<li>only fiew areas remained significant</li>
+<li>In order to make results more interpretable, there was need to
+convert results to correlation coefficient. For this reason, unline in
+all other previous analyses, we did not use F-contrasts but T-contrasts
+instead.</li>
+<li>After switching to T-contrast assuming positive effect between
+empathy and cortical thickness
+(<code>matlabbatch{1}.spm.stats.con.consess{1}.tcon.weights = [0 0 0 1]</code>)
+no significant results were obtained. <a href="./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_sbm/MRI_results_full_t_plus_contrast/MRI_results_full_t_plus_contrast.m">MRI_results_full_t_plus_contrast</a>.
+As it was possible that instead of positive correlation there is a
+negative correlation between cortical thickness and empathy, we changed
+contrast assuming negative relationship
+(<code>matlabbatch{1}.spm.stats.con.consess{1}.tcon.weights = [0 0 0 -1]</code>).
+After this step, many significant associations emerged.</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Další postup
+<ul>
+<li>provést ROI</li>
+<li>vložit kód na překopírování atlasů “cat_install_atlases” jen paste
+do batche</li>
+<li>je potřeba upravit u t.contrastů znaménka tak, aby výsledky
+odpovídala výsledkům LME</li>
+</ul></li>
 </ul>
 <ol start="8" style="list-style-type: decimal">
 <li>Results reporting
