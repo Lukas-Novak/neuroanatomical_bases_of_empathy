@@ -481,7 +481,7 @@ merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 ```{python quality_control_of_mages}
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import subprocess
 import os
@@ -623,7 +623,7 @@ xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx(".
 # Code help for working in matlab
 
 ```{python exporting teq_age_and}
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import os
 import pandas as pd
@@ -675,7 +675,7 @@ exit
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import os
 import zipfile
@@ -816,7 +816,7 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 
 ## Predicting degree of empathy  from morphological features
   
-```{r echo=TRUE}
+```{r PCL_cross_validation,_80_20, echo=TRUE}
 # Load the necessary libraries
 library(caret)
 library(ggplot2)
@@ -925,7 +925,7 @@ for(pattern in column_patterns) {
 
 }
 
-models_performance %>% as.data.frame() %>% t() %>% knitr::kable()
+models_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "names")
 
 # At the end, 'models_performance' will contain the performance metrics for each pattern
 pre_sc_data_to_MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned
@@ -1120,8 +1120,7 @@ best_models_df %>% as_tibble(rownames = "Name")
 
 ```
 
-
-```{r no_cross_validation, eval=FALSE, include=FALSE}
+```{r PLS_no_cross_validation_final, include=FALSE}
 # Load the necessary libraries
 library(caret)
 library(ggplot2)
@@ -1195,156 +1194,16 @@ for(pattern in column_patterns) {
 
 }
 
+importance <- varImp(mod1, scale = TRUE)
+
+most_important_area_final_model <- importance$importance %>% arrange(desc(Overall)) %>% slice(1)
+  
 # Convert the list of averaged performance metrics to a data frame and transpose it
-pattern_performance %>% as.data.frame() %>% t()
+pattern_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "Names")
 
 ```
 
-```{python lasso_regression, eval=FALSE, include=FALSE}
-reticulate::repl_python()
-
-import pandas as pd
-import matplotlib.pyplot as plt
-from sklearn.pipeline import make_pipeline
-from sklearn.cross_decomposition import PLSRegression
-from sklearn.feature_selection import VarianceThreshold
-from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split, cross_val_score, KFold
-from sklearn.metrics import mean_squared_error, r2_score
-from scipy.stats import pearsonr
-import numpy as np
-
-# Assuming 'pre_sc_data_to_MRI_no_out_cleaned' is your dataframe and is already loaded.
-
-# Define the column patterns to iterate over
-column_patterns = ["networks", "depth", "gyrification", "thickness"]
-
-# Initialize a dictionary to store models' performance
-models_performance = {}
-
-# Define a range of possible number of components
-n_components_list = list(range(1, 20))  # for example, testing 1 to 19 components
-
-# Loop over each pattern
-for pattern in column_patterns:
-    # Select columns based on the current pattern and TEQ
-    selected_columns = [col for col in r.pre_sc_data_to_MRI_no_out_cleaned.columns if
-                        pattern in col.lower() or col == 'TEQ']  # Added .lower() for case-insensitive matching
-    selected_data = r.pre_sc_data_to_MRI_no_out_cleaned[selected_columns]
-
-    # Define the features (X) and the target (y)
-    X = selected_data.drop('TEQ', axis=1)
-    y = selected_data['TEQ']
-
-    # Initialize variables to store the optimal model parameters
-    optimal_component_number = None
-    best_mse = np.inf  # Initialize with a large number
-
-    # Perform cross-validation for each number of components
-    for n_components in n_components_list:
-        # Create a pipeline with the current number of components
-        pipeline = make_pipeline(
-            VarianceThreshold(),
-            StandardScaler(),
-            PLSRegression(n_components=n_components)
-        )
-        
-        # Define a cross-validation strategy
-        kf = KFold(n_splits=5, shuffle=True, random_state=123)  # 5-fold cross-validation
-        
-        # Compute the MSE for each cross-validation fold and take the mean
-        mse_scores = -cross_val_score(pipeline, X, y, cv=kf, scoring='neg_mean_squared_error')
-        mean_mse = np.mean(mse_scores)
-
-        # Update the optimal number of components if the current MSE is lower than the best MSE
-        if mean_mse < best_mse:
-            best_mse = mean_mse
-            optimal_component_number = n_components
-
-    # Create a pipeline with the optimal number of components found from cross-validation
-    pipeline = make_pipeline(
-        VarianceThreshold(),
-        StandardScaler(),
-        PLSRegression(n_components=optimal_component_number)
-    )
-
-    # Split the data into training and testing sets
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.6, random_state=123)
-
-    # Fit the model on the training data
-    pipeline.fit(X_train, y_train)
-
-    # Make predictions on the test set
-    y_pred = pipeline.predict(X_test).ravel()  # Flatten the array to 1D if necessary
-
-    # Evaluate the model's performance
-    mse = mean_squared_error(y_test, y_pred)
-    r2 = r2_score(y_test, y_pred)
-    correlation_coef, p_value = pearsonr(y_test, y_pred)
-
-    # Store the performance metrics and the optimal number of components
-    models_performance[pattern] = {
-        'Optimal Number of Components': optimal_component_number,
-        'MSE': mse, 
-        'R2': r2, 
-        'Correlation Coefficient': correlation_coef, 
-        'P-value': p_value
-    }
-
-    # Create a scatter plot of observed vs. predicted values
-    plt.scatter(y_test, y_pred)
-    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'k--', lw=2)
-    plt.title(f'Actual vs Predicted - {pattern}')
-    plt.xlabel('Actual Values')
-    plt.ylabel('Predicted Values')
-    
-    # Save the figure
-    plt.savefig(f'./actual_vs_predicted_{pattern}.png')  # Save the figure to a file
-    
-    # Show the plot
-    plt.show()
-
-# Convert the performance dictionary to a DataFrame
-models_performance_df = pd.DataFrame(models_performance).T
-pd.set_option('display.max_columns', None)  # This will force pandas to display all columns
-print(models_performance_df)
-
-
-exit
-
-```
-
-```{python}
-# The code execution state has been reset. Let's re-import necessary packages and redefine the setup.
-import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import r2_score
-from xgboost import XGBRegressor
-
-file_path = os.path.join(os.getcwd(), "to_chatbot.xlsx")
-data = pd.read_excel(file_path)
-
-# Split the dataset into a training set and a test set
-X = data.drop('TEQ', axis=1)
-y = data['TEQ']
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-# Re-initialize the XGBoost Regressor model with simplified parameters for quicker execution
-xgb_model_simplified = XGBRegressor(n_estimators=100, learning_rate=0.1, random_state=42)
-
-# Fit the model on the training data
-xgb_model_simplified.fit(X_train, y_train)
-
-# Make predictions on the test data
-y_pred_xgb = xgb_model_simplified.predict(X_test)
-
-# Calculate R^2 score on the test set
-r2_xgb_simplified = r2_score(y_test, y_pred_xgb)
-r2_xgb_simplified
-
-```
-
-```{r neural_network mnn}
+```{r neural_network mnn, eval=FALSE, include=FALSE}
 # Load the necessary libraries
 library(caret)
 library(doParallel)
@@ -1353,7 +1212,7 @@ library(nnet) # For neural network
 
 # Register the parallel backend to use multiple cores
 numCores <- detectCores()
-numCores <- numCores - 1 # saving a single core for normal work turn off during night processing
+# numCores <- numCores - 1 # saving a single core for normal work turn off during night processing
 cl <- makeCluster(numCores)
 registerDoParallel(cl)
 
@@ -1391,7 +1250,7 @@ for(pattern in column_patterns) {
     data = training_data,
     linout = TRUE,
     trace = FALSE,
-    size = 50, # Set a small network size for simplicity
+    size = 5, # Set a small network size for simplicity
     maxit = 200, # Set a reasonable number of iterations
    MaxNWts = 5000000  # Increase the maximum number of weights if needed
 
@@ -1426,7 +1285,7 @@ print(models_performance_df)
 
 ```
 
-```{r neural_network_keras_with_correlation_coeff}
+```{r neural_network_keras_with_correlation_coeff, eval=FALSE, include=FALSE}
 # Load the necessary libraries
 library(caret)        # For data preprocessing and splitting
 library(doParallel)   # For parallel computing
@@ -1564,76 +1423,6 @@ stopCluster(cl)  # Stop the parallel backend
 
 ```
 
-```{r LASSO_R}
-# Load the necessary libraries
-library(caret)       # For model training and preprocessing
-library(glmnet)      # For LASSO regression models
-library(doParallel)  # For parallel processing
-
-# Register parallel backend to use multiple cores
-registerDoParallel(cores = detectCores() - 1)  # Use all but one core for parallel processing
-
-# Define the column patterns to iterate over
-column_patterns <- c("networks", "depth", "gyrification", "thickness")  # Feature sets to evaluate
-
-# Initialize a list to store models' performance
-models_performance <- list()  # Will hold the performance metrics for each feature set
-
-# Loop over each pattern
-for(pattern in column_patterns) {
-  print(paste("Currently processing:", pattern, "in", Sys.time()))  # Output the current pattern and timestamp
-  
-  # Select columns based on the current pattern and the outcome variable
-  selected_data <- pre.sc.data.to.MRI_no_out_cleaned %>%
-    select(contains(pattern), ends_with("TEQ"))  # Filter the dataset for features and outcome
-  
-  # Preprocess the data by centering and scaling
-  preproc_values <- preProcess(selected_data, method = c("center", "scale"))  # Calculate preprocessing parameters
-  preprocessed_data <- predict(preproc_values, selected_data)  # Apply preprocessing to the data
-  
-  # Split the data into training and testing sets
-  set.seed(123)  # Set seed for reproducibility
-  training_rows <- createDataPartition(preprocessed_data$TEQ, p = 0.8, list = FALSE)  # Get indices for the training set
-  training_data <- preprocessed_data[training_rows, ]  # Subset the training data
-  testing_data <- preprocessed_data[-training_rows, ]  # Subset the testing data
-  
-  # Set up cross-validation training control
-  train_control <- trainControl(method = "cv", number = 10, search = "random")  # Define the CV approach
-  
-  # Train the LASSO model using caret's train function
-  set.seed(123)  # Set seed again for reproducibility in model training
-  model <- train(
-    TEQ ~ .,  # Formula for model (predict TEQ from all other variables)
-    data = training_data,  # Data to use for training
-    method = "glmnet",  # Specify the use of glmnet (LASSO and Ridge)
-    trControl = train_control,  # Training control (cross-validation)
-    tuneLength = 10  # Number of different lambda values to try
-  )
-  
-  # Predict the TEQ values on the testing set
-  test_predictions <- predict(model, testing_data)  # Make predictions on the test data
-  
-  # Evaluate the model's performance
-  performance_metrics <- postResample(test_predictions, testing_data$TEQ)  # Calculate performance metrics
-  R2 <- R2(test_predictions, testing_data$TEQ)  # Calculate R-squared
-  RMSE <- RMSE(test_predictions, testing_data$TEQ)  # Calculate Root Mean Square Error
-  MAE <- MAE(test_predictions, testing_data$TEQ)  # Calculate Mean Absolute Error
-  
-  # Store the performance metrics for the current model
-  models_performance[[pattern]] <- c(R2, RMSE, MAE)  # Add the metrics to our list
-  
-  # Print the performance metrics for the current model
-  print(paste("Metrics for", pattern, ": R2 =", R2, ", RMSE =", RMSE, ", MAE =", MAE))  # Output metrics
-}
-
-# Convert the models_performance list to a data frame for easier viewing
-models_performance_df <- do.call(rbind, models_performance)  # Combine list elements into a data frame
-colnames(models_performance_df) <- c("R2", "RMSE", "MAE")  # Set the column names of the data frame
-
-# Print the models' performance
-models_performance_df %>% as_tibble(rownames = "name")  # Output the performance of all models
-
-```
 
 
 \newpage
