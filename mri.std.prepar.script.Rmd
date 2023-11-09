@@ -55,7 +55,7 @@ tablelist         : no
 footnotelist      : no
 
 classoption       : "man"
-output            : papaja::apa6_pdf
+output            : papaja::apa6_docx
 ---
 
 The processing pipeline is depicted in the README file
@@ -66,11 +66,12 @@ The processing pipeline is depicted in the README file
 # ReplaceInFiles::replaceInFilesAddin()
 
 # change name of a text in filenames
-# file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
+  # file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
 
 knitr::opts_chunk$set(cache.extra = knitr::rand_seed)
 library(tidyverse)
 library(reticulate)
+#use_python("C:/Users/OUSHI/Documents/.virtualenvs/r-reticulate/Scripts/python.exe", required = TRUE)
 use_virtualenv()
 library(lubridate)
 library(dplyr)
@@ -480,6 +481,8 @@ merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 ```{python quality_control_of_mages}
+#reticulate::repl_python()
+
 import subprocess
 import os
 import tkinter as tk
@@ -519,6 +522,7 @@ elif display_image == False:
 # 3175B (number 36) - high noice but otherwise seems to be ok
 # 3429B (48) - high noice but otherwise seems to be ok
 
+exit
 ```
 
 ```{r data export for Will}
@@ -619,6 +623,8 @@ xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx(".
 # Code help for working in matlab
 
 ```{python exporting teq_age_and}
+#reticulate::repl_python()
+
 import os
 import pandas as pd
 from pandas.api.types import CategoricalDtype
@@ -661,12 +667,16 @@ for col in vars_to_extract:
     generated_file_paths_method[col] = save_column_to_file(col, r.merged_dat_to_python)
     
 
-
+exit
+exit
 ```
 
 # This code aimed to extract anatomical images from zip files
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
+
+#reticulate::repl_python()
+
 import os
 import zipfile
 import re
@@ -702,10 +712,13 @@ for filename in os.listdir(base_dir):
                     zip_ref.extract(name, output_dir_path)
 
 print(f"Extraction completed to {output_dir_path}")
+
 exit
 ```
 
-Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents who were missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
+## Participants
+
+  Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents  with   low aqulality or missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
 ```{r Linear mixed effects model Left Insula, include=FALSE}
 # merging Schaffer atlas with behavioral data: 
@@ -789,12 +802,13 @@ nlme::anova.lme(lm_model_left_acc, lme_model_left_acc)
 lme_model_left_acc %>% summary()
 ```
 
-při analýze 
-predikovat TEQ by thickness to samé pak depth a gyrification a chceme odpovědět na otázu, jestli tyto features jsou důležité pro míru empatie
-
 ```{r echo=TRUE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
+
+## Statistical analysis
+ To explore associations between     
+
 
 ## Association between cortical thickness and empathy
     
@@ -802,7 +816,7 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 
 ## Predicting degree of empathy  from morphological features
   
-```{r}
+```{r PCL_cross_validation,_80_20, echo=TRUE}
 # Load the necessary libraries
 library(caret)
 library(ggplot2)
@@ -827,13 +841,14 @@ for(pattern in column_patterns) {
   preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
   preprocessed_data <- predict(preproc, selected_data)
   
+  
   # Split the data into training and testing sets with a balanced partition
   # 'set.seed' ensures reproducibility of the sample split
-  set.seed(123)
   # 'createDataPartition' creates balanced partitions of the data
-  split <- createDataPartition(preprocessed_data$TEQ, p = 0.6, list = FALSE)
+  split <- createDataPartition(preprocessed_data$TEQ, p = 0.8, list = FALSE, times = 1)
   training_data <- preprocessed_data[split, ]  # Training data (80%)
-  testing_data <- preprocessed_data[-split, ]  # Testing data (20%)
+  testing_data <- preprocessed_data[-split, ] # Testing data (20%)
+  
   
   # Set up control parameters for cross-validation
   control <- trainControl(
@@ -847,18 +862,23 @@ for(pattern in column_patterns) {
     allowParallel = TRUE    # Allow parallel processing
   )
   
+  # Define a custom tuning grid
+  tune_grid <- expand.grid(ncomp = 1:20)  # considering up to 20 components
+
   # Train the PLS model
   mod1 <- train(
     TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
     data = training_data,  # The preprocessed training data
     method = "pls",        # Model method: Partial Least Squares
     metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
-    tuneLength = 10,       # Number of tuning iterations in the grid search
+    tuneLength = 20,       # Number of tuning iterations in the grid search
+    tuneGrid = tune_grid,  # specify the custom tuning grid here
     trControl = control    # The control object specifying the training parameters
   )
   
   # Print the summary of the model
   summary(mod1)
+  plot(mod1, metric = "Rsquared",nameInStrip = TRUE)
   
   # Predict the TEQ values on the testing set
   test_predictions <- predict(mod1, testing_data)
@@ -878,7 +898,9 @@ for(pattern in column_patterns) {
   # Store the correlation coefficient and p-value in the performance metrics
   performance_metrics_with_cor <- c(performance_metrics,
                                     Correlation_Coefficient = correlation_test$estimate,
-                                    P_Value = correlation_test$p.value)
+                                    P_Value = correlation_test$p.value,
+                                    ncomp = mod1$bestTune$ncomp
+                                    )
 
   # Store model performance and correlation test results for the current pattern
   models_performance[[pattern]] <- performance_metrics_with_cor
@@ -900,78 +922,506 @@ for(pattern in column_patterns) {
   # Print the performance metrics to evaluate the model
   print(performance_metrics)
 
+
 }
 
-models_performance %>% as.data.frame() %>% t()
+models_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "names")
 
 # At the end, 'models_performance' will contain the performance metrics for each pattern
+pre_sc_data_to_MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned
+```
+
+```{r monce carlo, eval=FALSE, include=FALSE}
+# Load the necessary libraries
+library(caret)
+library(ggplot2)
+library(dplyr)
+
+# Define the column patterns to iterate over
+column_patterns <- c("networks", "depth", "gyrification", "thickness")
+
+# Initialize a list to store models' performance
+models_performance <- list()
+
+  # Set up control parameters for cross-validation
+  control <- trainControl(
+    method = "repeatedcv",  # Cross-validation method: repeated k-fold cross-validation
+    number = 10,            # Number of folds in k-fold cross-validation
+    repeats = 5,            # Number of repeats for cross-validation
+    verboseIter = TRUE,     # Print training log
+    returnData = FALSE,     # Do not return training data within the model object
+    savePredictions = "final",  # Save predictions from the final model
+    summaryFunction = defaultSummary,  # Function to summarize performance
+    allowParallel = TRUE    # Allow parallel processing
+  )
+  
+
+# Loop over each pattern
+for(pattern in column_patterns) {
+  
+  # Initialize a list to store each iteration's performance for the current pattern
+  pattern_performance <- list()
+  
+  # Define the number of Monte Carlo iterations
+  n_iterations <- 50  # The number of times to repeat the random partitioning and model evaluation
+  
+  # Loop over each Monte Carlo iteration
+  for(i in 1:n_iterations) {
+    
+    print(paste("Performing interation number", i))
+    
+    # Select columns based on the current pattern and TEQ
+    selected_data <- select(pre_sc_data_to_MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))
+    
+    # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
+    preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
+    preprocessed_data <- predict(preproc, selected_data)
+    
+    # Split the data into training and testing sets with a random partition
+    set.seed(i)  # Ensure reproducibility of the sample split
+    split <- createDataPartition(preprocessed_data$TEQ, p = 0.8, list = FALSE)
+    training_data <- preprocessed_data[split, ]  # Training data (80%)
+    testing_data <- preprocessed_data[-split, ]  # Testing data (20%)
+    
+    # Train the PLS model using the training data
+    # Note: We don't need the trainControl for cross-validation here, just a simple train() call
+    tune_grid <- expand.grid(ncomp = 1:20)  # Custom tuning grid considering up to 20 components
+    # Train the PLS model
+    mod1 <- train(
+    TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
+    data = training_data,  # The preprocessed training data
+    method = "pls",        # Model method: Partial Least Squares
+    metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
+    tuneLength = 20,       # Number of tuning iterations in the grid search
+    tuneGrid = tune_grid,  # specify the custom tuning grid here
+    trControl = control    # The control object specifying the training parameters
+)
+    
+    # Predict the TEQ values on the testing set
+    test_predictions <- predict(mod1, testing_data)
+    
+    # Evaluate the model's performance
+    test_results <- data.frame(
+      Observed = testing_data$TEQ,
+      Predicted = test_predictions
+    )
+    
+    # Calculate performance metrics
+    performance_metrics <- postResample(test_results$Predicted, test_results$Observed)
+    
+    # Perform the correlation test between observed and predicted values
+    correlation_test <- cor.test(test_results$Observed, test_results$Predicted, method = "pearson")
+    
+    # Store the correlation coefficient and p-value in the performance metrics
+    performance_metrics_with_cor <- c(performance_metrics,
+                                      Correlation_Coefficient = correlation_test$estimate,
+                                      P_Value = correlation_test$p.value,
+                                      ncomp = mod1$bestTune$ncomp
+                                      )
+    
+    # Store iteration performance
+    pattern_performance[[i]] <- performance_metrics_with_cor
+  }
+  
+  # Average the performance metrics across all iterations for the current pattern
+  averaged_performance <- Reduce('+', pattern_performance) / length(pattern_performance)
+  models_performance[[pattern]] <- averaged_performance
+}
+
+# Convert the list of averaged performance metrics to a data frame and transpose it
+performance_summary_mcmc <- do.call(rbind, models_performance) 
+
+# Print the performance summary
+print(performance_summary_mcmc)
 
 ```
 
-```{python lasso_regression}
-# Assuming 'pre_sc_data_to_MRI_no_out_cleaned' is your dataframe and is already loaded.
+```{r PLS_K_fold}
+# Load the necessary libraries
+library(caret)
+library(ggplot2)
+library(dplyr)
 
 # Define the column patterns to iterate over
-column_patterns = ["networks", "depth", "gyrification", "thickness"]
+column_patterns <- c("networks", "depth", "gyrification", "thickness")
 
-# Initialize a dictionary to store models' performance
-models_performance = {}
+# Initialize a list to store models' performance
+kfold_performance_list <- list()
+
+# Set up control parameters for K-fold cross-validation
+control <- trainControl(
+  method = "cv",              # Cross-validation method: k-fold cross-validation
+  number = 10,                # Number of folds in k-fold cross-validation
+  verboseIter = TRUE,         # Print training log
+  returnData = FALSE,         # Do not return training data within the model object
+  savePredictions = "final",  # Save predictions from the final model
+  summaryFunction = defaultSummary,  # Function to summarize performance for regression
+  allowParallel = TRUE        # Allow parallel processing
+)
 
 # Loop over each pattern
-for pattern in column_patterns:
+for(pattern in column_patterns) {
+  
+  # Print the current pattern being processed
+  print(paste("Processing pattern:", pattern))
+  
+  # Select columns based on the current pattern and TEQ
+  selected_data <- select(pre_sc_data_to_MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))
+  
+  # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
+  preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
+  preprocessed_data <- predict(preproc, selected_data)
+  
+  # Create a custom tuning grid considering up to 20 components for the PLS model
+  tune_grid <- expand.grid(ncomp = 1:20)
+  
+  # Train the PLS model using the entire preprocessed dataset
+  pls_model <- train(
+    TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
+    data = preprocessed_data,  # The preprocessed dataset
+    method = "pls",        # Model method: Partial Least Squares
+    metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
+    tuneLength = 50,       # Number of tuning iterations in the grid search
+    tuneGrid = tune_grid,  # Specify the custom tuning grid here
+    trControl = control    # The control object specifying the training parameters
+  )
+  
+  # Store model performance for the current pattern
+  kfold_performance_list[[pattern]] <- pls_model$results
+}
+
+# Initialize a list to hold the summary of the best models
+best_models_summary <- list()
+
+# Loop over the performance list to extract the best model for each pattern
+for(pattern in names(kfold_performance_list)) {
+  
+  # Get the results dataframe for the current pattern
+  results <- kfold_performance_list[[pattern]]
+  
+  # Find the row with the minimum RMSE
+  best_model_index <- which.min(results$RMSE)
+  
+  # Extract the best model's performance metrics
+  best_model <- results[best_model_index, ]
+  
+  # Add the best model to the summary list, including its pattern for reference
+  best_models_summary[[pattern]] <- best_model
+}
+
+# Combine the best models' summaries into a single data frame
+best_models_df <- do.call(rbind, best_models_summary)
+
+# Add row names to the data frame to indicate the corresponding pattern
+rownames(best_models_df) <- names(best_models_summary)
+
+# Print the summary of best models
+best_models_df %>% as_tibble(rownames = "Name")
+
+```
+
+```{r PLS_no_cross_validation_final, include=FALSE}
+# Load the necessary libraries
+library(caret)
+library(ggplot2)
+library(dplyr)
+
+# Define the column patterns to iterate over
+column_patterns <- c("networks", "depth", "gyrification", "thickness")
+
+# Initialize a list to store models' performance
+models_performance <- list()
+
+  # Set up control parameters for cross-validation
+  control <- trainControl(
+    method = "repeatedcv",  # Cross-validation method: repeated k-fold cross-validation
+    number = 10,            # Number of folds in k-fold cross-validation
+    repeats = 5,            # Number of repeats for cross-validation
+    verboseIter = TRUE,     # Print training log
+    returnData = FALSE,     # Do not return training data within the model object
+    savePredictions = "final",  # Save predictions from the final model
+    summaryFunction = defaultSummary,  # Function to summarize performance
+    allowParallel = TRUE    # Allow parallel processing
+  )
+  
+
+  # Initialize a list to store each iteration's performance for the current pattern
+  pattern_performance <- list()
+  
+# Loop over each pattern
+for(pattern in column_patterns) {
+  
+  
+  # Define the number of Monte Carlo iterations
+  n_iterations <- 50  # The number of times to repeat the random partitioning and model evaluation
+  
+  # Loop over each Monte Carlo iteration
+    
     # Select columns based on the current pattern and TEQ
-    selected_columns = [col for col in pre_sc_data_to_MRI_no_out_cleaned.columns if
-                        pattern in col.lower() or col == 'TEQ']  # Added .lower() for case-insensitive matching
-    selected_data = pre_sc_data_to_MRI_no_out_cleaned[selected_columns]
-
-    # Define the features (X) and the target (y)
-    X = selected_data.drop('TEQ', axis=1)
-    y = selected_data['TEQ']
-
-    # Create a pipeline to remove zero-variance features, scale the data, and train the PLS model
-    pipeline = make_pipeline(VarianceThreshold(), StandardScaler(), PLSRegression(n_components=2))
-
-    # Split the data into training and testing sets
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=123)
-
-    # Fit the model on the full training data
-    pipeline.fit(X_train, y_train)
-
-    # Make predictions on the test set
-    y_pred = pipeline.predict(X_test).ravel()  # Flatten the array to 1D if necessary
-
-    # Evaluate the model's performance
-    mse = mean_squared_error(y_test, y_pred)
-    r2 = r2_score(y_test, y_pred)
-    correlation_coef, p_value = pearsonr(y_test, y_pred)  # Fixed indexing issue
-
-    # Store the performance metrics
-    models_performance[pattern] = {'MSE': mse, 'R2': r2, 'Correlation Coefficient': correlation_coef, 'P-value': p_value}
-
-for pattern in column_patterns:
-    # ... (other parts of the loop)
-
-    # Create a scatter plot of observed vs. predicted values
-    plt.scatter(y_test, y_pred)
-    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'k--', lw=2)
-    plt.title(f'Actual vs Predicted - {pattern}')
-    plt.xlabel('Actual Values')
-    plt.ylabel('Predicted Values')
+    selected_data <- select(pre_sc_data_to_MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))
     
-    # Save the figure
-    plt.savefig(f'./actual_vs_predicted_{pattern}.png')  # Save the figure to a file
+    # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
+    preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
+    preprocessed_data <- predict(preproc, selected_data)
     
-    # Show the plot
-    plt.show()
+    # Train the PLS model using the training data
+    # Note: We don't need the trainControl for cross-validation here, just a simple train() call
+    tune_grid <- expand.grid(ncomp = 1:20)  # Custom tuning grid considering up to 20 components
+    
+    # Train the PLS model
+    mod1 <- train(
+    TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
+    data = selected_data,  # The preprocessed training data
+    method = "pls",        # Model method: Partial Least Squares
+    metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
+    tuneLength = 20,       # Number of tuning iterations in the grid search
+    tuneGrid = tune_grid,  # specify the custom tuning grid here
+    trControl = control    # The control object specifying the training parameters
+)
+    # Filter the lowest RMSE value
+    best_solution <- filter(tibble(mod1$results), RMSE %in% min(RMSE))
+    
+    # Store the correlation coefficient and p-value in the performance metrics
+    performance_metrics_with_cor <- c(
+                                      ncomp = best_solution$ncomp,
+                                      RMSE = best_solution$RMSE,
+                                      Rsquared = best_solution$Rsquared,
+                                      RsquaredSD = best_solution$RsquaredSD
+                                      )
+    
+    # Store iteration performance
+    pattern_performance[[pattern]] <- performance_metrics_with_cor
 
-# Convert the performance dictionary to a DataFrame
-models_performance_df = pd.DataFrame(models_performance).T
+}
+
+importance <- varImp(mod1, scale = TRUE)
+
+most_important_area_final_model <- importance$importance %>% arrange(desc(Overall)) %>% slice(1)
+  
+# Convert the list of averaged performance metrics to a data frame and transpose it
+pattern_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "Names")
+
+```
+
+```{r neural_network mnn, eval=FALSE, include=FALSE}
+# Load the necessary libraries
+library(caret)
+library(doParallel)
+library(dplyr)
+library(nnet) # For neural network
+
+# Register the parallel backend to use multiple cores
+numCores <- detectCores()
+# numCores <- numCores - 1 # saving a single core for normal work turn off during night processing
+cl <- makeCluster(numCores)
+registerDoParallel(cl)
+
+# Define the column patterns to iterate over
+column_patterns <- c("networks", "depth", "gyrification", "thickness")
+
+# Initialize a list to store models' performance
+models_performance <- list()
+
+# Loop over each pattern
+for(pattern in column_patterns) {
+  
+  print(paste("Currently processing:", pattern, "in", Sys.time()))
+  
+  # Select columns based on the current pattern and TEQ
+  selected_data <- select(pre.sc.data.to.MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))
+  
+  # Preprocess the data
+  preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
+  preprocessed_data <- predict(preproc, selected_data)
+  
+  # Split the data
+  set.seed(123) # for reproducibility
+  split <- createDataPartition(preprocessed_data$TEQ, p = 0.8, list = FALSE)
+  training_data <- preprocessed_data[split, ]
+  testing_data <- preprocessed_data[-split, ]
+  
+  # Define training control
+  train_control <- trainControl(method = "repeatedcv", number = 10, repeats = 5, allowParallel = TRUE)
+  
+  # Train the model
+  set.seed(123) # for reproducibility
+  model <- nnet(
+    TEQ ~ .,
+    data = training_data,
+    linout = TRUE,
+    trace = FALSE,
+    size = 5, # Set a small network size for simplicity
+    maxit = 200, # Set a reasonable number of iterations
+   MaxNWts = 5000000  # Increase the maximum number of weights if needed
+
+  )
+  
+  # Predict the TEQ values on the testing set
+  test_predictions <- predict(model, testing_data)
+  
+  # Evaluate the model's performance
+  performance_metrics <- postResample(test_predictions, testing_data$TEQ)
+  R2 <- R2(test_predictions, testing_data$TEQ)
+  RMSE <- sqrt(mean((test_predictions - testing_data$TEQ)^2))
+  MAE <- mean(abs(test_predictions - testing_data$TEQ))
+  
+  # Store the performance metrics for the current model
+  models_performance[[pattern]] <- c(R2, RMSE, MAE)
+  
+  # Print the performance metrics for the current model
+  print(paste("Metrics for", pattern, ": R2 =", R2, ", RMSE =", RMSE, ", MAE =", MAE))
+}
+
+# Stop the parallel processing
+stopCluster(cl)
+
+# Convert the models_performance list to a data frame for easier viewing
+models_performance_df <- do.call(rbind, models_performance)
+colnames(models_performance_df) <- c("R2", "RMSE", "MAE")
+
+# Display the models' performance
 print(models_performance_df)
 
 
-
 ```
 
+```{r neural_network_keras_with_correlation_coeff, eval=FALSE, include=FALSE}
+# Load the necessary libraries
+library(caret)        # For data preprocessing and splitting
+library(doParallel)   # For parallel computing
+library(dplyr)        # For data manipulation
+library(keras)        # For creating neural networks
+
+# Register the parallel backend to use multiple cores
+numCores <- detectCores()                            # Detect the number of CPU cores
+numCores <- numCores - 2                             # Reserve 2 cores for other tasks
+cl <- makeCluster(numCores)                          # Make a cluster with the remaining cores
+registerDoParallel(cl)                               # Register the cluster for parallel processing
+
+# Define the column patterns to iterate over
+column_patterns <- c("networks", "depth", "gyrification", "thickness")  # Features to select for the model
+
+# Initialize a list to store models' overall performance
+overall_models_performance <- list()                  # Empty list to hold overall model performance
+
+# Loop over each pattern
+for(pattern in column_patterns) {
+  
+  # Select columns based on the current pattern and TEQ
+  selected_data <- select(pre.sc.data.to.MRI_no_out_cleaned, contains(pattern) | ends_with("TEQ"))  # Select relevant features
+  
+  # Preprocess the data
+  preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))  # Preprocess features
+  preprocessed_data <- predict(preproc, selected_data)                                            # Apply preprocessing
+  
+  # Split the data
+  set.seed(123)                                       # Seed for reproducibility
+  split <- createDataPartition(preprocessed_data$TEQ, p = 0.8, list = FALSE)  # Partition data
+  training_data <- preprocessed_data[split, ]         # Training data subset
+  testing_data <- preprocessed_data[-split, ]         # Testing data subset
+  
+  # Initialize a list to store fold performance
+  fold_performance <- list()                           # List to hold fold performance metrics
+  
+  # Define k-fold cross-validation
+  k <- 5                                              # Number of folds
+  set.seed(123)
+  folds <- createFolds(training_data$TEQ, k = k, list = TRUE)  # Create folds for cross-validation
+  
+  # Loop over each fold
+  for (i in seq_along(folds)) {
+    # Split the data into training and validation for the current fold
+    fold_train_data <- training_data[folds[[i]], ]  # Training data for the fold
+    fold_val_data <- training_data[-folds[[i]], ]   # Validation data for the fold
+    
+    # Define the neural network model
+    model <- keras_model_sequential()                   # Initialize a sequential model
+    model %>%
+      layer_dense(units = 64, activation = 'relu', input_shape = ncol(fold_train_data)-1, 
+                  kernel_regularizer = regularizer_l2(0.001)) %>%
+      layer_dropout(rate = 0.5) %>%
+      layer_dense(units = 64, activation = 'relu', 
+                  kernel_regularizer = regularizer_l2(0.001)) %>%
+      layer_dropout(rate = 0.5) %>%
+      layer_dense(units = 1)                             # Output layer
+
+    # Compile the model
+    model %>% compile(
+      loss = 'mean_squared_error',                            # Loss function
+      optimizer = optimizer_adam(learning_rate = 0.001),      # Optimizer with learning rate
+      metrics = list('mean_absolute_error')                   # Metric to monitor
+    )
+    
+    # Fit the model to the fold's training data
+    history <- model %>% fit(
+      as.matrix(fold_train_data[-ncol(fold_train_data)]),   # Fold's training features
+      fold_train_data$TEQ,                                  # Fold's training target variable
+      epochs = 200,                                         # Number of epochs
+      batch_size = max(1, floor(nrow(fold_train_data) / 10)), # Batch size as 1/10th of the fold's training data size
+      validation_data = list(
+        as.matrix(fold_val_data[-ncol(fold_val_data)]),     # Fold's validation features
+        fold_val_data$TEQ                                   # Fold's validation target variable
+      )
+    )
+    
+    # Predict on the fold's validation set
+    fold_val_predictions <- model %>% predict(as.matrix(fold_val_data %>% select(-TEQ)))
+    
+    # Calculate performance metrics for the fold
+    correlation_test <- cor.test(fold_val_predictions, fold_val_data$TEQ)  # Correlation test between predictions and actual values
+    r_squared <- correlation_test$estimate^2  # R-squared value
+    p_value <- correlation_test$p.value  # P-value of the correlation test
+    rmse <- sqrt(mean((fold_val_predictions - fold_val_data$TEQ)^2))  # Root Mean Squared Error
+    mae <- mean(abs(fold_val_predictions - fold_val_data$TEQ))  # Mean Absolute Error
+    
+    # Store fold performance
+    fold_performance[[i]] <- tibble(
+      Fold = i,
+      R2 = r_squared,
+      Correlation = correlation_test$estimate,
+      P_Value = p_value,
+      RMSE = rmse,
+      MAE = mae
+    )
+  }
+  
+  # Calculate the mean performance across all folds
+  # First, bind the tibbles in fold_performance into one tibble
+  fold_performance_tibble <- bind_rows(fold_performance)
+  
+  # Now calculate the mean of each metric
+  fold_performance_mean <- fold_performance_tibble %>%
+    summarise(
+      R2_mean = mean(R2, na.rm = TRUE),
+      Correlation_mean = mean(Correlation, na.rm = TRUE),
+      P_Value_mean = mean(P_Value, na.rm = TRUE),
+      RMSE_mean = mean(RMSE, na.rm = TRUE),
+      MAE_mean = mean(MAE, na.rm = TRUE)
+    )
+  
+  # Store the mean performance metrics for the current model
+  overall_models_performance[[pattern]] <- fold_performance_mean
+  
+  # Print the mean performance metrics for the current model
+  print(paste("Mean Metrics for", pattern, ": R2 =", fold_performance_mean$R2_mean, 
+              ", Correlation =", fold_performance_mean$Correlation_mean, 
+              ", P_Value =", fold_performance_mean$P_Value_mean, 
+              ", RMSE =", fold_performance_mean$RMSE_mean, 
+              ", MAE =", fold_performance_mean$MAE_mean))
+}
+
+# Convert the overall_models_performance list to a data frame for easier viewing
+overall_models_performance_df <- bind_rows(overall_models_performance, .id = "Pattern")  # Bind list elements into a data frame with an id column for patterns
+
+# Display the models' performance
+print(overall_models_performance_df)
+
+# Stop the parallel processing
+stopCluster(cl)  # Stop the parallel backend
+
+
+
+```
 
 
 
