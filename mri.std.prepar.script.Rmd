@@ -723,12 +723,39 @@ exit
 
 <!-- First question was, whether it make sense to let intercepts to vary theoretically and it seems it does - it can be assumed that when degree of cortical thickness in e.g. anterior insula is 0 mm (e.g. due to brain tumor), degree of empathy would still vary across participants -->
 
-<!-- Anterior insula (L_AI) -->
-<!-- -------------------------------------------------------------------------------------- -->
-```{r Linear mixed effects model Left Insula, include=FALSE}
+```{r LME_assumptions_testing, warning=TRUE, include=FALSE}
 # Exploration of normality assumtion in outcome variable
 norm_TEQ <- pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% shapiro.test()
 #pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% hist()
+
+# linearity
+# Left insula
+pre.sc.data.to.MRI_no_out_cleaned %>% 
+  ggplot(aes(y = TEQ, x=l17Networks_LH_DefaultB_PFCv_7_thickness))+
+  geom_point()+
+  geom_smooth()
+# There seems to the a non linear relationship
+ # ...................................................................................................
+# Right insula
+pre.sc.data.to.MRI_no_out_cleaned %>% 
+  ggplot(aes(y = TEQ, x=r17Networks_RH_SalVentAttnB_Ins_2_thickness))+
+  geom_point()+
+  geom_smooth()
+# There seems to the a no relationship
+# ...................................................................................................
+# Left ACC
+pre.sc.data.to.MRI_no_out_cleaned %>% 
+  ggplot(aes(y = TEQ, x=l17Networks_LH_ContB_PFCmp_1_thickness))+
+  geom_point()+
+  geom_smooth()
+# There seems to be negative linear relationship
+# ...................................................................................................
+
+```
+
+<!-- Anterior insula (L_AI) -->
+<!-- -------------------------------------------------------------------------------------- -->
+```{r Linear mixed effects model Left Insula, include=FALSE}
 
 # merging Schaffer atlas with behavioral data: 
 pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
@@ -1079,7 +1106,7 @@ lme_model_left_acc %>% summary()
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
     
-In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$.
+In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after hypotheses testing using linear model, we performed an exploratory analysis and fitted non-linear mixed effect models containing 1) quadratic, 2) cubic and 3) quartic terms. Conseqneutly, these models were compared using BIC to select the best fitting model.
 
 ### Predicting degree of empathy form cortical measures: Machine Learning (ML) Analysis
    In the further step, we aimed to predict empathy score from morphometric measures such as sulculs depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulculs depth, gyrification, and cortical thickness from each neural area. Next, we used these mean values to predict the degree of empathy. To predict degree of empathy from morphometric measures, we used Partial Least Squares Regression (PLSR) which is suitable for handling the multicollinearity often found in morphometric measures. To select the appropriate number of component in PLSR, we firstly tried to fit PLS models with varing number of components. Next, we used the Bayesian Information Criterion (BIC) to identify the optimal number of components for our PLSR models. Prior fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed and variables were scaled. Finally, we evaluated each model's performance using Root Mean Squared Error (RMSE) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies [@VaroquauxThirion2014MachineLearning].
@@ -1091,10 +1118,11 @@ In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alp
 ## Association between cortical thickness and empathy
     
   Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left Insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`.  
-  As these results contradicts to theoretical accounts on brain-empathy relationship as well as results of previous studies, we decided to test whether a different statistical model could not explain 
   
-  As inspection of scatterplot during assumption checking suggested that there might be a different type of relationship between cortical thickness and empathy, we performed an exploratory analysis and fitted quadratic, xxx xx and xx model. Conseqneutly, these models were compared using BIC to select the final model.
-  - je nutné zkontrolvat linearitu pomocí scatter plotu a napsat k tomu kod
+  další kroky
+   - vytvořit soc-dem tabulku 
+   - korelační tabulku
+   - popsat výsledky non-linearnich vztahů - otestovat non-linearitu vztaů asi i u dalších oblastí než jen insuly
   
 ```{r plot_different_relationships_using_ggplot_L_AI, fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
@@ -1198,10 +1226,6 @@ print(bic_plot)
 ```
 
 ```{r PLS_no_cross_validation_final, message=FALSE, warning=FALSE, include=FALSE}
-library(caret)
-library(ggplot2)
-library(dplyr)
-
 # Define the column patterns to iterate over
 column_patterns <- c("networks", "depth", "gyrification", "thickness")
 
