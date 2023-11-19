@@ -85,6 +85,8 @@ library(officer)
 library(officedown)
 library(caret)
 library(flextable)
+library(ggplot2)
+library(cowplot)
 set.seed(64125)
 
 library("papaja")
@@ -872,6 +874,7 @@ lme_model_left_insula %>% summary()
 df_python =pre.sc.data.to.MRI_no_out_cleaned
 ```
 
+<!-- Python version just to try -->
 ```{python non_linear_realtionships_L_AI, eval=FALSE, include=FALSE}
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
 
@@ -955,19 +958,17 @@ exit
 
 ```
 
-```{r statistics_of_models_with_non_lin_relationships_L_AI, include=FALSE}
-library(tibble)
-library(dplyr)
-library(ggplot2)
-library(cowplot)
+<!-- Trying non-linear associations using linear regression -->
+```{r non_linear_relationship_lm_AI, include=FALSE}
 
+# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
-calculate_bic <- function(y, y_pred, k) {
-    n <- length(y)                       # Number of observations
-    rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
-    bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
-    return(bic)
-}
+# calculate_bic <- function(y, y_pred, k) {
+#     n <- length(y)                       # Number of observations
+#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#     return(bic)
+# }
 
 # Rename columns in the dataset for clarity
 df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
@@ -998,7 +999,7 @@ for (i in 1:4) {
     df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
     
     # Calculate BIC for the fitted model
-    bics[i] <- calculate_bic(df_with_renamed_columns$EmpathyScore, df_with_renamed_columns$PredictedEmpathyScore, i + 1)
+    bics[i] <- BIC(model_fit)
     
     # Get the summary of the model
     model_summary <- summary(model_fit)
@@ -1054,13 +1055,15 @@ if (best_model_degree == 2) {
 
 ```
 
-```{r nlme_non_linear}
+<!-- Trying non-linear associations using lme -->
+```{r non_linear_relationship_nlm_AI}
 library(tibble)
 library(dplyr)
 library(ggplot2)
 library(cowplot)
 library(nlme)  # Ensure nlme library is included for lme function
 
+# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
 calculate_bic <- function(y, y_pred, k) {
     n <- length(y)                       # Number of observations
@@ -1086,7 +1089,6 @@ model_results <- tibble(model_name = character(),
                         p_value = numeric(), 
                         bic_value = numeric())
 
-
 broom_BIC = list()
   
 # Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
@@ -1096,7 +1098,7 @@ for (i in 1:4) {
     model_fit <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
                            data = df_with_renamed_columns, method = "ML")
     
-    broom_BIC[[i]] = broom.mixed::glance(model_fit)
+    broom_BIC[[models[[i]]]] = broom.mixed::glance(model_fit)
     
     # Make predictions using the fitted model
     df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
@@ -1133,43 +1135,18 @@ for (i in 1:4) {
                                                  bic_value = bics[i]))
 }
 
-# Print the model results tibble
-print(model_results)
+# Attempt to bind rows using a more general method
+# Modified code to include the name of each tibble in the rows
+broom_BIC_modified <- do.call(rbind, lapply(names(broom_BIC), function(name) {
+    broom_BIC[[name]] %>%
+        mutate(
+          term = name,  # Add the name of the tibble
+          logLik = as.numeric(logLik),  # Ensure logLik is numeric
+        )
+}))
 
-# Determine the best model
-best_model_index <- which.min(bics)
-best_model_degree <- best_model_index 
-
-# Fit the best model again
-best_model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", best_model_degree, ", raw = TRUE) + age + Gender"))
-best_model_fit <- nlme::lme(best_model_formula, random = list(~1 | Kod.fMRI1), 
-                            data = df_with_renamed_columns, method = "ML")
-
-# Extract fixed effects from the best model
-best_model_fixed_effects <- summary(best_model_fit)$tTable
-
-# Plot using fixed effects of the best model
-ggplot(df_with_renamed_columns, aes(x = CorticalThickness, y = EmpathyScore)) +
-    geom_point() +
-    geom_line(aes(y = predict(best_model_fit, newdata = df_with_renamed_columns)), color = "red") +
-    labs(title = paste(models[best_model_index], "Model (Best Model)"),
-         x = "Cortical Thickness", y = "Empathy Score")
-
-# Additional code for best model specifics
-cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree, "):\n")
-print(coef(best_model_fit))
-
-# Quadratic model specifics (if applicable)
-if (best_model_degree == 2) {
-    b <- coef(best_model_fit)[2]
-    a <- coef(best_model_fit)[3]
-    
-    x_vertex <- -b / (2 * a)
-    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex, "\n")
-}
 
 ```
-
 <!-- -------------------------------------------------------------------------------------- -->
 
 ```{r Linear mixed effects model Right Insula, include=FALSE}
@@ -1340,6 +1317,8 @@ flextable::save_as_docx(ITT_tab,
   
   další krokyr
    - popsat výsledky non-linearnich vztahů - otestovat non-linearitu vztaů asi i u dalších oblastí než jen insuly
+   - Jako supplement tabulku vytvořit: Trying non-linear associations using lme. aby bylo patrné, že jsme dělali a model nedržel dobře
+
   
 ```{r plot_different_relationships_using_ggplot_L_AI, fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
