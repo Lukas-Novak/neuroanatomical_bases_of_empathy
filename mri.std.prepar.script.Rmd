@@ -81,7 +81,10 @@ library(dplyr)
 library(stringr)
 library(insight)
 library(pls)
+library(officer)
+library(officedown)
 library(caret)
+library(flextable)
 set.seed(64125)
 
 library("papaja")
@@ -138,6 +141,21 @@ r_refs("r-references.bib")
 #   res_wide$code = c
 #   researches[[i]] = res_wide 
 # }
+
+
+apa_theme <- function (ft)  {
+  ft %>%
+    flextable::font(fontname = "Times New Roman", part = "all") %>%
+    flextable::fontsize(size = 12, part = "all") %>%
+    flextable::align(align = "left", part = "all") %>%
+    flextable::align(align = "left", part = "header") %>%
+    flextable::rotate(rotation = "lrtb", align = "top", part = "body") %>%
+    flextable::border_remove() %>%
+    flextable::hline_top(border = officer::fp_border(width = 1), part = "all") %>%
+    flextable::hline_bottom(border = officer::fp_border(width = 1), part = "all") %>%
+    flextable::autofit()
+}
+
 ```
 
 # Joining the researches by respondendent codes
@@ -482,7 +500,7 @@ merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 ```{python quality_control_of_mages, include=FALSE}
-#reticulate::repl_python()
+reticulate::repl_python()
 
 import subprocess
 import os
@@ -624,7 +642,7 @@ xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx(".
 # Code help for working in matlab
 
 ```{python exporting teq_age_and, include=FALSE}
-#reticulate::repl_python()
+reticulate::repl_python()
 
 import os
 import pandas as pd
@@ -676,7 +694,7 @@ exit
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 
-#reticulate::repl_python()
+reticulate::repl_python()
 
 import os
 import zipfile
@@ -724,6 +742,10 @@ exit
 <!-- First question was, whether it make sense to let intercepts to vary theoretically and it seems it does - it can be assumed that when degree of cortical thickness in e.g. anterior insula is 0 mm (e.g. due to brain tumor), degree of empathy would still vary across participants -->
 
 ```{r LME_assumptions_testing, warning=TRUE, include=FALSE}
+# merging Schaffer atlas with behavioral data: 
+pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
+  full_join(rename(xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, Kod.fMRI1 = Code)) 
+
 # Exploration of normality assumtion in outcome variable
 norm_TEQ <- pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% shapiro.test()
 #pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% hist()
@@ -757,9 +779,6 @@ pre.sc.data.to.MRI_no_out_cleaned %>%
 <!-- -------------------------------------------------------------------------------------- -->
 ```{r Linear mixed effects model Left Insula, include=FALSE}
 
-# merging Schaffer atlas with behavioral data: 
-pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>% 
-  full_join(rename(xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels, Kod.fMRI1 = Code)) 
 #:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -857,7 +876,7 @@ df_python =pre.sc.data.to.MRI_no_out_cleaned
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
 
 
-#reticulate::repl_python()
+reticulate::repl_python()
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -1035,6 +1054,122 @@ if (best_model_degree == 2) {
 
 ```
 
+```{r nlme_non_linear}
+library(tibble)
+library(dplyr)
+library(ggplot2)
+library(cowplot)
+library(nlme)  # Ensure nlme library is included for lme function
+
+# Define a function to calculate BIC (Bayesian Information Criterion)
+calculate_bic <- function(y, y_pred, k) {
+    n <- length(y)                       # Number of observations
+    rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+    bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+    return(bic)
+}
+
+# Rename columns in the dataset for clarity
+df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
+    rename(CorticalThickness = l17Networks_LH_DefaultB_PFCv_7_thickness, 
+           EmpathyScore = TEQ)
+
+# Initialize arrays to store model names and their corresponding BICs
+models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
+bics <- numeric(length(models))
+
+# Prepare a tibble to store model results
+model_results <- tibble(model_name = character(), 
+                        coefficient = numeric(), 
+                        standard_error = numeric(), 
+                        t_value = numeric(), 
+                        p_value = numeric(), 
+                        bic_value = numeric())
+
+
+broom_BIC = list()
+  
+# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
+for (i in 1:4) {
+    # Fit a mixed-effects model of degree i
+    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
+    model_fit <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
+                           data = df_with_renamed_columns, method = "ML")
+    
+    broom_BIC[[i]] = broom.mixed::glance(model_fit)
+    
+    # Make predictions using the fitted model
+    df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
+    
+    # Calculate BIC for the fitted model
+    bics[i] <- calculate_bic(df_with_renamed_columns$EmpathyScore, df_with_renamed_columns$PredictedEmpathyScore, i + 1)
+    
+    # Get the summary of the model
+    model_summary <- summary(model_fit)
+    
+    # Access fixed effects
+    fixed_effects <- model_summary$tTable
+    
+    # Determine the index for the slope coefficient in case of a linear model
+    if (i == 1) {
+        slope_index <- 2 # The slope is the second coefficient for a linear model
+    } else {
+        # For other models, choose the most significant term
+        p_values <- fixed_effects[, "p-value"]
+        slope_index <- which.min(p_values)
+    }
+    
+    max_coef <- fixed_effects[slope_index, "Value"]
+    max_se <- fixed_effects[slope_index, "Std.Error"]
+    max_t_value <- fixed_effects[slope_index, "t-value"]
+    max_p_value <- fixed_effects[slope_index, "p-value"]
+    
+    # Add the model results to the tibble
+    model_results <- rbind(model_results, tibble(model_name = paste(models[i], "Degree", i),
+                                                 coefficient = max_coef, 
+                                                 standard_error = max_se,
+                                                 t_value = max_t_value,
+                                                 p_value = max_p_value,
+                                                 bic_value = bics[i]))
+}
+
+# Print the model results tibble
+print(model_results)
+
+# Determine the best model
+best_model_index <- which.min(bics)
+best_model_degree <- best_model_index 
+
+# Fit the best model again
+best_model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", best_model_degree, ", raw = TRUE) + age + Gender"))
+best_model_fit <- nlme::lme(best_model_formula, random = list(~1 | Kod.fMRI1), 
+                            data = df_with_renamed_columns, method = "ML")
+
+# Extract fixed effects from the best model
+best_model_fixed_effects <- summary(best_model_fit)$tTable
+
+# Plot using fixed effects of the best model
+ggplot(df_with_renamed_columns, aes(x = CorticalThickness, y = EmpathyScore)) +
+    geom_point() +
+    geom_line(aes(y = predict(best_model_fit, newdata = df_with_renamed_columns)), color = "red") +
+    labs(title = paste(models[best_model_index], "Model (Best Model)"),
+         x = "Cortical Thickness", y = "Empathy Score")
+
+# Additional code for best model specifics
+cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree, "):\n")
+print(coef(best_model_fit))
+
+# Quadratic model specifics (if applicable)
+if (best_model_degree == 2) {
+    b <- coef(best_model_fit)[2]
+    a <- coef(best_model_fit)[3]
+    
+    x_vertex <- -b / (2 * a)
+    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex, "\n")
+}
+
+```
+
 <!-- -------------------------------------------------------------------------------------- -->
 
 ```{r Linear mixed effects model Right Insula, include=FALSE}
@@ -1097,8 +1232,6 @@ lme_model_left_acc %>% summary()
 
 ## Statistical analysis
 
-### Socio-demographic differences, correlation analysis and hypotheses testing.
-
   In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`,  `r format_p(norm_TEQ$p.value[[1]])`),  visual inspection of histogram  suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. 
   In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below. 
     
@@ -1111,6 +1244,92 @@ In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alp
 ### Predicting degree of empathy form cortical measures: Machine Learning (ML) Analysis
    In the further step, we aimed to predict empathy score from morphometric measures such as sulculs depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulculs depth, gyrification, and cortical thickness from each neural area. Next, we used these mean values to predict the degree of empathy. To predict degree of empathy from morphometric measures, we used Partial Least Squares Regression (PLSR) which is suitable for handling the multicollinearity often found in morphometric measures. To select the appropriate number of component in PLSR, we firstly tried to fit PLS models with varing number of components. Next, we used the Bayesian Information Criterion (BIC) to identify the optimal number of components for our PLSR models. Prior fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed and variables were scaled. Finally, we evaluated each model's performance using Root Mean Squared Error (RMSE) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies [@VaroquauxThirion2014MachineLearning].
 
+# Results
+
+### Socio-demographic differences, correlation analysis and hypotheses testing.
+    Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. 
+
+```{r socio_demographic_testing, include=FALSE}
+source("./R_scripts/mult.g.comp.R")
+soc_dem_tab = mult.g.comp(outcome.var = c("TEQ"),
+                              groups = c("Gender","Religiosity","Education","Family_status"),short_results = FALSE,
+                              df = pre.sc.data.to.MRI_no_out_cleaned)
+```
+
+```{r}
+library(officedown)
+op_section <- prop_section(type = "continuous")
+close_section <- prop_section(
+    page_size = page_size(orient = "landscape", width = 13, height = 12),
+    type = "continuous")
+
+
+block_section(op_section)
+```
+
+```{r socdemtab, echo=FALSE}
+apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of particiapnts",
+          note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of particiapnts") 
+```
+
+<!-- Correlation table -->
+```{r correlation table, include=FALSE}
+variab.cor.data=pre.sc.data.to.MRI_no_out_cleaned %>% 
+  rename(
+    Left_insula = l17Networks_LH_DefaultB_PFCv_7_thickness,
+    Right_insula = r17Networks_RH_SalVentAttnB_Ins_2_thickness,
+    Left_ACC = l17Networks_LH_ContB_PFCmp_1_thickness,
+  ) %>% 
+  select(c("TEQ","age","Left_insula","Right_insula","Lect_ACC"))
+
+# recode variables to numeric
+variab.cor.data = variab.cor.data %>% 
+  mutate_all(as.numeric) %>% 
+  as.matrix()
+
+iter.cor.teq.fin.data=corx::corx(variab.cor.data, method = "pearson", triangle = "lower", describe = c(M = mean, SD = sd), stars = c(0.05, 0.01, 0.001),note = "M = mean, SD = standard devation")
+
+# create vector of rownames
+row.nam.cor.tab=rownames(iter.cor.teq.fin.data$apa)
+
+iter.cor.teq.fin.data$apa = iter.cor.teq.fin.data$apa %>% 
+  as.data.frame() %>%   
+  mutate("M(SD)" = paste0(M," (",SD,")")) %>% 
+  select(!c("M","SD")) %>% 
+  as.data.frame(row.names = row.nam.cor.tab)
+```
+
+```{r Table_with_results_from_secondary_outcome_measures_intento_to_treat_Supplementary_creating, include=FALSE}
+op_section <- prop_section(type = "continuous")
+close_section <- prop_section(
+    page_size = page_size(orient = "landscape", width = 15, height = 15),
+    type = "continuous")
+
+sect_properties <- prop_section(
+  page_size = page_size(width = 22.2/1.54, height = 100/2.54, orient = "portrait"),
+  type = "continuous",
+  page_margins = page_mar())
+
+ITT_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>% 
+  flextable::flextable() %>%
+  flextable::footnote(i = 1, j = 1:5,
+                      value = flextable::as_paragraph(( c("Note. * p < 0.05; ** p < 0.01; *** p < 0.001; SD = standard deviation, M = mean, TEQ = Toronto Empathy Questionnaire, ACC = Anterior Cingulate Cortex, Pearson correlation coefficient was used."))),
+                      ref_symbols = "") %>%
+  flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary table 1: Correlation table depicting associations between empathy, cortical thickness of surface neural areas and age", props = fp_text_default(font.family = "Times New Roman"))
+    ), word_stylename = "Table Caption"
+  ) %>%
+  flextable::width(width = 1.5) %>%
+  flextable::font(fontname = "Times New Roman", part = "all") %>%
+  flextable::width(j=1, width=4) %>%
+  apa_theme()
+
+# save to word
+flextable::save_as_docx(ITT_tab,
+                        path = "Supplementary_materials/Supplementary_Material_1.docx", pr_section = sect_properties)
+```
+
 ### Regions of Interest analysis
 
 ### Estimating empathy level from multiple cortical features
@@ -1119,9 +1338,7 @@ In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alp
     
   Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left Insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`.  
   
-  další kroky
-   - vytvořit soc-dem tabulku 
-   - korelační tabulku
+  další krokyr
    - popsat výsledky non-linearnich vztahů - otestovat non-linearitu vztaů asi i u dalších oblastí než jen insuly
   
 ```{r plot_different_relationships_using_ggplot_L_AI, fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
@@ -1283,7 +1500,7 @@ models_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "Names")
 ```
 
 ```{python include=FALSE}
-#reticulate::repl_python()
+reticulate::repl_python()
 
 import nbformat as nbf
 from nbformat.v4 import new_notebook, new_markdown_cell, new_code_cell
