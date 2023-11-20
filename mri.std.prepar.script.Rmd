@@ -963,7 +963,6 @@ exit
 <!-- Trying non-linear associations using linear regression -->
 ```{r non_linear_relationship_lm_AI, include=FALSE}
 
-# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # calculate_bic <- function(y, y_pred, k) {
 #     n <- length(y)                       # Number of observations
@@ -973,19 +972,19 @@ exit
 # }
 
 # Rename columns in the dataset for clarity
-df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
+df_with_renamed_columns_left_insula <- pre.sc.data.to.MRI_no_out_cleaned %>%  # Added suffix _left_insula
     rename(CorticalThickness = l17Networks_LH_DefaultB_PFCv_7_thickness, 
            EmpathyScore = TEQ)
 
 # Initialize arrays to store model names and their corresponding BICs
-models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
-bics <- numeric(length(models))
+models_left_insula <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')  # Added suffix _left_insula
+bics_left_insula <- numeric(length(models_left_insula))  # Adjusted to models_left_insula
 
 # Prepare a list to store plot objects for each model
-plots_list_left_insula <- list()
+plots_list_left_insula_left_insula <- list()  # Added suffix _left_insula
 
 # Prepare a tibble to store model results
-model_results <- tibble(model_name = character(), 
+model_results_left_insula <- tibble(model_name = character(),  # Added suffix _left_insula
                         coefficient = numeric(), 
                         standard_error = numeric(), 
                         t_value = numeric(), 
@@ -995,65 +994,65 @@ model_results <- tibble(model_name = character(),
 # Loop through each polynomial degree (1 to 4) to fit models and plot
 for (i in 1:4) {
     # Fit a polynomial regression model of degree i
-    model_fit <- lm(EmpathyScore ~ poly(CorticalThickness, i, raw = TRUE), data = df_with_renamed_columns)
+    model_fit_left_insula <- lm(EmpathyScore ~ poly(CorticalThickness, i, raw = TRUE), data = df_with_renamed_columns_left_insula)  # Added suffix _left_insula
     
     # Make predictions using the fitted model
-    df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
+    df_with_renamed_columns_left_insula$PredictedEmpathyScore <- predict(model_fit_left_insula, newdata = df_with_renamed_columns_left_insula)  # Adjusted to model_fit_left_insula
     
     # Calculate BIC for the fitted model
-    bics[i] <- BIC(model_fit)
+    bics_left_insula[i] <- BIC(model_fit_left_insula)  # Adjusted to model_fit_left_insula
     
     # Get the summary of the model
-    model_summary <- summary(model_fit)
+    model_summary_left_insula <- summary(model_fit_left_insula)  # Added suffix _left_insula
     
     # Determine the index for the slope coefficient in case of a linear model
     if (i == 1) {
-        slope_index <- 2 # The slope is the second coefficient for a linear model
+        slope_index_left_insula <- 2 # The slope is the second coefficient for a linear model  # Added suffix _left_insula
     } else {
-        slope_index <- which.min(model_summary$coefficients[, "Pr(>|t|)"]) # For other models, choose the most significant term
+        slope_index_left_insula <- which.min(model_summary_left_insula$coefficients[, "Pr(>|t|)"]) # For other models, choose the most significant term  # Adjusted to model_summary_left_insula
     }
     
-    max_coef <- model_summary$coefficients[slope_index, "Estimate"]
-    max_se <- model_summary$coefficients[slope_index, "Std. Error"]
-    max_t_value <- model_summary$coefficients[slope_index, "t value"]
-    max_p_value <- model_summary$coefficients[slope_index, "Pr(>|t|)"]
+    max_coef <- model_summary_left_insula$coefficients[slope_index_left_insula, "Estimate"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
+    max_se <- model_summary_left_insula$coefficients[slope_index_left_insula, "Std. Error"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
+    max_t_value <- model_summary_left_insula$coefficients[slope_index_left_insula, "t value"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
+    max_p_value <- model_summary_left_insula$coefficients[slope_index_left_insula, "Pr(>|t|)"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
     
     # Add the model results to the tibble
-    model_results <- rbind(model_results, tibble(model_name = paste(models[i], "Degree", i),
+    model_results_left_insula <- rbind(model_results_left_insula, tibble(model_name = paste(models_left_insula[i]),  # Adjusted to model_results_left_insula and models_left_insula
                                                  coefficient = max_coef, 
                                                  standard_error = max_se,
                                                  t_value = max_t_value,
                                                  p_value = max_p_value,
-                                                 bic_value = bics[i]))
+                                                 BIC = bics_left_insula[i]))  # Adjusted to bics_left_insula
     
     # Plot the data and the fitted model
-    plots_list_left_insula[[i]] <- ggplot(df_with_renamed_columns, aes(x = CorticalThickness, y = EmpathyScore)) +
+    plots_list_left_insula_left_insula[[i]] <- ggplot(df_with_renamed_columns_left_insula, aes(x = CorticalThickness, y = EmpathyScore)) +  # Adjusted to df_with_renamed_columns_left_insula and plots_list_left_insula_left_insula
         geom_point() +
         geom_line(aes(y = PredictedEmpathyScore), color = "red") +
-        labs(title = paste(models[i], "Model (BIC:", round(bics[i], 2), ")"),
+        labs(title = paste(models_left_insula[i], "Model (BIC:", round(bics_left_insula[i], 2), ")"),  # Adjusted to models_left_insula and bics_left_insula
              x = "Cortical Thickness", y = "Empathy Score")
 }
 
-
 # Print the model results tibble
-# print(model_results)
+# print(model_results_left_insula)  # Adjusted to model_results_left_insula
 
 # Additional code for best model and quadratic model specifics
-best_model_index <- which.min(bics)
-best_model_degree <- best_model_index 
+best_model_index_left_insula <- which.min(bics_left_insula)  # Adjusted to bics_left_insula
+best_model_degree_left_insula <- best_model_index_left_insula  # Adjusted to best_model_index_left_insula
 
-best_model_fit <- lm(EmpathyScore ~ poly(CorticalThickness, best_model_degree, raw = TRUE), data = df_with_renamed_columns)
+best_model_fit_left_insula <- lm(EmpathyScore ~ poly(CorticalThickness, best_model_degree_left_insula, raw = TRUE), data = df_with_renamed_columns_left_insula)  # Adjusted to best_model_degree_left_insula and df_with_renamed_columns_left_insula
 
-cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree, "):\n")
-print(coef(best_model_fit))
+cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree_left_insula, "):\n")  # Adjusted to best_model_degree_left_insula
+print(coef(best_model_fit_left_insula))  # Adjusted to best_model_fit_left_insula
 
-if (best_model_degree == 2) {
-    b <- coef(best_model_fit)[2]
-    a <- coef(best_model_fit)[3]
+if (best_model_degree_left_insula == 2) {  # Adjusted to best_model_degree_left_insula
+    b <- coef(best_model_fit_left_insula)[2]  # Adjusted to best_model_fit_left_insula
+    a <- coef(best_model_fit_left_insula)[3]  # Adjusted to best_model_fit_left_insula
     
-    x_vertex <- -b / (2 * a)
-    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex, "\n")
+    x_vertex_left_insula <- -b / (2 * a)  # Added suffix _left_insula
+    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex_left_insula, "\n")  # Adjusted to x_vertex_left_insula
 }
+
 
 ```
 
