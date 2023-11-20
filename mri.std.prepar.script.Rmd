@@ -779,7 +779,18 @@ pre.sc.data.to.MRI_no_out_cleaned %>%
 
 ```
 
-<!-- Anterior insula (L_AI) -->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!-- Anterior left insula (L_AI) -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
 <!-- -------------------------------------------------------------------------------------- -->
 ```{r Linear mixed effects model Left Insula, include=FALSE}
 
@@ -984,12 +995,12 @@ bics_left_insula <- numeric(length(models_left_insula))  # Adjusted to models_le
 plots_list_left_insula_left_insula <- list()  # Added suffix _left_insula
 
 # Prepare a tibble to store model results
-model_results_left_insula <- tibble(model_name = character(),  # Added suffix _left_insula
+model_results_left_insula <- tibble(Model = character(),  # Added suffix _left_insula
                         coefficient = numeric(), 
                         standard_error = numeric(), 
                         t_value = numeric(), 
                         p_value = numeric(), 
-                        bic_value = numeric())
+                        BIC = numeric())
 
 # Loop through each polynomial degree (1 to 4) to fit models and plot
 for (i in 1:4) {
@@ -1005,12 +1016,16 @@ for (i in 1:4) {
     # Get the summary of the model
     model_summary_left_insula <- summary(model_fit_left_insula)  # Added suffix _left_insula
     
-    # Determine the index for the slope coefficient in case of a linear model
-    if (i == 1) {
-        slope_index_left_insula <- 2 # The slope is the second coefficient for a linear model  # Added suffix _left_insula
-    } else {
-        slope_index_left_insula <- which.min(model_summary_left_insula$coefficients[, "Pr(>|t|)"]) # For other models, choose the most significant term  # Adjusted to model_summary_left_insula
-    }
+# Determine the index for the slope coefficient based on the model degree
+if (i == 1) {
+    slope_index_left_insula <- 2 # Linear model - second coefficient
+} else if (i == 2) {
+    slope_index_left_insula <- 3 # Quadratic model - third coefficient
+} else if (i == 3) {
+    slope_index_left_insula <- 4 # Cubic model - fourth coefficient
+} else {
+    slope_index_left_insula <- 5 # Quartic model - fifth coefficient
+}
     
     max_coef <- model_summary_left_insula$coefficients[slope_index_left_insula, "Estimate"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
     max_se <- model_summary_left_insula$coefficients[slope_index_left_insula, "Std. Error"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
@@ -1018,12 +1033,12 @@ for (i in 1:4) {
     max_p_value <- model_summary_left_insula$coefficients[slope_index_left_insula, "Pr(>|t|)"]  # Adjusted to model_summary_left_insula and slope_index_left_insula
     
     # Add the model results to the tibble
-    model_results_left_insula <- rbind(model_results_left_insula, tibble(model_name = paste(models_left_insula[i]),  # Adjusted to model_results_left_insula and models_left_insula
+    model_results_left_insula <- rbind(model_results_left_insula, tibble(Model = paste(models_left_insula[i]),  # Adjusted to model_results_left_insula and models_left_insula
                                                  coefficient = max_coef, 
                                                  standard_error = max_se,
                                                  t_value = max_t_value,
                                                  p_value = max_p_value,
-                                                 BIC = bics_left_insula[i]))  # Adjusted to bics_left_insula
+                                                 BIC = bics_left_insula[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))
     
     # Plot the data and the fitted model
     plots_list_left_insula_left_insula[[i]] <- ggplot(df_with_renamed_columns_left_insula, aes(x = CorticalThickness, y = EmpathyScore)) +  # Adjusted to df_with_renamed_columns_left_insula and plots_list_left_insula_left_insula
@@ -1053,113 +1068,16 @@ if (best_model_degree_left_insula == 2) {  # Adjusted to best_model_degree_left_
     cat("Position on X axis where Empathy Score reaches its peak:", x_vertex_left_insula, "\n")  # Adjusted to x_vertex_left_insula
 }
 
-
-```
-
-<!-- Trying non-linear associations using lme -->
-```{r non_linear_relationship_nlm_AI}
-# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
-# Define a function to calculate BIC (Bayesian Information Criterion)
-# calculate_bic <- function(y, y_pred, k) {
-#     n <- length(y)                       # Number of observations
-#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
-#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
-#     return(bic)
-# }
-
-# Rename columns in the dataset for clarity
-df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
-    rename(CorticalThickness = l17Networks_LH_DefaultB_PFCv_7_thickness, 
-           EmpathyScore = TEQ)
-
-# Initialize arrays to store model names and their corresponding BICs
-models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
-bics <- numeric(length(models))
-
-# Prepare a tibble to store model results
-model_results <- tibble(model_name = character(), 
-                        coefficient = numeric(), 
-                        standard_error = numeric(), 
-                        t_value = numeric(), 
-                        p_value = numeric(), 
-                        bic_value = numeric())
-
-broom_BIC = list()
-  
-# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
-for (i in 1:4) {
-    # Fit a mixed-effects model of degree i
-    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
-    model_fit <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
-                           data = df_with_renamed_columns, method = "ML")
-    
-    broom_BIC[[models[[i]]]] = broom.mixed::glance(model_fit)
-    
-    # Make predictions using the fitted model
-    df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
-    
-    # Calculate BIC for the fitted model
-    bics[i] <- BIC(model_fit)
-    
-    # Get the summary of the model
-    model_summary <- summary(model_fit)
-    
-    # Access fixed effects
-    fixed_effects <- model_summary$tTable
-    
-    # Determine the index for the slope coefficient in case of a linear model
-    if (i == 1) {
-        slope_index <- 2 # The slope is the second coefficient for a linear model
-    } else {
-        # For other models, choose the most significant term
-        p_values <- fixed_effects[, "p-value"]
-        slope_index <- which.min(p_values)
-    }
-    
-    max_coef <- fixed_effects[slope_index, "Value"]
-    max_se <- fixed_effects[slope_index, "Std.Error"]
-    max_t_value <- fixed_effects[slope_index, "t-value"]
-    max_p_value <- fixed_effects[slope_index, "p-value"]
-    
-    # Add the model results to the tibble
-    model_results <- rbind(model_results, tibble(model_name = paste(models[i], "Degree", i),
-                                                 coefficient = max_coef, 
-                                                 standard_error = max_se,
-                                                 t_value = max_t_value,
-                                                 p_value = max_p_value,
-                                                 bic_value = bics[i]))
-}
-
-# Attempt to bind rows using a more general method
-# Modified code to include the name of each tibble in the rows
-broom_BIC_modified <- do.call(rbind, lapply(names(broom_BIC), function(name) {
-    broom_BIC[[name]] %>%
-        mutate(
-          term = name,  # Add the name of the tibble
-          logLik = as.numeric(logLik),  # Ensure logLik is numeric
-        )
-}))
-
-#.-------------------------------------------------------------------------------------------------------------.
-op_section <- prop_section(type = "continuous")
-close_section <- prop_section(
-    page_size = page_size(orient = "landscape", width = 15, height = 15),
-    type = "continuous")
-
-sect_properties <- prop_section(
-  page_size = page_size(width = 22.2/1.54, height = 25/2.54, orient = "portrait"),
-  type = "continuous",
-  page_margins = page_mar())
-
-ITT_tab = broom_BIC_modified %>% 
-  select(term, AIC, BIC) %>% 
+#.-------------------------------------------------------------------------------------------------------------d
+# Adding suffix to the table object
+ITT_tab_model_results_left_insula = model_results_left_insula %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:3,
-                      value = flextable::as_paragraph(( c("Note. AIC = Akaike information criterion, BIC = Bayesian information criterion"))),
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 1: Model fit of regression analysis using non linear terms each predicting predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1168,8 +1086,134 @@ ITT_tab = broom_BIC_modified %>%
   apa_theme()
 
 ```
-<!-- -------------------------------------------------------------------------------------- -->
 
+<!-- Trying non-linear associations using lme -->
+```{r non_linear_relationship_nlm_AI}
+# Define a function to calculate BIC (Bayesian Information Criterion)
+# This function remains unchanged as it's a generic function definition
+# calculate_bic <- function(y, y_pred, k) {
+#     n <- length(y)                       # Number of observations
+#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#     return(bic)
+# }
+
+# Rename columns in the dataset for clarity
+# Adding suffix to the dataframe object
+df_with_renamed_columns_nlm_insula_left <- pre.sc.data.to.MRI_no_out_cleaned %>%
+    rename(CorticalThickness = l17Networks_LH_DefaultB_PFCv_7_thickness, 
+           EmpathyScore = TEQ)
+
+# Initialize arrays to store model names and their corresponding BICs
+# The names of these objects are generic and do not need the suffix
+models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
+bics <- numeric(length(models))
+
+# Prepare a tibble to store model results
+# Adding suffix to the tibble object
+model_results_nlm_insula_left <- tibble(model_name = character(), 
+                                        coefficient = numeric(), 
+                                        standard_error = numeric(), 
+                                        t_value = numeric(), 
+                                        p_value = numeric(), 
+                                        bic_value = numeric())
+
+# Adding suffix to the list object
+broom_BIC_nlm_insula_left = list()
+  
+# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
+for (i in 1:4) {
+    # Fit a mixed-effects model of degree i
+    # Using the renamed dataframe with the suffix
+    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
+    model_fit_nlm_insula_left <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
+                                          data = df_with_renamed_columns_nlm_insula_left, method = "ML")
+    
+    broom_BIC_nlm_insula_left[[models[[i]]]] = broom.mixed::glance(model_fit_nlm_insula_left)
+    
+    # Make predictions using the fitted model
+    # Adding suffix to the predicted column in the dataframe
+    df_with_renamed_columns_nlm_insula_left$PredictedEmpathyScore_nlm_insula_left <- predict(model_fit_nlm_insula_left, newdata = df_with_renamed_columns_nlm_insula_left)
+    
+    # Calculate BIC for the fitted model
+    bics[i] <- BIC(model_fit_nlm_insula_left)
+    
+    # Get the summary of the model
+    model_summary_nlm_insula_left <- summary(model_fit_nlm_insula_left)
+    
+    # Access fixed effects
+    fixed_effects_nlm_insula_left <- model_summary_nlm_insula_left$tTable
+    
+# Determine the index for the slope coefficient based on the model degree
+if (i == 1) {
+    slope_index_nlm_insula_left <- 2 # Linear model - second coefficient
+} else if (i == 2) {
+    slope_index_nlm_insula_left <- 3 # Quadratic model - third coefficient
+} else if (i == 3) {
+    slope_index_nlm_insula_left <- 4 # Cubic model - fourth coefficient
+} else {
+    slope_index_nlm_insula_left <- 5 # Quartic model - fifth coefficient
+}
+    
+    max_coef_nlm_insula_left <- fixed_effects_nlm_insula_left[slope_index_nlm_insula_left, "Value"]
+    max_se_nlm_insula_left <- fixed_effects_nlm_insula_left[slope_index_nlm_insula_left, "Std.Error"]
+    max_t_value_nlm_insula_left <- fixed_effects_nlm_insula_left[slope_index_nlm_insula_left, "t-value"]
+    max_p_value_nlm_insula_left <- fixed_effects_nlm_insula_left[slope_index_nlm_insula_left, "p-value"]
+    
+    # Add the model results to the tibble
+    # Using the tibble with the suffix
+    model_results_nlm_insula_left <- rbind(model_results_nlm_insula_left, tibble(Model = paste(models[i]),
+                                                                                coefficient = max_coef_nlm_insula_left, 
+                                                                                standard_error = max_se_nlm_insula_left,
+                                                                                t_value = max_t_value_nlm_insula_left,
+                                                                                p_value = max_p_value_nlm_insula_left,
+                                                                                BIC = bics[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))
+}
+
+# Attempt to bind rows using a more general method
+# Modified code to include the name of each tibble in the rows
+# Adding suffix to the modified object
+broom_BIC_modified_nlm_insula_left <- do.call(rbind, lapply(names(broom_BIC_nlm_insula_left), function(name) {
+    broom_BIC_nlm_insula_left[[name]] %>%
+        mutate(
+          term = name,  # Add the name of the tibble
+          logLik = as.numeric(logLik),  # Ensure logLik is numeric
+        )
+}))
+
+#.-------------------------------------------------------------------------------------------------------------d
+# Adding suffix to the table object
+ITT_tab_nlm_insula_left = model_results_nlm_insula_left %>% 
+  flextable::flextable() %>%
+  flextable::footnote(i = 1, j = 1:3,
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      ref_symbols = "") %>%
+  flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary table 2: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+    ), word_stylename = "Table Caption"
+  ) %>%
+  flextable::width(width = 1.5) %>%
+  flextable::font(fontname = "Times New Roman", part = "all") %>%
+  flextable::width(j=1, width=4) %>%
+  apa_theme()
+
+
+```
+<!-- -------------------------------------------------------------------------------------- -->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!-- Anterior right insula (L_AI) -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
 <!-- Trying non-linear associations using lme in right insula -->
 ```{r Linear mixed effects model Right Insula, include=FALSE}
 # fitting a baseline model
@@ -1194,6 +1238,249 @@ nlme::anova.lme(lm_model_right_insula, lme_model_right_insula)
 
 lme_model_right_insula %>% summary()
 ```
+
+<!-- Trying non-linear associations using linear regression -->
+```{r non_linear_relationship_lm_AI, include=FALSE}
+
+# Define a function to calculate BIC (Bayesian Information Criterion)
+# calculate_bic <- function(y, y_pred, k) {
+#     n <- length(y)                       # Number of observations
+#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#     return(bic)
+# }
+
+# Rename columns in the dataset for clarity
+df_with_renamed_columns_right_insula <- pre.sc.data.to.MRI_no_out_cleaned %>%  # Added suffix _right_insula
+    rename(CorticalThickness = r17Networks_RH_SalVentAttnB_Ins_2_thickness, 
+           EmpathyScore = TEQ)
+
+# Initialize arrays to store model names and their corresponding BICs
+models_right_insula <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')  # Added suffix _right_insula
+bics_right_insula <- numeric(length(models_right_insula))  # Adjusted to models_right_insula
+
+# Prepare a list to store plot objects for each model
+plots_list_right_insula_right_insula <- list()  # Added suffix _right_insula
+
+# Prepare a tibble to store model results
+model_results_right_insula <- tibble(Model = character(),  # Added suffix _right_insula
+                        coefficient = numeric(), 
+                        standard_error = numeric(), 
+                        t_value = numeric(), 
+                        p_value = numeric(), 
+                        BIC = numeric())
+
+# Loop through each polynomial degree (1 to 4) to fit models and plot
+for (i in 1:4) {
+    # Fit a polynomial regression model of degree i
+    model_fit_right_insula <- lm(EmpathyScore ~ poly(CorticalThickness, i, raw = TRUE), data = df_with_renamed_columns_right_insula)  # Added suffix _right_insula
+    
+    # Make predictions using the fitted model
+    df_with_renamed_columns_right_insula$PredictedEmpathyScore <- predict(model_fit_right_insula, newdata = df_with_renamed_columns_right_insula)  # Adjusted to model_fit_right_insula
+    
+    # Calculate BIC for the fitted model
+    bics_right_insula[i] <- BIC(model_fit_right_insula)  # Adjusted to model_fit_right_insula
+    
+    # Get the summary of the model
+    model_summary_right_insula <- summary(model_fit_right_insula)  # Added suffix _right_insula
+    
+    # Determine the index for the slope coefficient based on the model degree
+    if (i == 1) {
+    slope_index_right_insula <- 2 # Linear model - second coefficient
+    } else if (i == 2) {
+    slope_index_right_insula <- 3 # Quadratic model - third coefficient
+    } else if (i == 3) {
+    slope_index_right_insula <- 4 # Cubic model - fourth coefficient
+    } else {
+    slope_index_right_insula <- 5 # Quartic model - fifth coefficient
+    }
+    
+    max_coef <- model_summary_right_insula$coefficients[slope_index_right_insula, "Estimate"]  # Adjusted to model_summary_right_insula and slope_index_right_insula
+    max_se <- model_summary_right_insula$coefficients[slope_index_right_insula, "Std. Error"]  # Adjusted to model_summary_right_insula and slope_index_right_insula
+    max_t_value <- model_summary_right_insula$coefficients[slope_index_right_insula, "t value"]  # Adjusted to model_summary_right_insula and slope_index_right_insula
+    max_p_value <- model_summary_right_insula$coefficients[slope_index_right_insula, "Pr(>|t|)"]  # Adjusted to model_summary_right_insula and slope_index_right_insula
+    
+    # Add the model results to the tibble
+    model_results_right_insula <- rbind(model_results_right_insula, tibble(Model = paste(models_right_insula[i]),  # Adjusted to model_results_right_insula and models_right_insula
+                                                 coefficient = max_coef, 
+                                                 standard_error = max_se,
+                                                 t_value = max_t_value,
+                                                 p_value = max_p_value,
+                                                 BIC = bics_right_insula[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))  # Adjusted to bics_right_insula
+    
+    # Plot the data and the fitted model
+    plots_list_right_insula_right_insula[[i]] <- ggplot(df_with_renamed_columns_right_insula, aes(x = CorticalThickness, y = EmpathyScore)) +  # Adjusted to df_with_renamed_columns_right_insula and plots_list_right_insula_right_insula
+        geom_point() +
+        geom_line(aes(y = PredictedEmpathyScore), color = "red") +
+        labs(title = paste(models_right_insula[i], "Model (BIC:", round(bics_right_insula[i], 2), ")"),  # Adjusted to models_right_insula and bics_right_insula
+             x = "Cortical Thickness", y = "Empathy Score")
+}
+
+# Print the model results tibble
+# print(model_results_right_insula)  # Adjusted to model_results_right_insula
+
+# Additional code for best model and quadratic model specifics
+best_model_index_right_insula <- which.min(bics_right_insula)  # Adjusted to bics_right_insula
+best_model_degree_right_insula <- best_model_index_right_insula  # Adjusted to best_model_index_right_insula
+
+best_model_fit_right_insula <- lm(EmpathyScore ~ poly(CorticalThickness, best_model_degree_right_insula, raw = TRUE), data = df_with_renamed_columns_right_insula)  # Adjusted to best_model_degree_right_insula and df_with_renamed_columns_right_insula
+
+cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree_right_insula, "):\n")  # Adjusted to best_model_degree_right_insula
+print(coef(best_model_fit_right_insula))  # Adjusted to best_model_fit_right_insula
+
+if (best_model_degree_right_insula == 2) {  # Adjusted to best_model_degree_right_insula
+    b <- coef(best_model_fit_right_insula)[2]  # Adjusted to best_model_fit_right_insula
+    a <- coef(best_model_fit_right_insula)[3]  # Adjusted to best_model_fit_right_insula
+    
+    x_vertex_right_insula <- -b / (2 * a)  # Added suffix _right_insula
+    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex_right_insula, "\n")  # Adjusted to x_vertex_right_insula
+}
+
+#.-------------------------------------------------------------------------------------------------------------d
+# Adding suffix to the table object
+ITT_model_results_right_insula = model_results_right_insula %>% 
+  flextable::flextable() %>%
+  flextable::footnote(i = 1, j = 1:3,
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      ref_symbols = "") %>%
+  flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary table 3: Model fit of regression analysis using non linear terms each predicting predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+    ), word_stylename = "Table Caption"
+  ) %>%
+  flextable::width(width = 1.5) %>%
+  flextable::font(fontname = "Times New Roman", part = "all") %>%
+  flextable::width(j=1, width=4) %>%
+  apa_theme()
+
+```
+
+<!-- Trying non-linear associations using lme -->
+```{r non_linear_relationship_nlm_AI}
+# Define a function to calculate BIC (Bayesian Information Criterion)
+# This function remains unchanged as it's a generic function definition
+# calculate_bic <- function(y, y_pred, k) {
+#     n <- length(y)                       # Number of observations
+#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#     return(bic)
+# }
+
+# Rename columns in the dataset for clarity
+# Adding suffix to the dataframe object
+df_with_renamed_columns_nlm_insula_right <- pre.sc.data.to.MRI_no_out_cleaned %>%
+    rename(CorticalThickness = r17Networks_RH_SalVentAttnB_Ins_2_thickness, 
+           EmpathyScore = TEQ)
+
+# Initialize arrays to store model names and their corresponding BICs
+# The names of these objects are generic and do not need the suffix
+models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
+bics <- numeric(length(models))
+
+# Prepare a tibble to store model results
+# Adding suffix to the tibble object
+model_results_nlm_insula_right <- tibble(model_name = character(), 
+                                        coefficient = numeric(), 
+                                        standard_error = numeric(), 
+                                        t_value = numeric(), 
+                                        p_value = numeric(), 
+                                        bic_value = numeric())
+
+# Adding suffix to the list object
+broom_BIC_nlm_insula_right = list()
+  
+# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
+for (i in 1:4) {
+    # Fit a mixed-effects model of degree i
+    # Using the renamed dataframe with the suffix
+    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
+    model_fit_nlm_insula_right <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
+                                          data = df_with_renamed_columns_nlm_insula_right, method = "ML")
+    
+    broom_BIC_nlm_insula_right[[models[[i]]]] = broom.mixed::glance(model_fit_nlm_insula_right)
+    
+    # Make predictions using the fitted model
+    # Adding suffix to the predicted column in the dataframe
+    df_with_renamed_columns_nlm_insula_right$PredictedEmpathyScore_nlm_insula_right <- predict(model_fit_nlm_insula_right, newdata = df_with_renamed_columns_nlm_insula_right)
+    
+    # Calculate BIC for the fitted model
+    bics[i] <- BIC(model_fit_nlm_insula_right)
+    
+    # Get the summary of the model
+    model_summary_nlm_insula_right <- summary(model_fit_nlm_insula_right)
+    
+    # Access fixed effects
+    fixed_effects_nlm_insula_right <- model_summary_nlm_insula_right$tTable
+    
+    # Determine the index for the slope coefficient in case of a linear model
+    if (i == 1) {
+        slope_index_nlm_insula_right <- 2 # Linear model - second coefficient
+    } else if (i == 2) {
+        slope_index_nlm_insula_right <- 3 # Quadratic model - third coefficient
+    } else if (i == 3) {
+        slope_index_nlm_insula_right <- 4 # Cubic model - fourth coefficient
+    } else {
+        slope_index_nlm_insula_right <- 5 # Quartic model - fifth coefficient
+    }
+    
+    max_coef_nlm_insula_right <- fixed_effects_nlm_insula_right[slope_index_nlm_insula_right, "Value"]
+    max_se_nlm_insula_right <- fixed_effects_nlm_insula_right[slope_index_nlm_insula_right, "Std.Error"]
+    max_t_value_nlm_insula_right <- fixed_effects_nlm_insula_right[slope_index_nlm_insula_right, "t-value"]
+    max_p_value_nlm_insula_right <- fixed_effects_nlm_insula_right[slope_index_nlm_insula_right, "p-value"]
+    
+    # Add the model results to the tibble
+    # Using the tibble with the suffix
+    model_results_nlm_insula_right <- rbind(model_results_nlm_insula_right, tibble(Model = paste(models[i]),
+                                                                                coefficient = max_coef_nlm_insula_right, 
+                                                                                standard_error = max_se_nlm_insula_right,
+                                                                                t_value = max_t_value_nlm_insula_right,
+                                                                                p_value = max_p_value_nlm_insula_right,
+                                                                                BIC = bics[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))
+}
+
+# Attempt to bind rows using a more general method
+# Modified code to include the name of each tibble in the rows
+# Adding suffix to the modified object
+broom_BIC_modified_nlm_insula_right <- do.call(rbind, lapply(names(broom_BIC_nlm_insula_right), function(name) {
+    broom_BIC_nlm_insula_right[[name]] %>%
+        mutate(
+          term = name,  # Add the name of the tibble
+          logLik = as.numeric(logLik),  # Ensure logLik is numeric
+        )
+}))
+
+#.-------------------------------------------------------------------------------------------------------------d
+# Adding suffix to the table object
+ITT_model_results_nlm_insula_right = model_results_nlm_insula_right %>% 
+  flextable::flextable() %>%
+  flextable::footnote(i = 1, j = 1:3,
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      ref_symbols = "") %>%
+  flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary table 2: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+    ), word_stylename = "Table Caption"
+  ) %>%
+  flextable::width(width = 1.5) %>%
+  flextable::font(fontname = "Times New Roman", part = "all") %>%
+  flextable::width(j=1, width=4) %>%
+  apa_theme()
+
+
+```
+<!-- -------------------------------------------------------------------------------------- -->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!------------------------------------------------------------------------------------------->
+<!-- Anterior right insula (L_AI) -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
+<!-- -------------------------------------------------------------------------------------- -->
 <!-- -------------------------------------------------------------------------------------- -->
 
 ```{r Linear mixed effects model Left  Acc, include=FALSE}
@@ -1277,8 +1564,17 @@ for (i in 1:4) {
     # Get the summary of the model
     model_summary_acc_left <- summary(model_fit_acc_left)
     
-    # Determine the index for the slope coefficient in case of a linear model
-    slope_index_acc_left <- if (i == 1) 2 else which.min(model_summary_acc_left$coefficients[, "Pr(>|t|)"])
+ 
+    # Determine the index for the slope coefficient based on the model degree
+if (i == 1) {
+    slope_index_acc_left <- 2 # Linear model - second coefficient
+} else if (i == 2) {
+    slope_index_acc_left <- 3 # Quadratic model - third coefficient
+} else if (i == 3) {
+    slope_index_acc_left <- 4 # Cubic model - fourth coefficient
+} else {
+    slope_index_acc_left <- 5 # Quartic model - fifth coefficient
+}
     
     max_coef_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Estimate"]
     max_se_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Std. Error"]
@@ -1286,12 +1582,12 @@ for (i in 1:4) {
     max_p_value_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Pr(>|t|)"]
     
     # Add the model results to the tibble
-    model_results_acc_left <- rbind(model_results_acc_left, tibble(model_name = paste(models_acc_left[i], "Degree", i),
+    model_results_acc_left <- rbind(model_results_acc_left, tibble(Model = paste(models_acc_left[i]),
                                                  coefficient = max_coef_acc_left, 
                                                  standard_error = max_se_acc_left,
                                                  t_value = max_t_value_acc_left,
                                                  p_value = max_p_value_acc_left,
-                                                 bic_value = bics_acc_left[i]))
+                                                 BIC = bics_acc_left[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))
     
     # Plot the data and the fitted model
     plots_list_acc_left[[i]] <- ggplot(df_with_renamed_columns_acc_left, aes(x = CorticalThickness_acc_left, y = EmpathyScore_acc_left)) +
@@ -1321,109 +1617,11 @@ if (best_model_degree_acc_left == 2) {
     cat("Position on X axis where Empathy Score reaches its peak:", x_vertex_acc_left, "\n")
 }
 
-
-```
-
-<!-- Trying non-linear associations in ACC using lme -->
-```{r non_linear_relationship_nlm_acc}
-# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
-# Define a function to calculate BIC (Bayesian Information Criterion)
-# calculate_bic <- function(y, y_pred, k) {
-#     n <- length(y)                       # Number of observations
-#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
-#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
-#     return(bic)
-# }
-
-# Rename columns in the dataset for clarity
-df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
-    rename(CorticalThickness = l17Networks_LH_ContB_PFCmp_1_thickness, 
-           EmpathyScore = TEQ)
-
-# Initialize arrays to store model names and their corresponding BICs
-models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
-bics <- numeric(length(models))
-
-# Prepare a tibble to store model results
-model_results <- tibble(model_name = character(), 
-                        coefficient = numeric(), 
-                        standard_error = numeric(), 
-                        t_value = numeric(), 
-                        p_value = numeric(), 
-                        bic_value = numeric())
-
-broom_BIC = list()
-  
-# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
-for (i in 1:4) {
-    # Fit a mixed-effects model of degree i
-    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
-    model_fit <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
-                           data = df_with_renamed_columns, method = "ML")
-    
-    broom_BIC[[models[[i]]]] = broom.mixed::glance(model_fit)
-    
-    # Make predictions using the fitted model
-    df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
-    
-    # Calculate BIC for the fitted model
-    bics[i] <- BIC(model_fit)
-    
-    # Get the summary of the model
-    model_summary <- summary(model_fit)
-    
-    # Access fixed effects
-    fixed_effects <- model_summary$tTable
-    
-    # Determine the index for the slope coefficient in case of a linear model
-    if (i == 1) {
-        slope_index <- 2 # The slope is the second coefficient for a linear model
-    } else {
-        # For other models, choose the most significant term
-        p_values <- fixed_effects[, "p-value"]
-        slope_index <- which.min(p_values)
-    }
-    
-    max_coef <- fixed_effects[slope_index, "Value"]
-    max_se <- fixed_effects[slope_index, "Std.Error"]
-    max_t_value <- fixed_effects[slope_index, "t-value"]
-    max_p_value <- fixed_effects[slope_index, "p-value"]
-    
-    # Add the model results to the tibble
-    model_results <- rbind(model_results, tibble(model_name = paste(models[i], "Degree", i),
-                                                 coefficient = max_coef, 
-                                                 standard_error = max_se,
-                                                 t_value = max_t_value,
-                                                 p_value = max_p_value,
-                                                 bic_value = bics[i]))
-}
-
-# Attempt to bind rows using a more general method
-# Modified code to include the name of each tibble in the rows
-broom_BIC_modified <- do.call(rbind, lapply(names(broom_BIC), function(name) {
-    broom_BIC[[name]] %>%
-        mutate(
-          term = name,  # Add the name of the tibble
-          logLik = as.numeric(logLik),  # Ensure logLik is numeric
-        )
-}))
-
 #.-------------------------------------------------------------------------------------------------------------.
-op_section <- prop_section(type = "continuous")
-close_section <- prop_section(
-    page_size = page_size(orient = "landscape", width = 15, height = 15),
-    type = "continuous")
-
-sect_properties <- prop_section(
-  page_size = page_size(width = 22.2/1.54, height = 25/2.54, orient = "portrait"),
-  type = "continuous",
-  page_margins = page_mar())
-
-ITT_tab_2 = broom_BIC_modified %>% 
-  select(term, AIC, BIC) %>% 
+ITT_model_results_acc_left= model_results_acc_left %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:3,
-                      value = flextable::as_paragraph(( c("Note. AIC = Akaike information criterion, BIC = Bayesian information criterion"))),
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
@@ -1434,26 +1632,185 @@ ITT_tab_2 = broom_BIC_modified %>%
   flextable::font(fontname = "Times New Roman", part = "all") %>%
   flextable::width(j=1, width=4) %>%
   apa_theme()
+#.-------------------------------------------------------------------------------------------------------------.
+```
 
-# save to word
-flextable::save_as_docx(ITT_tab_2,
-                        path = "Supplementary_materials/Supplementary_Material_1.docx", pr_section = sect_properties)
+<!-- Trying non-linear associations in ACC using lme -->
+```{r non_linear_relationship_nlm_acc}
+# Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
+# Define a function to calculate BIC (Bayesian Information Criterion)
+# This function takes the actual values (y), predicted values (y_pred), 
+# and the number of parameters (k) to calculate the BIC.
+# calculate_bic_nlme_acc_left <- function(y, y_pred, k) {
+#     n <- length(y)                       # Number of observations
+#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#     return(bic)
+# }
+
+# Rename columns in the dataset for clarity
+# This renames specific columns in the dataset for easier understanding and manipulation.
+df_with_renamed_columns_nlme_acc_left <- pre.sc.data.to.MRI_no_out_cleaned %>%
+    rename(CorticalThickness = l17Networks_LH_ContB_PFCmp_1_thickness, 
+           EmpathyScore = TEQ)
+
+# Initialize arrays to store model names and their corresponding BICs
+# Arrays to keep track of different models and their BIC values.
+models_nlme_acc_left <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
+bics_nlme_acc_left <- numeric(length(models_nlme_acc_left))
+
+# Prepare a tibble to store model results
+# This tibble will hold various statistics from the model fitting process.
+model_results_nlme_acc_left <- tibble(model_name = character(), 
+                                      coefficient = numeric(), 
+                                      standard_error = numeric(), 
+                                      t_value = numeric(), 
+                                      p_value = numeric(), 
+                                      bic_value = numeric())
+
+# List to store model summaries from 'broom.mixed' package.
+broom_BIC_nlme_acc_left = list()
+  
+# Loop through each polynomial degree (1 to 4) to fit models and calculate statistics
+# This loop fits mixed-effects models of different polynomial degrees and computes their statistics.
+for (i in 1:4) {
+    # Fit a mixed-effects model of degree i
+    model_formula <- as.formula(paste("EmpathyScore ~ poly(CorticalThickness, ", i, ", raw = TRUE) + age + Gender"))
+    model_fit_nlme_acc_left <- nlme::lme(model_formula, random = list(~1 | Kod.fMRI1), 
+                                         data = df_with_renamed_columns_nlme_acc_left, method = "ML")
+    
+    broom_BIC_nlme_acc_left[[models_nlme_acc_left[[i]]]] = broom.mixed::glance(model_fit_nlme_acc_left)
+    
+    # Make predictions using the fitted model
+    df_with_renamed_columns_nlme_acc_left$PredictedEmpathyScore <- predict(model_fit_nlme_acc_left, newdata = df_with_renamed_columns_nlme_acc_left)
+    
+    # Calculate BIC for the fitted model
+    bics_nlme_acc_left[i] <- BIC(model_fit_nlme_acc_left)
+    
+    # Get the summary of the model
+    model_summary_nlme_acc_left <- summary(model_fit_nlme_acc_left)
+    
+    # Access fixed effects
+    fixed_effects_nlme_acc_left <- model_summary_nlme_acc_left$tTable
+    
+    # Determine the index of the slope based on model degree
+    if (i == 1) {
+        slope_index_left_acc <- 2 # Linear model - second coefficient
+    } else if (i == 2) {
+        slope_index_left_acc <- 3 # Quadratic model - third coefficient
+    } else if (i == 3) {
+        slope_index_left_acc <- 4 # Cubic model - fourth coefficient
+    } else {
+        slope_index_left_acc <- 5 # Quartic model - fifth coefficient
+    }
+    
+    max_coef <- fixed_effects_nlme_acc_left[slope_index_left_acc, "Value"]
+    max_se <- fixed_effects_nlme_acc_left[slope_index_left_acc, "Std.Error"]
+    max_t_value <- fixed_effects_nlme_acc_left[slope_index_left_acc, "t-value"]
+    max_p_value <- fixed_effects_nlme_acc_left[slope_index_left_acc, "p-value"]
+    
+    # Add the model results to the tibble
+    model_results_nlme_acc_left <- rbind(model_results_nlme_acc_left, tibble(Model = paste(models_nlme_acc_left[i]),
+                                                                             coefficient = max_coef, 
+                                                                             standard_error = max_se,
+                                                                             t_value = max_t_value,
+                                                                             p_value = max_p_value,
+                                                                             BIC = bics_nlme_acc_left[i])) %>% mutate(across(!c("Model","p_value","BIC"), ~round(., 2))) %>% mutate(p_value = as.numeric(p_value)) %>% mutate(p_value = round(p_value, 3))
+}
+
+# Combine the results from different models into a single data frame
+# This code combines the summaries of different models into a single data frame.
+broom_BIC_modified_nlme_acc_left <- do.call(rbind, lapply(names(broom_BIC_nlme_acc_left), function(name) {
+    broom_BIC_nlme_acc_left[[name]] %>%
+        mutate(
+          term = name,  # Add the name of the tibble
+          logLik = as.numeric(logLik),  # Ensure logLik is numeric
+        )
+}))
 
 
+#.-------------------------------------------------------------------------------------------------------------.
+# op_section <- prop_section(type = "continuous")
+# close_section <- prop_section(
+#     page_size = page_size(orient = "landscape", width = 15, height = 15),
+#     type = "continuous")
+# 
+# sect_properties <- prop_section(
+#   page_size = page_size(width = 22.2/1.54, height = 25/2.54, orient = "portrait"),
+#   type = "continuous",
+#   page_margins = page_mar())
+
+ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>% 
+  flextable::flextable() %>%
+  flextable::footnote(i = 1, j = 1:3,
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      ref_symbols = "") %>%
+  flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary table 1: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+    ), word_stylename = "Table Caption"
+  ) %>%
+  flextable::width(width = 1.5) %>%
+  flextable::font(fontname = "Times New Roman", part = "all") %>%
+  flextable::width(j=1, width=4) %>%
+  apa_theme()
+#.-------------------------------------------------------------------------------------------------------------.
 # Create a new Word document
 doc <- read_docx()
 
 # Add the first table to the document
 doc <- doc %>%
-  body_add_flextable(value = ITT_tab_2, align = "center") %>%
+  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
+  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
   body_add_par("")  # Add an empty paragraph for spacing, if needed
 
 # Add the second table to the document
 doc <- doc %>%
   body_add_flextable(value = ITT_tab, align = "center")
 
+
+# save to word
+flextable::save_as_docx(doc,
+                        path = "Supplementary_materials/Supplementary_Material_1.docx", pr_section = sect_properties)
+
+# # Save the document
+# print(doc, target = "Supplementary_materials/Combined_Supplementary_Material.docx")
+```
+
+
+```{r}
+library(officer)
+library(flextable)
+
+# Define section properties for landscape orientation
+landscape_section <- block_section(
+  prop_section(
+    page_size = page_size(orient = "landscape", width = 17, height = 17), type = "continuous"
+  )
+)
+
+# Create a new Word document
+doc <- read_docx()
+
+# Add your tables and apply the landscape section properties once at the end
+doc <- doc %>%
+  body_add_par("Left insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
+  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
+  body_add_par("Right insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
+  body_add_par("Left ACC", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
+  body_end_block_section(value = landscape_section)
+
 # Save the document
-print(doc, target = "Supplementary_materials/Combined_Supplementary_Material.docx")
+print(doc, target = "Combined_Tabless.docx")
 
 ```
 
