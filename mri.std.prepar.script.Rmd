@@ -1231,32 +1231,33 @@ nlme::anova.lme(lm_model_left_acc, lme_model_left_acc)
 lme_model_left_acc %>% summary()
 ```
 
-<!-- Trying non-linear associations using linear regression -->
+<!-- Trying non-linear associations using linear regression in left ACC -->
 ```{r non_linear_relationship_lm_acc, include=FALSE}
 
 # Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
-# calculate_bic <- function(y, y_pred, k) {
-#     n <- length(y)                       # Number of observations
-#     rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
-#     bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
-#     return(bic)
-# }
+
+#calculate_bic_acc_left <- function(y, y_pred, k) {
+#    n <- length(y)                       # Number of observations
+#    rss <- sum((y - y_pred) ^ 2)         # Residual sum of squares
+#    bic <- n * log(rss / n) + k * log(n) # BIC calculation formula; K = number of parameters
+#    return(bic)
+#}
 
 # Rename columns in the dataset for clarity
-df_with_renamed_columns <- pre.sc.data.to.MRI_no_out_cleaned %>%
-    rename(CorticalThickness = l17Networks_LH_ContB_PFCmp_1_thickness, 
-           EmpathyScore = TEQ)
+df_with_renamed_columns_acc_left <- pre.sc.data.to.MRI_no_out_cleaned %>%
+    rename(CorticalThickness_acc_left = l17Networks_LH_ContB_PFCmp_1_thickness, 
+           EmpathyScore_acc_left = TEQ)
 
 # Initialize arrays to store model names and their corresponding BICs
-models <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
-bics <- numeric(length(models))
+models_acc_left <- c('Linear', 'Quadratic', 'Cubic', 'Quartic')
+bics_acc_left <- numeric(length(models_acc_left))
 
 # Prepare a list to store plot objects for each model
-plots_list <- list()
+plots_list_acc_left <- list()
 
 # Prepare a tibble to store model results
-model_results <- tibble(model_name = character(), 
+model_results_acc_left <- tibble(model_name = character(), 
                         coefficient = numeric(), 
                         standard_error = numeric(), 
                         t_value = numeric(), 
@@ -1266,65 +1267,61 @@ model_results <- tibble(model_name = character(),
 # Loop through each polynomial degree (1 to 4) to fit models and plot
 for (i in 1:4) {
     # Fit a polynomial regression model of degree i
-    model_fit <- lm(EmpathyScore ~ poly(CorticalThickness, i, raw = TRUE), data = df_with_renamed_columns)
+    model_fit_acc_left <- lm(EmpathyScore_acc_left ~ poly(CorticalThickness_acc_left, i, raw = TRUE), data = df_with_renamed_columns_acc_left)
     
     # Make predictions using the fitted model
-    df_with_renamed_columns$PredictedEmpathyScore <- predict(model_fit, newdata = df_with_renamed_columns)
+    df_with_renamed_columns_acc_left$PredictedEmpathyScore_acc_left <- predict(model_fit_acc_left, newdata = df_with_renamed_columns_acc_left)
     
     # Calculate BIC for the fitted model
-    bics[i] <- BIC(model_fit)
+    bics_acc_left[i] <- BIC(model_fit_acc_left)
     
     # Get the summary of the model
-    model_summary <- summary(model_fit)
+    model_summary_acc_left <- summary(model_fit_acc_left)
     
     # Determine the index for the slope coefficient in case of a linear model
-    if (i == 1) {
-        slope_index <- 2 # The slope is the second coefficient for a linear model
-    } else {
-        slope_index <- which.min(model_summary$coefficients[, "Pr(>|t|)"]) # For other models, choose the most significant term
-    }
+    slope_index_acc_left <- if (i == 1) 2 else which.min(model_summary_acc_left$coefficients[, "Pr(>|t|)"])
     
-    max_coef <- model_summary$coefficients[slope_index, "Estimate"]
-    max_se <- model_summary$coefficients[slope_index, "Std. Error"]
-    max_t_value <- model_summary$coefficients[slope_index, "t value"]
-    max_p_value <- model_summary$coefficients[slope_index, "Pr(>|t|)"]
+    max_coef_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Estimate"]
+    max_se_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Std. Error"]
+    max_t_value_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "t value"]
+    max_p_value_acc_left <- model_summary_acc_left$coefficients[slope_index_acc_left, "Pr(>|t|)"]
     
     # Add the model results to the tibble
-    model_results <- rbind(model_results, tibble(model_name = paste(models[i], "Degree", i),
-                                                 coefficient = max_coef, 
-                                                 standard_error = max_se,
-                                                 t_value = max_t_value,
-                                                 p_value = max_p_value,
-                                                 bic_value = bics[i]))
+    model_results_acc_left <- rbind(model_results_acc_left, tibble(model_name = paste(models_acc_left[i], "Degree", i),
+                                                 coefficient = max_coef_acc_left, 
+                                                 standard_error = max_se_acc_left,
+                                                 t_value = max_t_value_acc_left,
+                                                 p_value = max_p_value_acc_left,
+                                                 bic_value = bics_acc_left[i]))
     
     # Plot the data and the fitted model
-    plots_list[[i]] <- ggplot(df_with_renamed_columns, aes(x = CorticalThickness, y = EmpathyScore)) +
+    plots_list_acc_left[[i]] <- ggplot(df_with_renamed_columns_acc_left, aes(x = CorticalThickness_acc_left, y = EmpathyScore_acc_left)) +
         geom_point() +
-        geom_line(aes(y = PredictedEmpathyScore), color = "red") +
-        labs(title = paste(models[i], "Model (BIC:", round(bics[i], 2), ")"),
+        geom_line(aes(y = PredictedEmpathyScore_acc_left), color = "red") +
+        labs(title = paste(models_acc_left[i], "Model (BIC:", round(bics_acc_left[i], 2), ")"),
              x = "Cortical Thickness", y = "Empathy Score")
 }
 
-
 # Print the model results tibble
-# print(model_results)
+# print(model_results_acc_left)
 
 # Additional code for best model and quadratic model specifics
-best_model_index <- which.min(bics)
-best_model_degree <- best_model_index 
+best_model_index_acc_left <- which.min(bics_acc_left)
+best_model_degree_acc_left <- best_model_index_acc_left 
 
-best_model_fit <- lm(EmpathyScore ~ poly(CorticalThickness, best_model_degree, raw = TRUE), data = df_with_renamed_columns)
+best_model_fit_acc_left <- lm(EmpathyScore_acc_left ~ poly(CorticalThickness_acc_left, best_model_degree_acc_left, raw = TRUE), data = df_with_renamed_columns_acc_left)
 
-cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree, "):\n")
-print(coef(best_model_fit))
+cat("Coefficients of the Best-Fitting Model (Degree", best_model_degree_acc_left, "):\n")
+print(coef(best_model_fit_acc_left))
 
-if (best_model_degree == 2) {
-    b <- coef(best_model_fit)[2]
-    a <- coef(best_model_fit)[3]
+if (best_model_degree_acc_left == 2) {
+    b_acc_left <- coef(best_model_fit_acc_left)[2]
+    a_acc_left <- coef(best_model_fit_acc_left)[3]
     
-    x_vertex <- -b / (2 * a)
-    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex, "\n")
+    x_vertex_acc_left <- -b_acc_left / (2 * a_acc_left)
+    cat("Position on X axis where Empathy Score reaches its peak:", x_vertex_acc_left, "\n")
 }
+
 
 ```
 
@@ -1568,7 +1565,7 @@ flextable::save_as_docx(ITT_tab,
 ## Association between cortical thickness and empathy
     
   Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`.  In the further step, we tested relationships between cortical thickness of these  areas and empathy using non-linear statistical models. 
-  It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1 for more detailed results). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (\@ref(fig:my-figure1), Supplementary Material 1). More complex models such as cubic or quartic did not predicted degree of empathy well (\@ref(fig:my-figure1)). 
+  It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1 for more detailed results). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (\@ref(fig:my-figure1), Supplementary Material 1). In left insula, more complex models such as cubic or quartic did not predicted degree of empathy well (\@ref(fig:my-figure1)). 
   
 ```{r plot_different_relationships_using_ggplot_L_AI, fig.cap="(ref:my-figure1-caption)", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
