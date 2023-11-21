@@ -88,6 +88,7 @@ library(flextable)
 library(ggplot2)
 library(cowplot)
 library(tibble)
+library(broom)
 library(nlme)  # Ensure nlme library is included for lme function
 set.seed(64125)
 
@@ -760,7 +761,7 @@ pre.sc.data.to.MRI_no_out_cleaned %>%
   ggplot(aes(y = TEQ, x=l17Networks_LH_DefaultB_PFCv_7_thickness))+
   geom_point()+
   geom_smooth()
-# There seems to the a non linear relationship
+# There seems to the a non-linear relationship
  # ...................................................................................................
 # Right insula
 pre.sc.data.to.MRI_no_out_cleaned %>% 
@@ -1077,7 +1078,7 @@ ITT_tab_model_results_left_insula = model_results_left_insula %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Model fit of regression analysis using non linear terms each predicting predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 1: Model fit of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1190,7 +1191,7 @@ ITT_tab_nlm_insula_left = model_results_nlm_insula_left %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 2: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 2: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1345,7 +1346,7 @@ ITT_model_results_right_insula = model_results_right_insula %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 3: Model fit of regression analysis using non linear terms each predicting predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 3: Results of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1458,7 +1459,7 @@ ITT_model_results_nlm_insula_right = model_results_nlm_insula_right %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 2: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 4: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1621,11 +1622,11 @@ if (best_model_degree_acc_left == 2) {
 ITT_model_results_acc_left= model_results_acc_left %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:3,
-                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion, ACC = Anterior Cingulate Cortex"))),
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 5: Results of multiple linear regression predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1743,11 +1744,11 @@ broom_BIC_modified_nlme_acc_left <- do.call(rbind, lapply(names(broom_BIC_nlme_a
 ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:3,
-                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion"))),
+                      value = flextable::as_paragraph(( c("Note. BIC = Bayesian information criterion, ACC = Anterior Cingulate Cortex"))),
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Model fit of non linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary table 6: Results of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1755,37 +1756,11 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
   flextable::width(j=1, width=4) %>%
   apa_theme()
 #.-------------------------------------------------------------------------------------------------------------.
-# Create a new Word document
-doc <- read_docx()
 
-# Add the first table to the document
-doc <- doc %>%
-  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
-  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
-  body_add_par("")  # Add an empty paragraph for spacing, if needed
-
-# Add the second table to the document
-doc <- doc %>%
-  body_add_flextable(value = ITT_tab, align = "center")
-
-
-# save to word
-flextable::save_as_docx(doc,
-                        path = "Supplementary_materials/Supplementary_Material_1.docx", pr_section = sect_properties)
-
-# # Save the document
-# print(doc, target = "Supplementary_materials/Combined_Supplementary_Material.docx")
 ```
 
 
-```{r}
-library(officer)
-library(flextable)
-
+```{r printing_tables_into_supplementary_material_1, include=FALSE}
 # Define section properties for landscape orientation
 landscape_section <- block_section(
   prop_section(
@@ -1810,7 +1785,7 @@ doc <- doc %>%
   body_end_block_section(value = landscape_section)
 
 # Save the document
-print(doc, target = "Combined_Tabless.docx")
+print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
 
 ```
 
@@ -1864,7 +1839,7 @@ variab.cor.data=pre.sc.data.to.MRI_no_out_cleaned %>%
     Right_insula = r17Networks_RH_SalVentAttnB_Ins_2_thickness,
     Left_ACC = l17Networks_LH_ContB_PFCmp_1_thickness,
   ) %>% 
-  select(c("TEQ","age","Left_insula","Right_insula","Lect_ACC"))
+  select(c("TEQ","age","Left_insula","Right_insula","Left_ACC"))
 
 # recode variables to numeric
 variab.cor.data = variab.cor.data %>% 
@@ -1894,7 +1869,7 @@ sect_properties <- prop_section(
   type = "continuous",
   page_margins = page_mar())
 
-ITT_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>% 
+ITT_tab_cor_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:5,
                       value = flextable::as_paragraph(( c("Note. * p < 0.05; ** p < 0.01; *** p < 0.001; SD = standard deviation, M = mean, TEQ = Toronto Empathy Questionnaire, ACC = Anterior Cingulate Cortex, Pearson correlation coefficient was used."))),
@@ -1910,8 +1885,8 @@ ITT_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>%
   apa_theme()
 
 # save to word
-flextable::save_as_docx(ITT_tab,
-                        path = "Supplementary_materials/Supplementary_Material_1.docx", pr_section = sect_properties)
+flextable::save_as_docx(ITT_tab_cor_tab,
+                        path = "Supplementary_materials/Supplementary_Material_2.docx", pr_section = sect_properties)
 ```
 
 ### Regions of Interest analysis
@@ -1921,7 +1896,7 @@ flextable::save_as_docx(ITT_tab,
 ## Association between cortical thickness and empathy
     
   Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`.  In the further step, we tested relationships between cortical thickness of these  areas and empathy using non-linear statistical models. 
-  It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1 for more detailed results). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (\@ref(fig:my-figure1), Supplementary Material 1). In left insula, more complex models such as cubic or quartic did not predicted degree of empathy well (\@ref(fig:my-figure1)). 
+  It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (\@ref(fig:my-figure1), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (\@ref(fig:my-figure1)). In right insula, no significant effect was found in any of non-linear models (Supplementary Material 1). 
   
 ```{r plot_different_relationships_using_ggplot_L_AI, fig.cap="(ref:my-figure1-caption)", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
