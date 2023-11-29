@@ -199,7 +199,8 @@ dups.to.replace = random.alpha.num(n = excel.dat %>% filter(!is.na(code)) %>% se
 excel.dat = excel.dat %>% 
     mutate(code = ifelse(duplicated(code) & !is.na(code), dups.to.replace, code)) # after replacement initial 91 codes remained
 ```
-data are merged; procedure was chceked with randomly selected raw data (*n*= 4) from server and it fits perfectly 
+
+data are merged; procedure was chceked with randomly selected raw data (*n*= 4) from server and it fits perfectly
 
 ```{r}
 # subfolder_names <- c("2898B", "2900B", "2901B", "2915B", 
@@ -457,7 +458,7 @@ pre.sc.data.to.MRI.out$status %>% table
 ```{r identifiing outliers}
 # calculating MAD 
 library(Routliers)
-out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5, na.rm = T) 
+out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5) 
 
 # pre.sc.data.to.MRI.out %>% filter(TEQ %in% out_MAD.1$outliers) %>% select(starts_with(c("TEQ","Code"))) %>% view()
 
@@ -643,7 +644,6 @@ xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extract
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
 ```
 
-
 # Code help for working in matlab
 
 ```{python exporting teq_age_and, include=FALSE}
@@ -742,7 +742,7 @@ exit
 
 ## Participants
 
-  Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents  with   low aqulality or missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
+Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents with low aqulality or missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
 <!-- First question was, whether it make sense to let intercepts to vary theoretically and it seems it does - it can be assumed that when degree of cortical thickness in e.g. anterior insula is 0 mm (e.g. due to brain tumor), degree of empathy would still vary across participants -->
 
@@ -781,19 +781,32 @@ pre.sc.data.to.MRI_no_out_cleaned %>%
 ```
 
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!-- Anterior left insula (L_AI) -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
-```{r Linear mixed effects model Left Insula, include=FALSE}
+
+```{r Linear_mixed_effects_model_Left_Insula, include=FALSE}
 
 #:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
@@ -881,7 +894,7 @@ nlme::anova.lme(lm_model_left_insula, lme_model_left_insula)
 
 # making df tidy
 lme_model_left_insula_tidy <-  broom.mixed::tidy(
-  lme_model_left_insula, conf.int = T) 
+  lme_model_left_insula, conf.int = TRUE) 
 
 lme_model_left_insula %>% summary()
 
@@ -889,6 +902,7 @@ df_python =pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 <!-- Python version just to try -->
+
 ```{python non_linear_realtionships_L_AI, eval=FALSE, include=FALSE}
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
 
@@ -973,6 +987,7 @@ exit
 ```
 
 <!-- Trying non-linear associations using linear regression -->
+
 ```{r non_linear_relationship_lm_AI, include=FALSE}
 
 # Define a function to calculate BIC (Bayesian Information Criterion)
@@ -1089,6 +1104,7 @@ ITT_tab_model_results_left_insula = model_results_left_insula %>%
 ```
 
 <!-- Trying non-linear associations using lme -->
+
 ```{r non_linear_relationship_nlm_AI}
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # This function remains unchanged as it's a generic function definition
@@ -1201,22 +1217,38 @@ ITT_tab_nlm_insula_left = model_results_nlm_insula_left %>%
 
 
 ```
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!------------------------------------------------------------------------------------------->
+
 <!-- Anterior right insula (L_AI) -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
+
 <!-- Trying non-linear associations using lme in right insula -->
-```{r Linear mixed effects model Right Insula, include=FALSE}
+
+```{r Linear_mixed_effects_model_Right_Insula, include=FALSE}
 # fitting a baseline model
 lm_model_right_insula <- lm(TEQ ~ r17Networks_RH_SalVentAttnB_Ins_2_thickness + age + Gender, pre.sc.data.to.MRI_no_out_cleaned)
 
@@ -1241,7 +1273,8 @@ lme_model_right_insula %>% summary()
 ```
 
 <!-- Trying non-linear associations using linear regression -->
-```{r non_linear_relationship_lm_AI, include=FALSE}
+
+```{r non_linear_relationship_lm_AI_2, include=FALSE}
 
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # calculate_bic <- function(y, y_pred, k) {
@@ -1357,7 +1390,8 @@ ITT_model_results_right_insula = model_results_right_insula %>%
 ```
 
 <!-- Trying non-linear associations using lme -->
-```{r non_linear_relationship_nlm_AI}
+
+```{r non_linear_relationship_nlm_AI_2}
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # This function remains unchanged as it's a generic function definition
 # calculate_bic <- function(y, y_pred, k) {
@@ -1469,22 +1503,36 @@ ITT_model_results_nlm_insula_right = model_results_nlm_insula_right %>%
 
 
 ```
-<!-- -------------------------------------------------------------------------------------- -->
-<!------------------------------------------------------------------------------------------->
-<!------------------------------------------------------------------------------------------->
-<!------------------------------------------------------------------------------------------->
-<!------------------------------------------------------------------------------------------->
-<!------------------------------------------------------------------------------------------->
-<!-- Anterior right insula (L_AI) -->
-<!-- -------------------------------------------------------------------------------------- -->
-<!-- -------------------------------------------------------------------------------------- -->
-<!-- -------------------------------------------------------------------------------------- -->
-<!-- -------------------------------------------------------------------------------------- -->
-<!-- -------------------------------------------------------------------------------------- -->
-<!-- -------------------------------------------------------------------------------------- -->
+
 <!-- -------------------------------------------------------------------------------------- -->
 
-```{r Linear mixed effects model Left  Acc, include=FALSE}
+<!------------------------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------------------------------->
+
+<!------------------------------------------------------------------------------------------->
+
+<!-- Anterior right insula (L_AI) -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+```{r Linear_mixed_effects_model_Lef_Acc, include=FALSE}
 # fitting a baseline model
 lm_model_left_acc <- lm(TEQ ~ l17Networks_LH_ContB_PFCmp_1_thickness + age + Gender, pre.sc.data.to.MRI_no_out_cleaned)
 
@@ -1519,6 +1567,7 @@ lme_model_left_acc %>% summary()
 ```
 
 <!-- Trying non-linear associations using linear regression in left ACC -->
+
 ```{r non_linear_relationship_lm_acc, include=FALSE}
 
 # Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
@@ -1637,6 +1686,7 @@ ITT_model_results_acc_left= model_results_acc_left %>%
 ```
 
 <!-- Trying non-linear associations in ACC using lme -->
+
 ```{r non_linear_relationship_nlm_acc}
 # Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
@@ -1759,7 +1809,6 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
 
 ```
 
-
 ```{r printing_tables_into_supplementary_material_1, include=FALSE}
 # Define section properties for landscape orientation
 landscape_section <- block_section(
@@ -1791,22 +1840,33 @@ print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
 
 ## Statistical analysis
 
-  In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`,  `r format_p(norm_TEQ$p.value[[1]])`),  visual inspection of histogram  suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. 
-  In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below. 
-    
+In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below.
+
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
-    
+
 In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after hypotheses testing using linear model, we performed an exploratory analysis and fitted non-linear mixed effect models containing 1) quadratic, 2) cubic and 3) quartic terms. Conseqneutly, these models were compared using BIC to select the best fitting model.
 
 ### Predicting degree of empathy form cortical measures: Machine Learning (ML) Analysis
-   In the further step, we aimed to predict empathy score from morphometric measures such as sulculs depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulculs depth, gyrification, and cortical thickness from each neural area. Next, we used these mean values to predict the degree of empathy. To predict degree of empathy from morphometric measures, we used Partial Least Squares Regression (PLSR) which is suitable for handling the multicollinearity often found in morphometric measures. To select the appropriate number of component in PLSR, we firstly tried to fit PLS models with varing number of components. Next, we used the Bayesian Information Criterion (BIC) to identify the optimal number of components for our PLSR models. Prior fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed and variables were scaled. Finally, we evaluated each model's performance using Root Mean Squared Error (RMSE) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies [@VaroquauxThirion2014MachineLearning].
+
+In the further step, we aimed to predict empathy score from morphometric measures such as sulculs depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulculs depth, gyrification, and cortical thickness from each neural area. Next, we used these mean values to predict the degree of empathy. To predict degree of empathy from morphometric measures, we used Partial Least Squares Regression (PLSR) which is suitable for handling the multicollinearity often found in morphometric measures. To select the appropriate number of component in PLSR, we firstly tried to fit PLS models with varing number of components. Next, we used the Bayesian Information Criterion (BIC) to identify the optimal number of components for our PLSR models. Prior fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed and variables were scaled. Finally, we evaluated each model's performance using coefficient of determination ($R_2$) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies [@VaroquauxThirion2014MachineLearning].
 
 # Results
 
-### Socio-demographic differences, correlation analysis and hypotheses testing.
-    Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. 
+- just to fix numbering of Plots
+
+```{r RT-pilot, echo=FALSE, fig.cap="Median search time."}
+library(ggplot2)
+    
+ggplot(data = npk) + 
+  aes(x = N, y = yield, group = block) +
+  geom_line(aes(linetype = block))
+```
+
+### Socio-demographic differences, correlation analysis and hypotheses testing
+
+Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. Futher details can be found in \@ref(tab:soc_dem_tab).
 
 ```{r socio_demographic_testing, include=FALSE}
 source("./R_scripts/mult.g.comp.R")
@@ -1822,7 +1882,6 @@ close_section <- prop_section(
     page_size = page_size(orient = "landscape", width = 13, height = 12),
     type = "continuous")
 
-
 block_section(op_section)
 ```
 
@@ -1832,6 +1891,7 @@ apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of particiap
 ```
 
 <!-- Correlation table -->
+
 ```{r correlation table, include=FALSE}
 variab.cor.data=pre.sc.data.to.MRI_no_out_cleaned %>% 
   rename(
@@ -1894,22 +1954,15 @@ flextable::save_as_docx(ITT_tab_cor_tab,
 ### Estimating empathy level from multiple cortical features
 
 ## Association between cortical thickness and empathy
-    
-  Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness:  *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`.  In the further step, we tested relationships between cortical thickness of these  areas and empathy using non-linear statistical models. 
-  It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (\@ref(fig:my-figure1), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (\@ref(fig:my-figure1)). In right insula, no significant effect was found in any of non-linear models (Supplementary Material 1). 
-  
-```{r plot_different_relationships_using_ggplot_L_AI, fig.cap="(ref:my-figure1-caption)", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
+
+Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. In the further step, we tested relationships between cortical thickness of these areas and empathy using non-linear statistical models. It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot). In right insula, no significant effect was found in any of non-linear model (Supplementary Material 1).
+
+```{r NonLinearEffectsPlot, fig.cap="Fit of different  model terms in left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
-cowplot::plot_grid(plotlist = plots_list, ncol = 1)
+cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 ```
 
-
-  další krokyr
-   - popsat výsledky non-linearnich vztahů - otestovat non-linearitu vztaů asi i u dalších oblastí než jen insuly
-   - Jako supplement tabulku vytvořit: Trying non-linear associations using lme. aby bylo patrné, že jsme dělali a model nedržel dobře
-
-
-## Predicting degree of empathy  from morphological features
+## Predicting degree of empathy from morphological features
 
 ```{r selecting_number_of_components_by_BIC, include=FALSE}
 pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>% 
@@ -2001,68 +2054,121 @@ print(best_models)
 
 ```
 
-```{r BIC_plot, echo=FALSE, message=FALSE, warning=FALSE}
+```{r bic-plot, fig.cap="BIC plot depicting nubmer of extracting components", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 print(bic_plot)
 ```
 
 ```{r PLS_no_cross_validation_final, message=FALSE, warning=FALSE, include=FALSE}
-# Define the column patterns to iterate over
-column_patterns <- c("networks", "depth", "gyrification", "thickness")
+# Load the data from Excel file
+# file <- './MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx'
+# dat_to_test <- readxl::read_excel(file) %>% relocate(TEQ, .before = 2) 
+# dat_to_test <- dat_to_test %>% .[2:1808]
 
-# Initialize a list to store models' performance
-models_performance <- list()
+# Define the column patterns to iterate over
+column_patterns <- c("thickness", "gyrification","depth","networks")  # Features to select for the model
+
+# Initialize a list to store models' overall performance
+r2_oberve_predicted <- list()                  # Empty list to hold overall model performance
+models_coeff <- list() # for models coeffitients
+component_loadings <- list() # for models coeffitients
+overall_models_performance <- list()
+pls_sparse_plots <- list()
+# dat <- pre_sc_data_to_MRI_no_out_cleaned_for_ML
 
 # Loop over each pattern
 for(pattern in column_patterns) {
   
-  # Select columns based on the current pattern and TEQ
-  selected_data <- select(pre_sc_data_to_MRI_no_out_cleaned_for_ML, contains(pattern) | ends_with("TEQ"))
+  print(paste("Running",pattern))
   
+  dat = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% dplyr::select(contains(pattern) | ends_with("TEQ"))  # Select relevant features
   # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
-  preproc <- preProcess(select(selected_data, -TEQ), method = c("zv", "nzv", "center", "scale"))
-  preprocessed_data <- predict(preproc, selected_data)
-     
-  # Train the PLS model using the training data
-  tune_grid <- expand.grid(ncomp = 1)  
+  preproc <- preProcess(select(dat, -TEQ), method = c("zv", "nzv", "center", "scale"))
+  dat <- predict(preproc, dat)
   
-  # Train the PLS model
-  mod1 <- train(
-    TEQ ~ .,               # Formula for the model; TEQ as response variable and all other variables as predictors
-    data = selected_data,  # The preprocessed training data
-    method = "pls",        # Model method: Partial Least Squares
-    metric = "RMSE",       # Performance metric for model tuning: Root Mean Squared Error
-    tuneLength = 20,       # Number of tuning iterations in the grid search
-    tuneGrid = tune_grid   # Specify the custom tuning grid here
+  # Tuning the model to find the optimal keepX
+  splsda_model <- mixOmics::tune.spls(dplyr::select(dat, -TEQ),
+                                      dat$TEQ,
+                                      validation = "loo",
+                                      #folds = 10, 
+                                      measure = "R2", 
+                                      #nrepeat = 10,
+                                      mode = "regression",
+                                      ncomp = 1, 
+                                      test.keepX = seq(5, (ncol(dat)-1), by = 1),
+                                      progressBar = TRUE)
+  
+  # Building the final Sparse PLS model with the determined optimal keepX
+  final_spls_model <- mixOmics::spls(dplyr::select(dat, -TEQ), dat$TEQ, 
+                                     ncomp = 1,
+                                     max.iter = 2000,
+                                     keepX = splsda_model$choice.keepX,
   )
   
-  # Extract the best solution based on RMSE
-  best_solution <- filter(tibble(mod1$results), RMSE %in% min(RMSE))
-
-  # Store the correlation coefficient and p-value in the performance metrics
-  performance_metrics_with_cor <- c(
-    ncomp = best_solution$ncomp,
-    RMSE = best_solution$RMSE,
-    Rsquared = best_solution$Rsquared,
-    RsquaredSD = best_solution$RsquaredSD
-  )
+  # Predicting with the final model
+  predicted_values <- predict(final_spls_model, newdata = dplyr::select(dat, -TEQ))
   
-  # Store the model's performance metrics
-  models_performance[[pattern]] <- performance_metrics_with_cor
-
-}
-
-# Computing variable importance
-importance <- varImp(mod1)
-
-# Saving name of the most important variable
-most_important_area_final_model <- importance$importance %>% arrange(desc(Overall)) %>% slice(1)
+  # Evaluating model performance
+  model_perf <- mixOmics::perf(final_spls_model, validation = c("loo"))
   
-# Convert the list of averaged performance metrics to a data frame and transpose it
-models_performance %>% as.data.frame() %>% t() %>% as_tibble(rownames = "Names")
+  model_performance_tibble <- tibble(RMSEP =  model_perf$measures$RMSEP$summary$mean, 
+                                     R2 =  model_perf$measures$R2$summary$mean,
+                                     Q2 = model_perf$measures$Q2.total$summary$mean)
+  
+  overall_models_performance[[pattern]] <- model_performance_tibble
+  
+  # Saving coef from each modality for plotting purpouses
+  models_coeff[[pattern]] <-  predicted_values$B.hat %>% 
+    as.data.frame() %>% 
+    as.matrix() %>%
+    as_tibble(rownames = "Neural_area") %>% 
+    rename(Regression_coeffitient = Y.dim1) %>%
+    mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
+    mutate(Regression_coeffitient = sort(desc(Regression_coeffitient))) 
+  
+  # Saving component loadings 
+  component_loadings[[pattern]] <- final_spls_model$loadings$X %>% 
+    as_tibble(rownames = "Neural_area") 
+  
+  # Assuming the predictions are in the first slice of the first dimension of the 'predict' array
+  actual_predicted_values <- predicted_values$predict[, 1, 1]
+  
+  # Calculating R squared
+  observed_values <- dat$TEQ
+  ss_total <- sum((observed_values - mean(observed_values))^2)
+  ss_residual <- sum((observed_values - actual_predicted_values)^2)
+  r_squared <- 1 - (ss_residual / ss_total)
+  r_squared
+  
+  dat_gg <- data.frame(Observed = dat$TEQ, Predicted = actual_predicted_values)
+  pls_sparse_plots[[pattern]] <- ggplot(dat_gg, aes(x = Observed, y = Predicted)) +
+    geom_point() +
+    geom_smooth(method = lm, color = "blue", se = FALSE) +
+    labs(x = 'Actual', y = 'Fitted', title = sprintf('R-squared = %1.2f', r_squared)) +
+    theme_minimal() +
+    theme(panel.grid.major = element_line(color = "grey80"))
+  
+  
+  r2_oberve_predicted[[pattern]] <- r_squared
+  
+  }
 
+overall_models_performance_merged_tibble <-  overall_models_performance %>% bind_rows(.id = "Measure")
+#.........................................................................
 ```
 
-```{python include=FALSE}
+  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree.
+  
+  \@ref(tab:soc_dem_tab).
+
+```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
+pls_sparse_plots$depth
+```
+
+```{r overall_models_performance_merged_tibble, echo=FALSE}
+overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "Results from LOO cross-validation", note = "RMSEP = ")
+```
+
+```{python eval=FALSE, include=FALSE}
 reticulate::repl_python()
 
 import nbformat as nbf
@@ -2163,7 +2269,6 @@ print(f"Converted notebook saved to: {converted_file_path}")
 
 
 ```
-
 
 \newpage
 
