@@ -2158,14 +2158,14 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 
   Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree.
   
-  \@ref(tab:soc_dem_tab).
+  \@ref(tab:overall_performance).
 
 ```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
 ```
 
-```{r overall_models_performance_merged_tibble, echo=FALSE}
-overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "Results from LOO cross-validation", note = "RMSEP = ")
+```{r overall_performance, echo=FALSE}
+overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
 ```
 
 ```{python eval=FALSE, include=FALSE}
