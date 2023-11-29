@@ -506,7 +506,7 @@ merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 ```
 
 ```{python quality_control_of_mages, include=FALSE}
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import subprocess
 import os
@@ -647,7 +647,7 @@ xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx(".
 # Code help for working in matlab
 
 ```{python exporting teq_age_and, include=FALSE}
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import os
 import pandas as pd
@@ -699,7 +699,7 @@ exit
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import os
 import zipfile
@@ -907,7 +907,7 @@ df_python =pre.sc.data.to.MRI_no_out_cleaned
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
 
 
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -1809,35 +1809,6 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
 
 ```
 
-```{r printing_tables_into_supplementary_material_1, include=FALSE}
-# Define section properties for landscape orientation
-landscape_section <- block_section(
-  prop_section(
-    page_size = page_size(orient = "landscape", width = 17, height = 17), type = "continuous"
-  )
-)
-
-# Create a new Word document
-doc <- read_docx()
-
-# Add your tables and apply the landscape section properties once at the end
-doc <- doc %>%
-  body_add_par("Left insula", style = "heading 2") %>%
-  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
-  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
-  body_add_par("Right insula", style = "heading 2") %>%
-  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
-  body_add_par("Left ACC", style = "heading 2") %>%
-  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
-  body_end_block_section(value = landscape_section)
-
-# Save the document
-print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
-
-```
-
 ## Statistical analysis
 
 In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below.
@@ -1866,7 +1837,7 @@ ggplot(data = npk) +
 
 ### Socio-demographic differences, correlation analysis and hypotheses testing
 
-Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. Futher details can be found in \@ref(tab:soc_dem_tab).
+Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. Futher details can be found in \@ref(tab:socdemtab).
 
 ```{r socio_demographic_testing, include=FALSE}
 source("./R_scripts/mult.g.comp.R")
@@ -1885,7 +1856,7 @@ close_section <- prop_section(
 block_section(op_section)
 ```
 
-```{r socdemtab, echo=FALSE}
+```{r socdemtab,  echo=FALSE}
 apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of particiapnts",
           note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of particiapnts") 
 ```
@@ -2047,15 +2018,49 @@ bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
          y = "BIC value") +
     theme_minimal()
 
-print(bic_plot)
+ggsave("./bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=6, units = "in", dpi = 320)
 
 # Print the best models
 print(best_models)
-
 ```
 
-```{r bic-plot, fig.cap="BIC plot depicting nubmer of extracting components", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
-print(bic_plot)
+```{r printing_tables_into_supplementary_material_1, include=FALSE}
+# Define section properties for landscape orientation
+landscape_section <- block_section(
+  prop_section(
+    page_size = page_size(orient = "landscape", width = 17, height = 17), type = "continuous"
+  )
+)
+
+# Create a new Word document
+doc <- read_docx()
+
+# Add your tables and apply the landscape section properties once at the end
+doc <- doc %>%
+  body_add_par("Left insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
+  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
+  body_add_par("Right insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
+  body_add_par("Left ACC", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center")
+
+# Add a caption and then the image, both centered
+doc <- doc %>%
+  #body_add_par("Figure 1: Description of the image.", style = "Image Caption") %>%
+  body_add_par("", style = "centered") %>%
+  body_add_img(src = "./bic_plot.svg", height = 6.5, width = 6) %>% 
+body_add_par("", style = "centered")
+
+# End the landscape section
+doc <- doc %>%
+  body_end_block_section(value = landscape_section)
+
+# Save the document
+print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
+
 ```
 
 ```{r PLS_no_cross_validation_final, message=FALSE, warning=FALSE, include=FALSE}
@@ -2064,6 +2069,10 @@ print(bic_plot)
 # dat_to_test <- readxl::read_excel(file) %>% relocate(TEQ, .before = 2) 
 # dat_to_test <- dat_to_test %>% .[2:1808]
 
+if (file.exists("./Data/fast_knit.RData")) {
+  load("./Data/fast_knit.RData")
+} else {
+  
 # Define the column patterns to iterate over
 column_patterns <- c("thickness", "gyrification","depth","networks")  # Features to select for the model
 
@@ -2154,22 +2163,22 @@ for(pattern in column_patterns) {
 
 overall_models_performance_merged_tibble <-  overall_models_performance %>% bind_rows(.id = "Measure")
 #.........................................................................
+
+}
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree.
-  
-  \@ref(tab:overall_performance).
+  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  empathy score (Table \@ref(tab:overallPerformance)).
 
 ```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
 ```
 
-```{r overall_performance, echo=FALSE}
-overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
+```{r overallPerformance, echo=FALSE}
+overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "2 Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
 ```
 
 ```{python eval=FALSE, include=FALSE}
-reticulate::repl_python()
+#reticulate::repl_python()
 
 import nbformat as nbf
 from nbformat.v4 import new_notebook, new_markdown_cell, new_code_cell
@@ -2269,6 +2278,13 @@ print(f"Converted notebook saved to: {converted_file_path}")
 
 
 ```
+
+
+next steps:
+ - add BIC figure to supplementary material
+ - merge the three images of a brain and put in a Rmd file
+ - plot loading and regression coefficients using MixOmnix package
+ - rename the best 10 neural areas so it will be interpretable from the plots  
 
 \newpage
 
