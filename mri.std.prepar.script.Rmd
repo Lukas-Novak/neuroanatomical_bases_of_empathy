@@ -1,7 +1,6 @@
 ---
 title             : "The title"
 shorttitle        : "Title"
-
 author: 
   - name          : "First Author"
     affiliation   : "1"
@@ -17,18 +16,14 @@ author:
     role:
       - "Writing - Review & Editing"
       - "Supervision"
-
 affiliation:
   - id            : "1"
     institution   : "Wilhelm-Wundt-University"
   - id            : "2"
     institution   : "Konstanz Business School"
-
 authornote: |
   Add complete departmental affiliations for each author here. Each new line herein must be indented, like this line.
-
   Enter author note here.
-
 abstract: |
   One or two sentences providing a **basic introduction** to the field,  comprehensible to a scientist in any discipline.
   Two to three sentences of **more detailed background**, comprehensible  to scientists in related disciplines.
@@ -38,24 +33,22 @@ abstract: |
   One or two sentences to put the results into a more **general context**.
   Two or three sentences to provide a **broader perspective**, readily comprehensible to a scientist in any discipline.
   
-  <!-- https://tinyurl.com/ybremelq -->
   
+  <!-- https://tinyurl.com/ybremelq -->
 keywords          : "keywords"
 wordcount         : "X"
-
 bibliography      : "r-references.bib"
-
 floatsintext      : no
 linenumbers       : yes
 draft             : no
 mask              : no
-
 figurelist        : no
 tablelist         : no
 footnotelist      : no
-
 classoption       : "man"
 output            : papaja::apa6_docx
+editor_options: 
+  chunk_output_type: inline
 ---
 
 The processing pipeline is depicted in the README file
@@ -1926,7 +1919,15 @@ flextable::save_as_docx(ITT_tab_cor_tab,
 
 ## Association between cortical thickness and empathy
 
-Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. In the further step, we tested relationships between cortical thickness of these areas and empathy using non-linear statistical models. It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot). In right insula, no significant effect was found in any of non-linear model (Supplementary Material 1).
+Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. 
+Neural localization of these areas is depicted in the Figure\ \@ref(fig:NeuralDepictionofRegionsofInterest) below. 
+
+```{r NeuralDepictionofRegionsofInterest, fig.cap="From left: neural localization of left insula, right insula and left ACC", height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
+knitr::include_graphics("./MRI_results/neural_image.png")
+```
+
+
+In the further step, we tested relationships between cortical thickness of these areas and empathy using non-linear statistical models. It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot). In right insula, no significant effect was found in any of non-linear model (Supplementary Material 1).
 
 ```{r NonLinearEffectsPlot, fig.cap="Fit of different  model terms in left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
@@ -2173,6 +2174,30 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 pls_sparse_plots$depth
 ```
 
+```{r}
+
+# Select the top 10 variables based on the absolute value of coefficients
+top_10_coefficients_df <- models_coeff$depth %>%
+  arrange(desc(abs(Regression_coeffitient))) %>%
+  head(10) %>% 
+  mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 2))
+
+# Plot using ggplot with color adjustments and no legend
+ggplot(top_10_coefficients_df, aes(x = Neural_area, y = Regression_coeffitient, fill = ifelse(Regression_coeffitient > 0, "blue", "red"))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_flip() +  # To make the bars horizontal
+  theme_minimal() +
+  theme(plot.margin = unit(c(1,1,1,1), "cm"),
+        legend.position = "none") +  # Adjust margins if necessary and remove legend
+  #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
+  labs(title = "Top 10 Regression Coefficients",
+       x = "Neural Area",
+       y = "Coefficient") +
+  scale_fill_identity()
+
+```
+
+
 ```{r overallPerformance, echo=FALSE}
 overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "2 Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
 ```
@@ -2281,8 +2306,6 @@ print(f"Converted notebook saved to: {converted_file_path}")
 
 
 next steps:
- - add BIC figure to supplementary material
- - merge the three images of a brain and put in a Rmd file
  - plot loading and regression coefficients using MixOmnix package
  - rename the best 10 neural areas so it will be interpretable from the plots  
 
