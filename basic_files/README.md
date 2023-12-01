@@ -1,0 +1,37 @@
+# Readme
+
+This study combines R code with Matlab code in the one processing pipeline. These steps needed for reprodude the study results are as follows:
+
+1. Download `Behavioral_data` and `MRI_data` folders from google drive and unzip them in [Data](Data) directiry. If you have an access to hard drive with raw MRI data to the following: 
+  
+   a) open [mri.std.prepar.script.Rmd](mri.std.prepar.script.Rmd) and run all code until the chunk named: `Extraction_of_MRI_data`. After running this chunk, you should have MRI data extracted in [Data](Data) directory.  It is necessary that sublolder of `MRI_data` consists of folders of individual subjects (e.g. 3458B, 2879B etc) and not another subfolder called `MRI_data`.
+   Running code until this chunk will also select codes of respondents having some data in TEQ and age variables and save them for futher processing in MATLAB.
+
+3. In the next step, run `Segment_smooth_normalization_2` script, which can be found in the [Matlab_scripts](Matlab_scripts) directory. This script will do for you:
+   1. Segmentaion - Splits gray matter (GM), white matter (WM) and cerebrospinal fluid (CSF).
+   <!-- 2. Run DARTEL - it will create sample template - this is alternative and is applicable only if DARTEL template is used, currently it is not -->
+   2. Extraction of Additional surface parameters (sulcus depth and gyrification)
+   3. Resampling and smoothing of GYRIFICATION (23 mm filter used for smoothing)
+   4. Resampling and smoothing of SULCUS DEPTH (12 mm filter used for smoothing)
+
+4. Quality control of images
+   1. In order to perform the first step of image quliaty control, there is need to examine individual image qulity using pdf files resulting from the previous step. This can be done by running chunked named `quality_control_of_mages` in `mri.std.prepar.script.Rmd` file.
+   
+4. There is need to smooth VBM data separatelly. This can be done using the `smoothing_of_VBM_data_and_TIV_estimate` that will smooth estimated gray matter volumes and that will also create a file with estimated Total Intracranial Volume (TIV).
+   - After that, there is need to go back to `mri.std.prepar.script.Rmd` scipt and run chunk named `merging_tiv_to_df` that will merge TIV data to main data frame
+   - It also extctracts VBM ROIs into a *MRI_results* directory
+6. Regression analysis this step has the primary aim of a quality check:
+   - a)  it consists of definition of independent variables and extracts data from text files consisting of values of these independat variables.
+   - b) Consists of quality check of images.
+      - after the last low quality respondents are identified, they must be excluded in `mri.std.prepar.script.Rmd`. In this R script, there is need to add codes of subject that we want to remove. These codes should be added to **every** relevant filter function excluding respondents in Rmd file e.g. `  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B")`
+      - after these respondents are filtered out, there is need to knit `mri.std.prepar.script.Rmd` producing updated txt files files with filered codes
+      - go back to `smoothing_of_VBM_data_and_TIV_estimate.m` script and rerun the code. Than, TIV values are estimated for reduced sampe.
+   - c) after finish quality checking the regression analysis code in  `Regression_quality_check_VBM.m`  can be rurunned. Note that the step `b)`and `c)` can be repeated multiple simes untill all images of problematic subjects are removed.
+- Results
+   - 
+   **VBM regression analyses**
+   - [First regression (MRI_VBM_full_results) - whole brain](./neuroanatomical_bases_of_empathy/MRI_results/MRI_results_full/MRI_VBM_full_results.m):
+      - Independent varibles: TEQ, Age, TIV
+      - No significant relationship was found
+8. Results reporting
+   - a) after all previous steps are finished, the following file can be runned: `asd_allocentric_memory_vmb.R` and all tables and statistical calculations should be performed. However, it is important to note, that the only procedure which is not automated is **creation of figures**. This has to be done manually inside cat12 toolbox under: Results presentation → Surface overlay. 

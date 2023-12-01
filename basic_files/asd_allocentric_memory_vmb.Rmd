@@ -1,0 +1,673 @@
+---
+title             : "Relationship between allocentric memory performance and gray matter volume of hippocampus"
+shorttitle        : ""
+author:
+  - name          : ""
+    affiliation   : ""
+    corresponding : yes    # Define only one corresponding author
+    address       : ""
+    email         : ""
+affiliation:
+  - id            : ""
+    institution   : ""
+authornote: |
+abstract: |
+  <!-- https://tinyurl.com/ybremelq -->
+keywords          : "keywords"
+wordcount         : "X"
+bibliography      : "r-references.bib"
+floatsintext      : no
+linenumbers       : no
+draft             : no
+mask              : no
+figurelist        : no
+tablelist         : no
+footnotelist      : no
+classoption       : "man"
+appendix: "appendix.Rmd"
+output            : papaja::apa6_word
+editor_options:
+  chunk_output_type: console
+---
+
+<!-- There will be in total three dependent variables: 1) Egocentric memory score, 2) Allocentric memory score and 3) Overall spatial processing score -->
+
+<!-- ,........................................................................... -->
+<!-- ,........................................................................... -->
+<!-- ,........................................................................... -->
+<!-- ,........................................................................... -->
+<!-- ,........................................................................... -->
+<!-- ,........................................................................... -->
+
+<!-- # Neural areas on which we could focuse on: -->
+
+<!-- Gray matter volume of: hippocampus (https://doi.org/10.1016/s0028-3932(99)00099-8), retrosplenial cortex (https://doi.org/10.3389%2Ffnhum.2014.00709), parahippocampal gyrus (https://doi.org/10.1016/s0028-3932(97)00161-9), lingual gyrus (https://doi.org/10.1016/j.neuroimage.2007.03.050),  subparts of parietal lobe (https://doi.org/10.1037/0894-4105.18.3.450), subparts of frontal lobe (https://doi.org/10.1016/j.neuroimage.2006.01.037). -->
+
+<!-- Potantially other variables that might be included in a model -->
+
+<!-- Variable "Response_time_seconds" was not included as a random factor for a two reasons: 1) this variable would have to be factor; 2) if this variable would be converted to a factor, it is not clear where exactly cut-offs might be. For this reason, it will be included as either fixed variable or not included et all. -->
+
+<!-- .................................................................................... -->
+<!-- .................................................................................... -->
+<!-- .................................................................................... -->
+
+```{r setup, include = FALSE}
+# installed.packages("dplyr")
+# install.packages("knitr")
+library(dplyr)
+library(stringr)
+library(tidyverse)
+library("papaja")
+library(Routliers)
+library(ggstatsplot)
+library(assertthat)
+library(officer)
+library(stringi)
+library(insight)
+
+r_refs("r-references.bib")
+```
+
+```{r analysis-preferences, include=FALSE}
+# Seed for random number generation
+set.seed(42)
+knitr::opts_chunk$set(cache.extra = knitr::rand_seed)
+```
+
+```{r loading and recoding of Town Square dataset, include=FALSE}
+# loading only sheets which starts with a letter and are followed by number
+sheets = readxl::excel_sheets(path = "Data/MRI_task_data/ASD_TownSquare_Scoring3-6trials.xlsx") %>%
+  stringr::str_subset(string = ., pattern = "^[:letter:]+[:digit:]")
+
+# creating empty list
+dat <- list()
+
+# making list from sheets containing participants data from behavioral task
+for (i in sheets) {
+  dat[[i]] <- readxl::read_excel(path = "Data/MRI_task_data/ASD_TownSquare_Scoring3-6trials.xlsx",
+                  range = "A1:O73",
+                  sheet = i)
+}
+
+# converting list to a tibble object
+dat.long <- dplyr::bind_rows(dat, .id = "Code")
+
+
+# loading "Totals" sheet separatelly
+to_merge <- readxl::read_excel(
+    path = "Data/MRI_task_data/ASD_TownSquare_Scoring3-6trials.xlsx", sheet = "Totals", col_names = TRUE) %>%
+  .[1:9] %>%
+  rename(Group="0=HC, 1=PT") %>%
+  mutate(Group = recode_factor(Group,
+                               "0" = "HC",
+                               "1" = "PT")) %>%
+  janitor::row_to_names(row_number = 1)
+
+# renaming Age
+colnames(to_merge)[3] <- "Age"
+
+# removing irrelevant columns and renaming
+to_merge <- to_merge %>%
+  rename(Code = ID) %>%
+  select(!c("Same_3", "Same_6", "Shift_3", "Shift_6")) %>%
+  rename(Group = `3`) %>%
+  relocate(Group, .after = "Age")
+
+# joining "Totals"sheet with the data from all respondents
+joined.df <- full_join(dat.long, to_merge) %>%
+  mutate(Age = as.numeric(Age)) %>%
+  rename("Long_text_result" = "...5",
+         "Reaction_time_seconds" = "...2")
+```
+
+```{r Checking whether values were correctly calculated, include=FALSE}
+#............................................................................
+# creating sums of correct answers across part A and part B separately
+#............................................................................
+joined.df <- joined.df %>%
+  group_by(Code) %>%
+  # https://stackoverflow.com/questions/66741290/sumifs-and-countifs-equivalent-in-r
+  mutate(
+    # Part A
+    Same_view_3_trials_n_correct_A = sum(ACC[TYPE_CONC %in% "SAME_3_A"]),
+    Shifted_view_3_trials_n_correct_A = sum(ACC[TYPE_CONC %in% "SHIFTED_3_A"]),
+    Same_view_6_trials_n_correct_A = sum(ACC[TYPE_CONC %in% "SAME_6_A"]),
+    Shifted_view_6_trials_n_correct_A = sum(ACC[TYPE_CONC %in% "SHIFTED_6_A"]),
+    # Part B
+    Same_view_3_trials_n_correct_B = sum(ACC[TYPE_CONC %in% "SAME_3_B"]),
+    Shifted_view_3_trials_n_correct_B = sum(ACC[TYPE_CONC %in% "SHIFTED_3_B"]),
+    Same_view_6_trials_n_correct_B = sum(ACC[TYPE_CONC %in% "SAME_6_B"]),
+    Shifted_view_6_trials_n_correct_B = sum(ACC[TYPE_CONC %in% "SHIFTED_6_B"])) %>%
+  ungroup()
+
+joined.df <- joined.df %>%
+  group_by(Code) %>%
+  rowwise() %>%
+  mutate(
+    #....................................................................................
+    # creating sums of correct answeres across all trials length (3,6)
+    #....................................................................................
+    # Correct across trial length (3)
+    Same_view_3_trials_n_correct_A_B = sum(Same_view_3_trials_n_correct_A + Same_view_3_trials_n_correct_B),
+    Shifted_view_3_trials_n_correct_A_B =  sum(Shifted_view_3_trials_n_correct_A + Shifted_view_3_trials_n_correct_B),
+    # Correct across trials length (6)
+    Same_view_6_trials_n_correct_A_B = sum(Same_view_6_trials_n_correct_A + Same_view_6_trials_n_correct_B),
+    Shifted_view_6_trials_n_correct_A_B = sum(Shifted_view_6_trials_n_correct_A + Shifted_view_6_trials_n_correct_B),
+    # correct across two length trials i.e. 9
+    Same_view_9_trials_n_correct_A_B = sum(Same_view_3_trials_n_correct_A_B + Same_view_6_trials_n_correct_A_B),
+    Shifted_view_9_trials_n_correct_A_B = sum(Shifted_view_3_trials_n_correct_A_B + Shifted_view_6_trials_n_correct_A_B)
+    )
+
+#...................................................................................
+#  Calculating percent correct
+#...................................................................................
+joined.df <- joined.df %>%
+  group_by(Code) %>%
+  mutate(
+    # Part A
+    Same_view_3_trials_perc_correct_A = (Same_view_3_trials_n_correct_A/(sum(length(TYPE_CONC[TYPE_CONC %in% "SAME_3_A"])))*100),
+    Shifted_view_3_trials_perc_correct_A = (Shifted_view_3_trials_n_correct_A/(sum(length(TYPE_CONC[TYPE_CONC %in% "SHIFTED_3_A"])))*100),
+    Same_view_6_trials_perc_correct_A = (Same_view_6_trials_n_correct_A/(sum(length(TYPE_CONC[TYPE_CONC %in% "SAME_6_A"])))*100),
+    Shifted_view_6_trials_perc_correct_A = (Shifted_view_6_trials_n_correct_A/(sum(length(TYPE_CONC[TYPE_CONC %in% "SHIFTED_6_A"])))*100),
+    # Part B
+    Same_view_3_trials_perc_correct_B = (Same_view_3_trials_n_correct_B/(sum(length(TYPE_CONC[TYPE_CONC %in% "SAME_3_B"])))*100),
+    Shifted_view_3_trials_perc_correct_B = (Shifted_view_3_trials_n_correct_B/(sum(length(TYPE_CONC[TYPE_CONC %in% "SHIFTED_3_B"])))*100),
+    Same_view_6_trials_perc_correct_B = (Same_view_6_trials_n_correct_B/(sum(length(TYPE_CONC[TYPE_CONC %in% "SAME_6_B"])))*100),
+    Shifted_view_6_trials_perc_correct_B = (Shifted_view_6_trials_n_correct_B/(sum(length(TYPE_CONC[TYPE_CONC %in% "SHIFTED_6_B"])))*100)
+    ) %>%
+  ungroup()
+
+#...................................................................................
+#  Calculating means of percent correct across trials and A, B parts
+#...................................................................................
+joined.df <- joined.df %>%
+  group_by(Code) %>%
+  rowwise() %>%
+  # Same view mean percent correct
+  mutate(
+    Same_view_3_trials_mean_perc_correct_A_B = mean(c(Same_view_3_trials_perc_correct_A, Same_view_3_trials_perc_correct_B), na.rm = T),
+    Same_view_6_trials_mean_perc_correct_A_B = mean(c(Same_view_6_trials_perc_correct_A, Same_view_6_trials_perc_correct_B), na.rm = T),
+  # Shifted view mean percent correct
+    Shifted_view_3_trials_mean_perc_correct_A_B = mean(c(Shifted_view_3_trials_perc_correct_A, Shifted_view_3_trials_perc_correct_B), na.rm = T),
+    Shifted_view_6_trials_mean_perc_correct_A_B = mean(c(Shifted_view_6_trials_perc_correct_A, Shifted_view_6_trials_perc_correct_B), na.rm = T),
+  # Calculation of the mean percentages correct across Same and Shifted view
+      Same_view_3_6_mean_perc_correct = mean(c(Same_view_3_trials_mean_perc_correct_A_B, Same_view_6_trials_mean_perc_correct_A_B), na.rm = T),
+      Shifted_view_3_6_mean_perc_correct = mean(c(Shifted_view_3_trials_mean_perc_correct_A_B, Shifted_view_6_trials_mean_perc_correct_A_B), na.rm = T)
+  ) %>%
+  ungroup()
+
+# Data without duplicate rows and with numberical variables
+data.agregated <- joined.df %>%
+  group_by(Code) %>%
+  mutate(Group = as.numeric(Group)) %>%
+  select(-ACC) %>%
+  summarise(across(where(is.numeric), mean)) %>%
+    mutate(Group = recode_factor(Group,
+                               "1" = "Kontrol",
+                               "2" = "Case"))
+
+# this indicates that values from the excel data and R are identical
+#.......................................................................
+# joined.df %>%
+#   mutate(across(ends_with("_totals"), ~as.numeric(.))) %>%
+#   group_by(Code) %>%
+#   summarise(across(where(is.numeric), mean)) %>%
+#   select(ends_with(c("Code","_totals","Same_view_3_6_mean_perc_correct","Shifted_view_3_6_mean_perc_correct"))) %>%
+#   mutate(agree1 = Same_view_3_6_mean_perc_correct == Same_totals,
+#          agree2 = Shifted_view_3_6_mean_perc_correct == Shift_totals) %>%
+#   drop_na() %>%
+#   summarise(across(ends_with(c("agree1","agree2")), sum))
+```
+
+```{r loading and checking MRI data, include=FALSE}
+# saving paths from MRI data
+MRI_data_paths <- list.dirs(paste0(getwd(),"/Data/MRI_data"))
+
+# selecting only directories containing word "structural"
+MRI_data_structural <- str_subset(string = MRI_data_paths, pattern = "s+[:digit:]+[:digit:]+/structural") %>%
+    str_extract(string = ., pattern = "s+[:digit:]+[:digit:]")
+
+# checking directories which does not contain word "structural"
+MRI_data_paths %>%
+  str_subset(pattern = paste0(MRI_data_structural,collapse = "|"), negate = T)
+```
+
+```{r loading of behavioral dataset and merging with aggregated Town-Square dataset, include=FALSE}
+source("Supplementary_scripts/OP914BiologiskeMekan_R_2022-10-26_1418_EN.R")
+
+# Merging datasets
+data.merged <- data %>%
+  rename(Code = record_id) %>%
+  mutate(Code = str_c("s00", Code)) %>%
+  full_join(data.agregated) %>%
+  # homogenization of Group variable - it differs in terms of missing values across datasets
+  mutate(across(ends_with(c("group.factor","Group")), ~as.numeric(.)),
+         Group_merged = coalesce(group.factor, Group),
+         Group_merged = recode_factor(Group_merged,
+                                      "1" = "Healthy",
+                                      "2" = "ASD")
+         ) %>%
+  select(-Group,-group.factor) %>%
+  rename(Group = Group_merged)
+```
+
+```{r cleaning of behavioral dataset, include=FALSE}
+ data.merged <- data.merged %>%
+  mutate(across(starts_with("wisc_bup_"), ~str_replace_all(., "[?]", "." ))) %>%
+  mutate(across(starts_with("wisc_bup_"), ~str_replace_all(., ",", "." ))) %>%
+  mutate(across(starts_with("wisc_bup_531"), ~str_replace_all (., "\\.$", ""))) %>%
+  mutate(across(starts_with("wisc_bup_"), ~as.numeric(.)),
+         Shifted_controlled_for_same = (Shifted_view_3_6_mean_perc_correct - Same_view_3_6_mean_perc_correct),
+         Overall_spatial_processing = (Shifted_view_3_6_mean_perc_correct + Same_view_3_6_mean_perc_correct),
+         )
+```
+
+```{r loading of behavioral dataset and merging, include=FALSE}
+wisc.vars <- data.merged %>% select(starts_with(c("cog_wisc","Shifted_controlled"))) %>%
+  select(!contains("notes")) %>%
+  as_tibble()
+
+
+for (i in seq_along(wisc.vars)) {
+  print(
+    ggplot(data = data.merged,
+           aes(x = .data[[names(wisc.vars)[i]]],
+               y = Shifted_controlled_for_same)) +
+    geom_point()+
+  geom_smooth()+
+ #ggtitle(names(wisc.vars)[i])
+  ggtitle(label(wisc.vars[i]))
+  )
+}
+
+ # data.merged %>%
+ #  group_by(Code) %>%
+ #  summarise(across(where(is.numeric),mean)) %>%
+ #  ggplot(aes(y = Same_view_3_6_mean_perc_correct,
+ #             x = cog_wisc_ai))+
+ #  geom_point()+
+ #  geom_smooth()
+
+# cor.test(data.merged$Shifted_view_3_6_mean_perc_correct,
+#          data.merged$wisc_bup_wisc_bup_529529, method = "spearman", continuity = T)
+
+data.merged %>%
+  ggplot(aes(x = as.factor(Group), y = wisc_bup_531))+geom_boxplot()
+
+
+wilcox.test(as.numeric(data.merged$wisc_bup_531) ~ data.merged$Group)
+
+
+# A_B %>%
+#   mutate(group = as.factor(group)) %>%
+# rstatix::wilcox_test(wisc_bup_531 ~  group)
+```
+
+```{r data cleaning, include=FALSE}
+  data.merged.cleaned <- data.merged %>%
+  filter(!is.na(Code)) %>% # removing those without code
+  filter(!Code == "Total") %>% # filter out Total column
+  filter(!is.na(Same_view_3_6_mean_perc_correct)) %>%  # removing participants who did not complete a Town-square task
+  filter(!Code %in% c("s0067","s0068")) %>%  # these participants are problematic (non of them responded to correctly to a single item)
+  select(-group)
+
+# per.male_female.s1=table(data.merged.cleaned$Gender)/length(data.merged.cleaned$Gender)
+```
+
+```{r Sample 1 accuracy screening, eval=FALSE, include=FALSE, paged.print=FALSE}
+data.merged.cleaned %>% summary()
+# overall, there seems to be no problems with primary variables used for experiment
+```
+
+<!-- overall, there seems to be no problems with primary variables used for experiment -->
+
+```{r outliers screening Sample 1, include=FALSE}
+# calculating MAD
+out_MAD.1.dat.same=outliers_mad(data.merged.cleaned$Same_view_3_6_mean_perc_correct, b = 1.4826,threshold = 2.5, na.rm = T) # no outliers here
+
+out_MAD.1.dat.shifted=outliers_mad(data.merged.cleaned$Shifted_view_3_6_mean_perc_correct, b = 1.4826,threshold = 2.5, na.rm = T) # one outlier
+
+# data.merged.cleaned %>% dplyr::filter(Shifted_view_3_6_mean_perc_correct %in% out_MAD.1.dat.shifted$outliers) %>% view()
+```
+
+<!-- There was actually a one outlier but given a fact that in Same view his performance seems to be ok, his abnormally low score in Shifted view does not seems to be explained by low quality responding -->
+
+```{r missing data analysis Sample 1, eval=FALSE, include=FALSE, results='hide'}
+data.merged.cleaned %>% select(ends_with("3_6_mean_perc_correct")) %>%  is.na() %>% table
+# data.merged.cleaned: it was revealed that there are no missing data in the Town-square task
+```
+
+<!-- No missing data are present -->
+
+<!-- ----------- -->
+<!-- Exporting variables to Matlab -->
+<!-- ----------- -->
+```{r Exporting of codes having both behavioral and nural data, include=FALSE}
+# reading codes to which we do have valid MRI data
+code_subs_MRI_dat <- read.table("./Data/aggregated_MRI_data/code_subs_MRI_dat_have.txt") %>%
+  as_tibble() %>%
+  rename("Code" = "V1") %>%
+  mutate(Code = str_c("s00",Code))
+
+# creating dataset that will contains data from participants which are having valid MRI data
+data.merged.cleaned_with_MRI_codes_valid_MRI <- data.merged.cleaned %>%
+  filter(Code %in% code_subs_MRI_dat$Code) 
+
+data.merged.cleaned_with_MRI_codes_remove_low_q_images <- data.merged.cleaned_with_MRI_codes_valid_MRI %>% 
+  filter(!str_detect(Code, "s0019|s0065|s0038"))  # THIS CODE REMOVES subjects who were identified as low quality in the script: Regression_VBM_estimation.m
+  
+data.merged.cleaned_with_MRI_codes <- data.merged.cleaned_with_MRI_codes_remove_low_q_images %>% 
+  filter(!is.na(cog_wisc_ai)) %>% # THIS CODE REMOVES ALL SUBJECT WITH MISSIG MATRIX SCORE
+  arrange(Code) # ARRANGE is very important here because data are merged with this dataset in subsequent steps based on code sequence!
+
+# export of codes having both MRI and behavioral data to Matlab for statistical analysis
+data.merged.cleaned_with_MRI_codes %>%
+  mutate(Code = str_replace(Code, "s00", "")) %>%
+  select(Code) %>%
+  write.table("./Data/code_subs_MRI_dat_have.txt",row.names = FALSE, col.names = FALSE,quote = FALSE)
+```
+
+```{r export of controlling ariables-export of age, matrix score, memory score, include=FALSE}
+# control variables to filter
+vars_to_export <- c("Age","cog_wisc_ai","Shifted_view_3_6_mean_perc_correct")
+
+for (i in seq_along(vars_to_export)) {
+  write.table(
+    data.merged.cleaned_with_MRI_codes[vars_to_export[i]] %>%
+      mutate_all(~str_replace_na(., "NaN")),
+    file = paste0(getwd(),"/Data/aggregated_behavioral_data/",names(data.merged.cleaned_with_MRI_codes[vars_to_export[i]]),".txt"),
+    row.names = FALSE,
+    eol = "\n",
+    quote = FALSE,
+    col.names = FALSE)
+}
+```
+
+<!-- There is need to run the following matlab script prior execusion of this chunk: smoothing_of_VBM_data_and_TIV_estimate.m -->
+
+```{r merging TIV with data for ROI analysis, include=FALSE}
+data.merged.cleaned_with_MRI_codes <- data.merged.cleaned_with_MRI_codes %>%
+  bind_cols(read.table("./Data/aggregated_MRI_data/TIV_allocentric_asd.txt", header = FALSE, col.names = "TIV"))
+```
+
+<!-- ----------- -->
+<!-- Reading ROIs from Matlab -->
+<!-- ----------- -->
+```{r reading ROI from spm and merging with dataset, include=FALSE}
+ROI_data_hammer_raw <- readr::read_csv2("./MRI_results/Extracted_ROIs/ROI_hammers_Vgm.csv") %>%
+  rename(Code = names) %>%
+  mutate(Code = str_replace(Code, "-1106-00001-000192", "")) %>%
+  mutate(Code = str_replace(Code, "sSubjectNo", "s")) %>%
+  rename_with(~str_replace_all(., " ", "_"))
+
+data_merged_cleaned_with_MRI_codes_ROI =  full_join(data.merged.cleaned_with_MRI_codes, ROI_data_hammer_raw)
+```
+
+```{r multivariate normality Sample 1, message=FALSE, warning=FALSE, include=FALSE}
+# MULTIVARIATE NORMALITY
+# ODSIS
+multvar.norm.rep <-  QuantPsyc::mult.norm(select(data.merged.cleaned_with_MRI_codes, ends_with(c("Shifted_view_3_6_mean_perc_correct","Age","TIV"))))
+#multvar.norm.rep$mult.test
+```
+
+
+# Methods
+
+## Participants
+  In the first step, from total sample (*n* = `r nrow(data.merged.cleaned)`) we removed participants who had missing MRI data (*n* = `r nrow(data.merged.cleaned) - nrow(data.merged.cleaned_with_MRI_codes_valid_MRI)`). We also removed study subjects with low quality images (*n* = `r nrow(data.merged.cleaned_with_MRI_codes_valid_MRI) -  nrow(data.merged.cleaned_with_MRI_codes_remove_low_q_images)`) resulting in `r  nrow(data.merged.cleaned_with_MRI_codes_remove_low_q_images)` subjects. Finally, we removed respondents who had missing values in perceptual reasoning task (*n* = `r nrow(data.merged.cleaned_with_MRI_codes_remove_low_q_images) -  nrow(data.merged.cleaned_with_MRI_codes)`), resulting in final `r nrow(data.merged.cleaned_with_MRI_codes)` participants (Age: *M* = `r mean(data.merged.cleaned_with_MRI_codes$Age, na.rm = T) %>% round(digits = 2)`, *SD* = `r sd(data.merged.cleaned_with_MRI_codes$Age, na.rm = T) %>% round(digits = 2)`, *range* =  `r paste(range(data.merged.cleaned_with_MRI_codes$Age), collapse = "-")`). 
+
+## Data analysis
+
+  In the first step missing data analysis and outlier screening was conducted. It was revealed that no missing data are present in behavioral data. Outlier screening indicated that one participant has outlying data in Towm-Square Task. However, this participant was not removed from the dataset as outlying values do not seem to be explained by low quality responding. Assumption testing indicated that multivariate normality assumption is met in behavioral data. Based on the results of previous studies [@SIERK2019107093] examining allocentric memory, the following variables were statistically controlled: age, visuospatial ability and Total Intracranial Volume (TIV). Voxel Based Morphometry (VBM) was used to examine the relationship between hippocampal volume and allocentric memory performance. Both whole brain analysis as well as Regions of Interest analysis (ROI) were used. Design orthogonality was explored to examine degree of association between TIV and remaining parameters in the model. Results of orthogonality testing indicated that there was a weak association between allocentric memory performance and TIV which was not significant. Thus global scaling was not used. Alpha level of Familywise Error Rate (FWE) was set at p<0.05. Non-corrected threshold was set at 0.001 level. Hammers neuroanatomical atlas was used for whole brain analysis as well as for ROI analysis. During the ROI analysis, the linear mixed effect model was used to assess the effect of gray matter density on allocentric memory performance. In the linear mixed model, subjects ID was set as a random factor, while age, visuospatial ability and working memory were set as a fixed variables.  
+  
+<!-- # Controlling variables -->
+
+<!-- ### Final set of controlling vairables -->
+<!-- - age (Age) -->
+<!-- - TIV -->
+<!-- - general visual spacial ability - Matrices - from WISC (cog_wisc_ai) -->
+<!--   - alternative was use matrices as a scale core from wisc_bup_524 variable but we have here a less number of observations -->
+
+<!-- Working memory (wisc_bup_529) is not possible because a large numer of missing values, Lone said that she will look at it, but I dont have a answer -->
+
+
+
+# Results
+
+```{r message=FALSE, warning=FALSE}
+library(officedown)
+op_section <- officer::prop_section(type = "continuous")
+close_section <- prop_section(
+    page_size = page_size(orient = "landscape", width = 10, height = 12),
+    type = "continuous")
+```
+
+
+  Correlation analysis indicated that there was a significant relationship between allocentric memory performance and both age and visuospatial reasoning. The strongest relationship was observed between age and visuospatial reasoning while the weakest association was found between age and allocentric memory performance (Table 1).
+
+```{r message=TRUE, warning=FALSE}
+block_section(op_section)
+```
+
+
+```{r}
+data_merged_cleaned_with_MRI_codes_ROI %>%
+  select(starts_with(c("Age","TIV","Shifted_view_3_6_mean_perc_correct","cog_wisc_ai"))) %>%
+  corx::corx(method = "spearman", triangle = "lower", describe = c("mean","sd","median")) %>% 
+  apa_table(caption = "Spearman correlations between allocentric memory performance, age visuospatial ability and TIV")
+```
+
+```{r}
+block_section(close_section)
+```
+
+
+<!-- # Relationship between ASD and intelligence subtests -->
+
+<!-- graph indicating no significant difference between ASD and allocentric memory performance -->
+```{r, include=FALSE}
+data.merged.cleaned  %>%  ggbetweenstats(x = Group, y = Shifted_view_3_6_mean_perc_correct, pairwise.comparisons = T,pairwise.display = "all")
+```
+
+<!-- graph indicating significant association between ASD and verbal vocabulary subtest score of WISC -->
+```{r, include=FALSE}
+data.merged.cleaned  %>% select(Group,cog_wisc_fi) %>% as.matrix() %>% as_tibble() %>%  mutate(cog_wisc_fi = as.numeric(cog_wisc_fi)) %>% ggbetweenstats(x = Group, y = cog_wisc_fi, pairwise.comparisons = T,pairwise.display = "all")
+```
+
+<!-- graph indicating significant association between ASD and similarities subtest score of WISC -->
+```{r, include=FALSE}
+data.merged.cleaned  %>% select(Group,cog_wisc_pri) %>% as.matrix() %>% as_tibble() %>%  mutate(cog_wisc_pri = as.numeric(cog_wisc_pri)) %>% ggbetweenstats(x = Group, y = cog_wisc_pri, pairwise.comparisons = T,pairwise.display = "all")
+```
+
+<!-- Associaton between intelligence and asd -->
+```{r asd vs hc in int, eval=FALSE, include=FALSE}
+# generation of random data
+set.seed(57677068)
+random_sample=sample.int(24, size = 8)
+
+# selecting random number of respondents from healhy contols
+random.helathy <- data.merged.cleaned %>%
+    mutate(random_to_chose = ifelse(Group == 1.,
+                                    1:sum(data.merged.cleaned$Group==1),
+                                    NA)
+    ) %>%
+  filter(random_to_chose %in% random_sample | is.na(random_to_chose))
+
+random.helathy %>%
+  select(Group, wisc_bup_531, Same_view_3_6_mean_perc_correct) %>%
+  filter(if_all(everything(.), ~!is.na(.))) %>%
+  ggplot(aes(y=Same_view_3_6_mean_perc_correct,x=wisc_bup_531))+
+  geom_point()+
+  geom_smooth() +
+  facet_grid(~Group)
+
+# random.helathy %>% rstatix::cor_test(vars = c("Same_view_3_6_mean_perc_correct","wisc_bup_531"),method = "spearman")
+
+
+random.helathy2 <- random.helathy %>%
+  filter(Group == "2")
+
+# cor.test(random.helathy2$Same_view_3_6_mean_perc_correct,
+#          random.helathy2$wisc_bup_531, method = "pearson",exact = F, continuity = T)
+```
+
+```{r asd vs hc in alloc mem diff, eval=FALSE, include=FALSE}
+data.merged.cleaned %>%
+  ggplot(aes(y=Shifted_view_3_6_mean_perc_correct,x=wisc_bup_531))+
+  geom_point()+
+  geom_smooth() +
+  facet_grid(~Group)
+
+data.merged.cleaned %>% rstatix::cor_test(vars = c("Shifted_view_3_6_mean_perc_correct","wisc_bup_531"),method = "spearman")
+
+# cor.test(data.merged.cleaned$Shifted_view_3_6_mean_perc_correct,
+#          data.merged.cleaned$wisc_bup_531, method = "spearman",exact = F, continuity = T)
+```
+
+<!-- Multilevel model indicate d no significant  behavioral effect -->
+```{r multilevel model of Allocentric memory performance and ASD, eval=FALSE, include=FALSE}
+
+ppa_post_vs_follow_up_6_ODSIS <- nlme::lme(
+  Shifted_view_3_6_mean_perc_correct ~ Group + Age + cog_wisc_ai,
+  method="REML",
+  na.action = "na.omit",
+  random= list(~1|Code), # when post_vs_baseline was set as a random effect no p-value was calculated
+  data = data.merged.cleaned
+)
+
+ppa_post_vs_follow_up_6_ODSIS %>% summary()
+```
+
+
+<!-- ## Older indication of how analysis should look like -->
+<!-- Maybe we could start just with the hippocampus and perhaps entorhinal cortex (which I think should perhaps be in there too) and then add retrosplenial cortex. -->
+
+<!-- ## Newer info how to analysie resutls -->
+<!-- 1) looking at the correlation between hippocampal volume and town square performance regardless of group and -->
+<!-- 2) differences between HC and ASD in hippocampal volume -->
+
+```{r linear mixed effect model GMV - Hyppoc, message=FALSE, warning=FALSE, include=FALSE, paged.print=TRUE}
+hippoc_L_alloc <- nlme::lme(
+  Shifted_view_3_6_mean_perc_correct ~ TL_hippocampus_L + TL_hippocampus_R + Age + cog_wisc_ai + TIV,
+  method="REML",
+  na.action = "na.omit",
+  random= list(~1|Code), # when post_vs_baseline was set as a random effect no p-value was calculated
+  data = data_merged_cleaned_with_MRI_codes_ROI
+)
+```
+
+## Association between hippocampal volume and Allocentric  memory performance
+  Results of the whole brain analysis revealed that there was no significant association between gray matter volume and allocentric memory performance after effects of age, visuospatial ability and TIV were taken into account. The ROI analysis supported whole brain analysis indicating that there was no significant association between allocentric memory performance and gray matter volume in hippocampus bilaterally (Table 2). 
+  However as indicated in the Table 1, there was a significant relationship between age, visuospatial ability and allocentric memory score. Therefore, it is possible that due to effect of one of these variables, the relationship between allocentric memory performance and hippocampal volume become non-significant. Therefore, we removed visuospatial ability, age and TIV as a covariates and rerunned analysis. After removing all of these covariates, there was a significant relationship between left hippocampus and allocentric memory performance. However, due to problems with estimation of parameter values and resulting code errors, these results were not further interpreted. Finally, there was no statistically significant difference between healthy children and children suffering from autism in hippocampal volume.
+  
+```{r message=TRUE, warning=FALSE}
+block_section(op_section)
+```
+
+```{r cortab, warning=FALSE}
+broom.mixed::tidy(hippoc_L_alloc) %>%
+  mutate_all(~str_replace_na(., "")) %>% 
+  select(-group) %>%  
+  mutate(p.value = format_p(as.numeric(p.value))) %>% 
+  mutate(across(!starts_with(c("effect","term","p.value")), ~round(as.numeric(.),digits = 2))) %>%
+  mutate_all(~replace(., is.na(.), "")) %>% 
+  apa_table(caption = "Mixed effect model examining relationship between between allocentric memory performance and hippocampus")
+```
+
+```{r}
+block_section(close_section)
+```
+  
+  
+# Relationship between gram matter volume and allocentric memory  performance in cortical areas
+  In the next step, exploratory analysis examining for the relationships between allocentric memory performance and gray matter volume of various cortical and subcortical areas was performed. As the previous analysis indicated that the whole brain analysis did not reveal any significant results when FWE was applied, whole brain analys was conducted again but without FWE correction. Results indicated that there were significant relationships between various cortical areas and allocentric memory performance (Figure 1). It is important to note however, that due to absence of the FWE correction, the results should be interpred with a great caution. 
+
+```{r pressure, echo=FALSE, fig.cap="Neural areas associated with allocentric memory performance, values reflects correlation coefficient", out.width = '100%'}
+knitr::include_graphics("./slices_MRI_results_mesh.R_allocentric_mem_perfomance_p0.1_En_k38_bi.resampled_32k.png")
+```
+  
+  The biggest cluster of brain matter volume associated with allocentric memory performance was observed in right supramarginal gyrus (Figure 2, 3, Table 2, Appendix). This cluster was on a border with inferioparietal cortex. There was no association between allocentric memory performance and left supramarginal gyrus. Although there were some other neural areas associated with allocentric memory performance (Apendix) such as cerebellum, gray matter clusters were rather small.         
+  
+```{r pressure3, echo=FALSE, fig.cap="Supramarginal gyrus in relation with allocentric memory performance values in figure depicts correlation coefficient", out.width = '100%'}
+knitr::include_graphics("./MRI_results_mesh.R_allocentric_mem_perfomance_p0.1_En_k38_bi.resampled_32k.png")
+```
+
+```{r pressure0, echo=FALSE, fig.cap="Relationship between performance in allocentric memory and gray matter volume in supramarginal gyrus", out.width = '100%'}
+data_merged_cleaned_with_MRI_codes_ROI %>%
+  ggplot(aes(y = Shifted_view_3_6_mean_perc_correct, x = PL_supramarginal_gyrus_R))+geom_point()+geom_smooth(method = "lm")
+```
+
+
+```{r linear mixed effect model GMV - PL_supramarginal_gyrus_R}
+ppa_post_vs_follow_up_6_ODSIS <- nlme::lme(
+  Shifted_view_3_6_mean_perc_correct ~ PL_supramarginal_gyrus_R + Age + cog_wisc_ai + TIV,
+  method="REML",
+  na.action = "na.omit",
+  random= list(~1|Code), # when post_vs_baseline was set as a random effect no p-value was calculated
+  data = data_merged_cleaned_with_MRI_codes_ROI
+)
+
+```
+
+```{r}
+block_section(op_section)
+```
+
+```{r corta2b, warning=FALSE}
+broom.mixed::tidy(ppa_post_vs_follow_up_6_ODSIS) %>% 
+  mutate_all(~str_replace_na(., "")) %>% 
+  select(-group) %>%  
+  mutate(p.value = format_p(as.numeric(p.value))) %>% 
+  mutate(across(!starts_with(c("effect","term","p.value")), ~round(as.numeric(.),digits = 2))) %>% 
+  mutate_all(~replace(., is.na(.), "")) %>% 
+  papaja::apa_table(caption = "Mixed effect model examining relationship between between allocentric memory performance and supramarginal gyrus")
+```
+
+```{r}
+block_section(close_section)
+```
+  
+  
+```{r supplementary table 1 creation, include=FALSE}
+mri_results_tab <- read.csv(
+  header = FALSE,paste0("./MRI_results/MRI_results_not_corrected/",list.files("./MRI_results/MRI_results_not_corrected/",pattern = ".csv")[1])) %>% 
+  as_tibble()
+
+# identification of the last three columns as they contains MNI coordinates:
+mni_coordinate_columns <- tail(names(mri_results_tab),n = 3)
+
+mri_results_tab <- mri_results_tab %>% 
+  mutate(across(ends_with(mni_coordinate_columns), ~ifelse(stri_isempty(.), "MNI coordinates", .)))
+
+# replacing for special character 
+apendix_1 = mri_results_tab 
+
+#mutate_all(~ifelse(str_detect(., "equivZ"), "", .))  
+```
+
+---
+appendix: "appendix.Rmd"
+---
+
+# References
+
+```{=tex}
+\begingroup
+\setlength{\parindent}{-0.5in}
+\setlength{\leftskip}{0.5in}
+```
+::: {#refs custom-style="Bibliography"}
+:::
+
+```{=tex}
+\endgroup
+```
+
+
+\newpage
+
+# (APPENDIX) Appendix {-}
+
+```{r child = "appendix.Rmd"}
+```
+

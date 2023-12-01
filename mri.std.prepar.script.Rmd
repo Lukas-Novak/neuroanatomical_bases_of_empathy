@@ -364,7 +364,7 @@ oxy.std.sel = oxy.std %>%
   select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
                        "narodnost","questionnaire_started","questionnaire_finished","duration")))
 
-source("coalesce_join.R")
+source("R_scripts/coalesce_join.R")
 
 # merging datasets togather
 data.to.mri.std.raw = coalesce_join(fmri.std.sel , oxy.std.sel, by = "code")
@@ -389,7 +389,6 @@ pre.sc.data.to.MRI.with.na = pre.sc.data.to.MRI %>%
 # there is 4 participants who do not have any TEQ data present
 # TEQ 15
 pre.sc.data.to.MRI.with.na %>% select(starts_with("TEQ_")) %>% summary()
-
 
 # na values screening
 #......................
@@ -755,7 +754,7 @@ pre.sc.data.to.MRI_no_out_cleaned %>%
   geom_point()+
   geom_smooth()
 # There seems to the a non-linear relationship
- # ...................................................................................................
+# ...................................................................................................
 # Right insula
 pre.sc.data.to.MRI_no_out_cleaned %>% 
   ggplot(aes(y = TEQ, x=r17Networks_RH_SalVentAttnB_Ins_2_thickness))+
@@ -1804,7 +1803,7 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
 
 ## Statistical analysis
 
-In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below.
+In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric met\hods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below.
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
@@ -2168,7 +2167,7 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  empathy score (Table \@ref(tab:overallPerformance)).
+  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  emathy score (Table \@ref(tab:overallPerformance)).
 
 ```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
@@ -2195,6 +2194,11 @@ ggplot(top_10_coefficients_df, aes(x = Neural_area, y = Regression_coeffitient, 
        y = "Coefficient") +
   scale_fill_identity()
 
+
+top_10_coefficients_df %>% 
+  mutate(Neural_area = case_when(
+    "rBackground+FreeSurfer_Defined_Medial_Wall_depth" ~ 
+  ))
 ```
 
 
