@@ -2173,13 +2173,132 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 pls_sparse_plots$depth
 ```
 
+```{python saving_intensities_from_XML_file}
+import xml.etree.ElementTree as ET  # Import the ElementTree module for XML parsing
+import csv  # Import the csv module for CSV file operations
+
+# Path to your XML file
+xml_file_path = r'C:\Program Files\MATLAB\R2021a\spm12\atlas\labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml'
+
+# Path to the output CSV file
+csv_file_path = 'output.csv'  # Replace with your desired path for the output CSV file
+
+# Parse the XML file
+tree = ET.parse(xml_file_path)  # Parses the XML file into an ElementTree object
+root = tree.getroot()  # Gets the root element of the XML tree
+
+# Open a CSV file for writing
+with open(csv_file_path, mode='w', newline='', encoding='utf-8') as csv_file:
+    # Create a CSV writer object
+    csv_writer = csv.writer(csv_file)
+
+    # Write the header to the CSV file
+    csv_writer.writerow(['Intensity', 'Name'])
+
+    # Iterate over all 'label' elements in the XML tree
+    for label in root.findall('.//label'):
+        # Find and extract the text from the 'index' element
+        index = label.find('index').text
+        # Find and extract the text from the 'name' element
+        name = label.find('name').text
+        # Write the extracted data to the CSV file
+        csv_writer.writerow([index, name])
+
+# Print a confirmation message
+print(f"Data has been written to {csv_file_path}")
+
+exit
+```
+
+```{python Saving_MNI_coordinates_with_intensities}
+import nibabel as nib
+import numpy as np
+import pandas as pd
+
+# Specify the path to the CSV file
+csv_path = 'output.csv'
+
+# Read the CSV file
+data = pd.read_csv(csv_path)
+
+# Extract intensity values from the first column
+intensity_values = data.iloc[:, 0]
+
+# Specify the path to the Schafer atlas
+atlas_path = r'C:\Program Files\MATLAB\R2021a\spm12\atlas\cat12_Schaefer2018_600Parcels_17Networks_order.nii'
+
+# Load the Schafer atlas image
+img = nib.load(atlas_path)
+Y = img.get_fdata()
+
+# Initialize a list to store results
+results = []
+
+# Loop over each intensity value
+for intensity in intensity_values:
+    indX, indY, indZ = np.where(Y == intensity)
+    if len(indX) > 0:
+        mni_coordinates = np.vstack([indX, indY, indZ, np.ones(len(indX))])
+        affine = img.affine
+        mni_coordinates = np.dot(affine, mni_coordinates)
+        median_coordinate = np.median(mni_coordinates[:3, :], axis=1)
+        rounded_median_coordinate = np.round(median_coordinate).astype(int)
+        results.append([intensity, rounded_median_coordinate[0], rounded_median_coordinate[1], rounded_median_coordinate[2]])
+
+# Specify the file path for saving the CSV file
+filename = 'mni_coordinates.csv'
+
+# Save results to a CSV file
+results_df = pd.DataFrame(results, columns=['Intensity', 'X', 'Y', 'Z'])
+results_df.to_csv(filename, index=False)
+
+print(f'Results saved to {filename}')
+
+```
+
+
 ```{r}
+# read CSV with labels
+intenstity_and_schafer_label <- read.csv("./output.csv") %>% as_tibble()
+
+# reading MNI coordinates and intensity from file 
+intensity_and_MNI_coordinates <- read.csv("./mni_coordinates.csv") %>% as_tibble()
+
+# Merging
+mni_coordinate_and_intensity <- full_join(intensity_and_MNI_coordinates,intenstity_and_schafer_label)
+
+
+# Assuming mni_coordinate_and_intensity is your dataframe and mni_to_region_name is available
+mni_coordinate_and_intensity <- mni_coordinate_and_intensity %>%
+  rowwise() %>%
+  mutate(
+    AAL_label = mni_to_region_name(x = X, y = Y, z = Z, template = "aal")$aal.label
+  ) 
+  
+  mni_coordinate_and_intensity_merge <-  mni_coordinate_and_intensity %>%
+  mutate(laterality = str_extract(AAL_label, "_[:alpha:]"),
+         AAL_label = str_replace_all(AAL_label, "_[:alpha:]", "")) 
+
+
+labels_to_names <- openxlsx::read.xlsx("./labels_to_names.xlsx") %>%
+  as_tibble() %>% 
+  rename(AAL_label = LABEL.aal2.nii.gz) %>% 
+  right_join(mni_coordinate_and_intensity_merge) %>% 
+  mutate(Neural_area = Name)
+
 
 # Select the top 10 variables based on the absolute value of coefficients
 top_10_coefficients_df <- models_coeff$depth %>%
   arrange(desc(abs(Regression_coeffitient))) %>%
   head(10) %>% 
-  mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 2))
+  mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 2)) %>% 
+  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$", "")) 
+
+
+"Temporalup" je potřeba přejemenovat na "Superior temporal gyrus" apod - ideál asi v excelu
+   - toto udělat všude kde bude chybět označení7
+    - pokud označení není, tak nechat název z schafera
+  - bude potřeba nějak udělat asi koop napříč depth etc- to asi ale až na konec a pak obrázky spojit a letmo popsat
 
 # Plot using ggplot with color adjustments and no legend
 ggplot(top_10_coefficients_df, aes(x = Neural_area, y = Regression_coeffitient, fill = ifelse(Regression_coeffitient > 0, "blue", "red"))) +
@@ -2195,12 +2314,11 @@ ggplot(top_10_coefficients_df, aes(x = Neural_area, y = Regression_coeffitient, 
   scale_fill_identity()
 
 
-top_10_coefficients_df %>% 
-  mutate(Neural_area = case_when(
-    "rBackground+FreeSurfer_Defined_Medial_Wall_depth" ~ 
-  ))
+# top_10_coefficients_df %>% 
+#   mutate(Neural_area = case_when(
+#     "rBackground+FreeSurfer_Defined_Medial_Wall_depth" ~ 
+#   ))
 ```
-
 
 ```{r overallPerformance, echo=FALSE}
 overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "2 Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
@@ -2312,6 +2430,73 @@ print(f"Converted notebook saved to: {converted_file_path}")
 next steps:
  - plot loading and regression coefficients using MixOmnix package
  - rename the best 10 neural areas so it will be interpretable from the plots  
+
+```{python not necessary to use, eval=FALSE, include=FALSE}
+# import nibabel as nib
+# import pandas as pd
+# import numpy as np
+# 
+# def mni_to_aal3_labels(input_csv, output_csv, atlas_path, roi_description_path):
+#     # Read MNI coordinates from the CSV file
+#     df = pd.read_csv(input_csv)
+#     mni_coords = df[['X', 'Y', 'Z']].to_numpy()
+#     
+#     # Load the AAL3 atlas
+#     atlas = nib.load(atlas_path)
+#     atlas_data = atlas.get_fdata()
+#     
+#     # Load and parse the ROI descriptions
+#     roi_descriptions = {}
+#     with open(roi_description_path, 'r') as file:
+#         next(file)  # Skip the header line
+#         for line in file:
+#             parts = line.strip().split('\t')  # Splitting by tabs
+#             if len(parts) < 2:  # Checking if there are at least 2 parts
+#                 print(f"Unexpected line format: {line}")
+#                 continue
+#             roi_code = parts[0]  # 'nom_c' column
+#             roi_name = parts[1]  # 'nom_l' column
+#             roi_descriptions[roi_code] = roi_name
+#     
+#     # Initialize list for labels
+#     labels = []
+#     
+#     # Get affine transformation matrix
+#     affine = atlas.affine
+#     
+#     # Loop through MNI coordinates
+#     for coord in mni_coords:
+#         # Convert MNI coordinates to voxel space
+#         # Ensure the coordinates are in the form of a 1x4 array
+#         homogeneous_coord = np.append(coord, 1).reshape(1, 4)
+#         voxel_coord = nib.affines.apply_affine(np.linalg.inv(affine), homogeneous_coord)
+# 
+#         # The output voxel_coord is a 1x3 array; convert it to integer indices
+#         voxel_coord = np.round(voxel_coord[0]).astype(int)
+#         
+#         # Find the label index
+#         label_index = int(atlas_data[tuple(voxel_coord)])
+#         
+#         # Map label index to anatomical region name
+#         label = roi_descriptions.get(label_index, 'No label found')
+#         labels.append(label)
+#         
+#     # Save the labels to a new CSV file
+#     output_df = pd.DataFrame({'Anatomical_Label': labels})
+#     output_df.to_csv(output_csv, index=False)
+# 
+# # Example usage
+# input_csv_path = 'mni_coordinates.csv'  # Path to your input CSV file
+# output_csv_path = 'path_to_output_csv.csv'  # Path to save the output CSV file
+# aal3_atlas_path = 'AAL3v1_1mm.nii.gz'  # Path to the AAL3 atlas file
+# roi_description_path = 'ROI_MNI_V7_1mm_vol.txt'  # Path to the ROI description file
+# 
+# # Run the function
+# mni_to_aal3_labels(input_csv_path, output_csv_path, aal3_atlas_path, roi_description_path)
+
+
+
+```
 
 \newpage
 
