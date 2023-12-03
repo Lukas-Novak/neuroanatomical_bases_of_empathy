@@ -48,7 +48,7 @@ footnotelist      : no
 classoption       : "man"
 output            : papaja::apa6_docx
 editor_options: 
-  chunk_output_type: inline
+  chunk_output_type: console
 ---
 
 The processing pipeline is depicted in the README file
@@ -2256,8 +2256,7 @@ print(f'Results saved to {filename}')
 
 ```
 
-
-```{r}
+```{r merging_intensities_with_MNI_coordinates_and_setting_AAL_labels}
 # read CSV with labels
 intenstity_and_schafer_label <- read.csv("./output.csv") %>% as_tibble()
 
@@ -2267,7 +2266,6 @@ intensity_and_MNI_coordinates <- read.csv("./mni_coordinates.csv") %>% as_tibble
 # Merging
 mni_coordinate_and_intensity <- full_join(intensity_and_MNI_coordinates,intenstity_and_schafer_label)
 
-
 # Assuming mni_coordinate_and_intensity is your dataframe and mni_to_region_name is available
 mni_coordinate_and_intensity <- mni_coordinate_and_intensity %>%
   rowwise() %>%
@@ -2276,48 +2274,125 @@ mni_coordinate_and_intensity <- mni_coordinate_and_intensity %>%
   ) 
   
   mni_coordinate_and_intensity_merge <-  mni_coordinate_and_intensity %>%
-  mutate(laterality = str_extract(AAL_label, "_[:alpha:]"),
-         AAL_label = str_replace_all(AAL_label, "_[:alpha:]", "")) 
+    mutate(
+      AAL_label = str_replace_all(AAL_label, "_[:alpha:]", ""),
+      laterality = str_replace_all(str_extract(Name, "_[:alpha:]+[:alpha:]_"), "_|H",""),
+      AAL_label = str_replace_all(AAL_label, "_[:alpha:]", "")
+      ) 
 
-
-labels_to_names <- openxlsx::read.xlsx("./labels_to_names.xlsx") %>%
+labels_to_names <- openxlsx::read.xlsx("./labels_to_names.xlsx", sheet = "Sheet1") %>%
   as_tibble() %>% 
   rename(AAL_label = LABEL.aal2.nii.gz) %>% 
   right_join(mni_coordinate_and_intensity_merge) %>% 
-  mutate(Neural_area = Name)
+  mutate(Neural_area = Name)  %>% 
+  add_row(
+    # new row with missing label in excel file
+    Neural_area = "Background+FreeSurfer_Defined_Medial_Wall",
+    ANATOMICAL.DESCRIPTION = "Medial Wall"
+    )
+#..................................................................................................
+#..................................................................................................
+#....................Loop over Regression Coefficients.............................................
+#..................................................................................................
+#..................................................................................................
 
+# Define the column patterns to iterate over
+column_patterns <- c("networks","depth", "gyrification", "thickness")
+
+plot_with_regres_coef <- list()
+
+for (pattern in column_patterns) {
+  print(paste("Processing:", pattern))
 
 # Select the top 10 variables based on the absolute value of coefficients
-top_10_coefficients_df <- models_coeff$depth %>%
+  top_10_coefficients_df <- models_coeff[[pattern]] %>%
   arrange(desc(abs(Regression_coeffitient))) %>%
-  head(10) %>% 
-  mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 2)) %>% 
-  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$", "")) 
+  mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 3)) %>% 
+  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) 
 
+  regres_coeff_to_plot <-  top_10_coefficients_df %>%
+    left_join(labels_to_names) %>% 
+    distinct(ANATOMICAL.DESCRIPTION, .keep_all = TRUE) %>% 
+   slice(1:5) # selecting number of variables to plot
+   #select(ANATOMICAL.DESCRIPTION, Regression_coeffitient)
 
-"Temporalup" je potřeba přejemenovat na "Superior temporal gyrus" apod - ideál asi v excelu
-   - toto udělat všude kde bude chybět označení7
-    - pokud označení není, tak nechat název z schafera
-  - bude potřeba nějak udělat asi koop napříč depth etc- to asi ale až na konec a pak obrázky spojit a letmo popsat
 
 # Plot using ggplot with color adjustments and no legend
-ggplot(top_10_coefficients_df, aes(x = Neural_area, y = Regression_coeffitient, fill = ifelse(Regression_coeffitient > 0, "blue", "red"))) +
+plot_with_regres_coef[[pattern]] <-  ggplot(regres_coeff_to_plot, aes(x = ANATOMICAL.DESCRIPTION, y = Regression_coeffitient, fill = ifelse(Regression_coeffitient > 0, "blue", "red"))) +
   geom_bar(stat = "identity", position = "dodge") +
   coord_flip() +  # To make the bars horizontal
   theme_minimal() +
   theme(plot.margin = unit(c(1,1,1,1), "cm"),
         legend.position = "none") +  # Adjust margins if necessary and remove legend
   #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
-  labs(title = "Top 10 Regression Coefficients",
+  labs(title = paste("Regression Coefficients in", pattern),
        x = "Neural Area",
        y = "Coefficient") +
   scale_fill_identity()
+  
+}
 
 
-# top_10_coefficients_df %>% 
-#   mutate(Neural_area = case_when(
-#     "rBackground+FreeSurfer_Defined_Medial_Wall_depth" ~ 
-#   ))
+# Assuming plot_with_regres_coef contains your ggplot objects
+plots_list <- plot_with_regres_coef
+
+# Calculate grid dimensions
+n_plots <- length(plots_list)
+nrow_grid <- ceiling(sqrt(n_plots))
+ncol_grid <- ceiling(n_plots / nrow_grid)
+
+# Dynamically arrange the plots
+pls_regress_coeff_plot <- do.call("grid.arrange", c(plots_list, ncol = ncol_grid, nrow = nrow_grid))
+#..................................................................................................
+#..................................................................................................
+#........................Loop over factor loadings...................................................
+#..................................................................................................
+#..................................................................................................
+plot_with_comp_loadings <- list()
+
+for (pattern in column_patterns) {
+  print(paste("Processing:", pattern))
+
+# Select the top 10 variables based on the absolute value of coefficients
+  top_10_loadings_df <- component_loadings[[pattern]] %>%
+  rename(Component_loadings = comp1) %>% 
+  arrange(desc(abs(Component_loadings))) %>%
+  mutate(Component_loadings = round(Component_loadings, digits = 3)) %>% 
+  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) 
+
+  comp_loadings_to_plot <-  top_10_loadings_df %>%
+    left_join(labels_to_names) %>% 
+    distinct(ANATOMICAL.DESCRIPTION, .keep_all = TRUE) %>% 
+   slice(1:5) # selecting number of variables to plot
+   #select(ANATOMICAL.DESCRIPTION, Regression_coeffitient)
+
+
+# Plot using ggplot with color adjustments and no legend
+plot_with_comp_loadings[[pattern]] <-  ggplot(comp_loadings_to_plot, aes(x = ANATOMICAL.DESCRIPTION, y = Component_loadings, fill = ifelse(Component_loadings > 0, "blue", "red"))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_flip() +  # To make the bars horizontal
+  theme_minimal() +
+  theme(plot.margin = unit(c(1,1,1,1), "cm"),
+        legend.position = "none") +  # Adjust margins if necessary and remove legend
+  #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
+  labs(title = paste("Loadings in", pattern),
+       x = "Neural Area",
+       y = "Coefficient") +
+  scale_fill_identity()
+  
+}
+
+# Assuming plot_with_regres_coef contains your ggplot objects
+plots_list_load <- plot_with_comp_loadings
+
+# Calculate grid dimensions
+n_plots_load <- length(plots_list_load)
+nrow_grid_load <- ceiling(sqrt(n_plots_load))
+ncol_grid_load <- ceiling(n_plots_load / nrow_grid_load)
+
+# Dynamically arrange the plots
+pls_component_loadings_plot <-  do.call("grid.arrange", c(plots_list_load, ncol = ncol_grid_load, nrow = nrow_grid_load))
+
 ```
 
 ```{r overallPerformance, echo=FALSE}

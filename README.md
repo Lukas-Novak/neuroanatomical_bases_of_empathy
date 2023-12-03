@@ -56,3 +56,10 @@ This study combines R code with Matlab code in the one processing pipeline. Thes
  
 8. Results reporting
    - a) after all previous steps are finished, the following file can be runned: `asd_allocentric_memory_vmb.R` and all tables and statistical calculations should be performed. However, it is important to note, that the only procedure which is not automated is **creation of figures**. This has to be done manually inside cat12 toolbox under: Results presentation → Surface overlay. 
+
+
+
+
+Excel file with AAL3 lables 
+- read mean edited to be in line with labels provided by label4MRI package in R
+- Bold text, newly added text to the excel file for mergning purpouses
