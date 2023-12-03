@@ -48,7 +48,7 @@ footnotelist      : no
 classoption       : "man"
 output            : papaja::apa6_docx
 editor_options: 
-  chunk_output_type: console
+  chunk_output_type: inline
 ---
 
 The processing pipeline is depicted in the README file
@@ -60,6 +60,8 @@ The processing pipeline is depicted in the README file
 
 # change name of a text in filenames
   # file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
+
+Fast_knit = TRUE
 
 knitr::opts_chunk$set(cache.extra = knitr::rand_seed, message=FALSE, warning=FALSE)
 library(tidyverse)
@@ -80,6 +82,8 @@ library(caret)
 library(flextable)
 library(ggplot2)
 library(cowplot)
+library(gridExtra)
+library(label4MRI)
 library(tibble)
 library(broom)
 library(nlme)  # Ensure nlme library is included for lme function
@@ -1925,7 +1929,6 @@ Neural localization of these areas is depicted in the Figure\ \@ref(fig:NeuralDe
 knitr::include_graphics("./MRI_results/neural_image.png")
 ```
 
-
 In the further step, we tested relationships between cortical thickness of these areas and empathy using non-linear statistical models. It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot). In right insula, no significant effect was found in any of non-linear model (Supplementary Material 1).
 
 ```{r NonLinearEffectsPlot, fig.cap="Fit of different  model terms in left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
@@ -2018,49 +2021,10 @@ bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
          y = "BIC value") +
     theme_minimal()
 
-ggsave("./bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=6, units = "in", dpi = 320)
+ggsave("./Supplementary_materials/Figures/bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=6, units = "in", dpi = 320)
 
 # Print the best models
 print(best_models)
-```
-
-```{r printing_tables_into_supplementary_material_1, include=FALSE}
-# Define section properties for landscape orientation
-landscape_section <- block_section(
-  prop_section(
-    page_size = page_size(orient = "landscape", width = 17, height = 17), type = "continuous"
-  )
-)
-
-# Create a new Word document
-doc <- read_docx()
-
-# Add your tables and apply the landscape section properties once at the end
-doc <- doc %>%
-  body_add_par("Left insula", style = "heading 2") %>%
-  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
-  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
-  body_add_par("Right insula", style = "heading 2") %>%
-  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
-  body_add_par("Left ACC", style = "heading 2") %>%
-  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
-  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center")
-
-# Add a caption and then the image, both centered
-doc <- doc %>%
-  #body_add_par("Figure 1: Description of the image.", style = "Image Caption") %>%
-  body_add_par("", style = "centered") %>%
-  body_add_img(src = "./bic_plot.svg", height = 6.5, width = 6) %>% 
-body_add_par("", style = "centered")
-
-# End the landscape section
-doc <- doc %>%
-  body_end_block_section(value = landscape_section)
-
-# Save the document
-print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
-
 ```
 
 ```{r PLS_no_cross_validation_final, message=FALSE, warning=FALSE, include=FALSE}
@@ -2069,8 +2033,9 @@ print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
 # dat_to_test <- readxl::read_excel(file) %>% relocate(TEQ, .before = 2) 
 # dat_to_test <- dat_to_test %>% .[2:1808]
 
-if (file.exists("./Data/fast_knit.RData")) {
-  load("./Data/fast_knit.RData")
+if (file.exists("./Data/to_fast_knit.RData") & Fast_knit == TRUE) {
+  load("./Data/to_fast_knit.RData")
+  print(paste("Fast knitting...."))
 } else {
   
 # Define the column patterns to iterate over
@@ -2167,21 +2132,25 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  emathy score (Table \@ref(tab:overallPerformance)).
+  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  empathy score (Table \@ref(tab:overallPerformance)).
 
 ```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
 ```
 
-```{python saving_intensities_from_XML_file}
+```{python saving_intensities_from_XML_file, include=FALSE}
+#reticulate::repl_python()
+
 import xml.etree.ElementTree as ET  # Import the ElementTree module for XML parsing
 import csv  # Import the csv module for CSV file operations
 
+print("Reading Schafer 2018 atlas from SPM directory")
+
 # Path to your XML file
-xml_file_path = r'C:\Program Files\MATLAB\R2021a\spm12\atlas\labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml'
+xml_file_path = os.path.join(os.getcwd(), "Atlases", "labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml")
 
 # Path to the output CSV file
-csv_file_path = 'output.csv'  # Replace with your desired path for the output CSV file
+csv_file_path = os.path.join(os.getcwd(),"Atlases","Derivatives","XML_intensities.csv")  # Replace with your desired path for the output CSV file
 
 # Parse the XML file
 tree = ET.parse(xml_file_path)  # Parses the XML file into an ElementTree object
@@ -2208,15 +2177,19 @@ with open(csv_file_path, mode='w', newline='', encoding='utf-8') as csv_file:
 print(f"Data has been written to {csv_file_path}")
 
 exit
+
 ```
 
-```{python Saving_MNI_coordinates_with_intensities}
+```{python Saving_MNI_coordinates_with_intensities, include=FALSE}
+#reticulate::repl_python()
+
 import nibabel as nib
 import numpy as np
 import pandas as pd
+import os
 
 # Specify the path to the CSV file
-csv_path = 'output.csv'
+csv_path = os.path.join(os.getcwd(), "Atlases", "Derivatives", "XML_intensities.csv")
 
 # Read the CSV file
 data = pd.read_csv(csv_path)
@@ -2225,7 +2198,7 @@ data = pd.read_csv(csv_path)
 intensity_values = data.iloc[:, 0]
 
 # Specify the path to the Schafer atlas
-atlas_path = r'C:\Program Files\MATLAB\R2021a\spm12\atlas\cat12_Schaefer2018_600Parcels_17Networks_order.nii'
+atlas_path = os.path.join(os.getcwd(),"Atlases","cat12_Schaefer2018_600Parcels_17Networks_order.nii")
 
 # Load the Schafer atlas image
 img = nib.load(atlas_path)
@@ -2246,7 +2219,7 @@ for intensity in intensity_values:
         results.append([intensity, rounded_median_coordinate[0], rounded_median_coordinate[1], rounded_median_coordinate[2]])
 
 # Specify the file path for saving the CSV file
-filename = 'mni_coordinates.csv'
+filename = os.path.join(os.getcwd(), "Atlases", "Derivatives", "mni_coordinates.csv")
 
 # Save results to a CSV file
 results_df = pd.DataFrame(results, columns=['Intensity', 'X', 'Y', 'Z'])
@@ -2254,14 +2227,16 @@ results_df.to_csv(filename, index=False)
 
 print(f'Results saved to {filename}')
 
+exit
+
 ```
 
-```{r merging_intensities_with_MNI_coordinates_and_setting_AAL_labels}
+```{r merging_intensities_with_MNI_coordinates_and_setting_AAL_labels, message=FALSE, warning=FALSE, include=FALSE, paged.print=FALSE}
 # read CSV with labels
-intenstity_and_schafer_label <- read.csv("./output.csv") %>% as_tibble()
+intenstity_and_schafer_label <- read.csv("./Atlases/Derivatives/XML_intensities.csv") %>% as_tibble()
 
 # reading MNI coordinates and intensity from file 
-intensity_and_MNI_coordinates <- read.csv("./mni_coordinates.csv") %>% as_tibble()
+intensity_and_MNI_coordinates <- read.csv("./Atlases/Derivatives/mni_coordinates.csv") %>% as_tibble()
 
 # Merging
 mni_coordinate_and_intensity <- full_join(intensity_and_MNI_coordinates,intenstity_and_schafer_label)
@@ -2280,7 +2255,7 @@ mni_coordinate_and_intensity <- mni_coordinate_and_intensity %>%
       AAL_label = str_replace_all(AAL_label, "_[:alpha:]", "")
       ) 
 
-labels_to_names <- openxlsx::read.xlsx("./labels_to_names.xlsx", sheet = "Sheet1") %>%
+labels_to_names <- openxlsx::read.xlsx("./Atlases/labels_and_names_from_AAL.xlsx", sheet = "Sheet1") %>%
   as_tibble() %>% 
   rename(AAL_label = LABEL.aal2.nii.gz) %>% 
   right_join(mni_coordinate_and_intensity_merge) %>% 
@@ -2297,7 +2272,7 @@ labels_to_names <- openxlsx::read.xlsx("./labels_to_names.xlsx", sheet = "Sheet1
 #..................................................................................................
 
 # Define the column patterns to iterate over
-column_patterns <- c("networks","depth", "gyrification", "thickness")
+column_patterns <- c("depth", "gyrification", "thickness")
 
 plot_with_regres_coef <- list()
 
@@ -2332,17 +2307,40 @@ plot_with_regres_coef[[pattern]] <-  ggplot(regres_coeff_to_plot, aes(x = ANATOM
   
 }
 
-
 # Assuming plot_with_regres_coef contains your ggplot objects
-plots_list <- plot_with_regres_coef
+plots_list_reg_coef  <- plot_with_regres_coef
 
-# Calculate grid dimensions
-n_plots <- length(plots_list)
-nrow_grid <- ceiling(sqrt(n_plots))
-ncol_grid <- ceiling(n_plots / nrow_grid)
+# Check the number of regression coefficient plots
+num_plots_reg_coef <- length(plots_list_reg_coef)
 
-# Dynamically arrange the plots
-pls_regress_coeff_plot <- do.call("grid.arrange", c(plots_list, ncol = ncol_grid, nrow = nrow_grid))
+# Ensure there are no more than 2 plots for the given grid configuration
+if (num_plots_reg_coef > 2) {
+    # Split the list into sublists with 2 plots each
+    plot_sublists_reg_coef <- split(plots_list_reg_coef, ceiling(seq_along(plots_list_reg_coef)/2))
+    
+    # Loop over each sublist and save them
+    for (i in seq_along(plot_sublists_reg_coef)) {
+        sublist <- plot_sublists_reg_coef[[i]]
+        num_plots_in_sublist <- length(sublist)
+        
+        if (num_plots_in_sublist == 1) {
+            # Special handling for a single plot
+            pls_reg_coef_plot <- sublist[[1]]
+            # Adjust dimensions for a single plot
+            ggsave(paste0("Supplementary_materials/Figures/single_reg_coef_plot_", i, ".jpg"), pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 / 2)
+        } else {
+            # Handle multiple plots
+            pls_reg_coef_plot <- do.call("grid.arrange", c(sublist, ncol = 1, nrow = num_plots_in_sublist))
+            ggsave(paste0("Supplementary_materials/Figures/arranged_reg_coef_plots_", i, ".jpg"), pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 - 2 * 1)
+        }
+    }
+} else {
+    # If there are 2 or fewer plots, arrange and save them as initially intended
+    pls_reg_coef_plot <- do.call("grid.arrange", c(plots_list_reg_coef, ncol = 1, nrow = num_plots_reg_coef))
+    ggsave("Supplementary_materials/Figures/arranged_reg_coef_plots.png", pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 - 2 * 1)
+}
+
+
 #..................................................................................................
 #..................................................................................................
 #........................Loop over factor loadings...................................................
@@ -2382,24 +2380,101 @@ plot_with_comp_loadings[[pattern]] <-  ggplot(comp_loadings_to_plot, aes(x = ANA
   
 }
 
-# Assuming plot_with_regres_coef contains your ggplot objects
-plots_list_load <- plot_with_comp_loadings
+# Assuming plot_with_loadings_coef contains your ggplot objects
+plots_list_loadings_coef  <- plot_with_comp_loadings
 
-# Calculate grid dimensions
-n_plots_load <- length(plots_list_load)
-nrow_grid_load <- ceiling(sqrt(n_plots_load))
-ncol_grid_load <- ceiling(n_plots_load / nrow_grid_load)
+# Check the number of loadings coefficient plots
+num_plots_loadings_coef <- length(plots_list_loadings_coef)
 
-# Dynamically arrange the plots
-pls_component_loadings_plot <-  do.call("grid.arrange", c(plots_list_load, ncol = ncol_grid_load, nrow = nrow_grid_load))
+# Ensure there are no more than 2 plots for the given grid configuration
+if (num_plots_loadings_coef > 2) {
+    # Split the list into sublists with 2 plots each
+    plot_sublists_loadings_coef <- split(plots_list_loadings_coef, ceiling(seq_along(plots_list_loadings_coef)/2))
+    
+    # Loop over each sublist and save them
+    for (i in seq_along(plot_sublists_loadings_coef)) {
+        sublist <- plot_sublists_loadings_coef[[i]]
+        num_plots_in_sublist <- length(sublist)
+        
+        if (num_plots_in_sublist == 1) {
+            # Special handling for a single plot
+            pls_loadings_coef_plot <- sublist[[1]]
+            # Adjust dimensions for a single plot
+            ggsave(paste0("Supplementary_materials/Figures/single_loadings_coef_plot_", i, ".jpg"), pls_loadings_coef_plot, width = 5)
+        } else {
+            # Handle multiple plots
+            pls_loadings_coef_plot <- do.call("grid.arrange", c(sublist, ncol = 1, nrow = num_plots_in_sublist))
+            ggsave(paste0("Supplementary_materials/Figures/arranged_loadings_coef_plots_", i, ".jpg"), pls_loadings_coef_plot, width = 5) # width = 8.27 - 2 * 1, height = 11.69 - 2 * 1
+        }
+    }
+} else {
+    # If there are 2 or fewer plots, arrange and save them as initially intended
+    pls_loadings_coef_plot <- do.call("grid.arrange", c(plots_list_loadings_coef, ncol = 1, nrow = num_plots_loadings_coef))
+    ggsave("Supplementary_materials/Figures/arranged_loadings_coef_plots.png", pls_loadings_coef_plot) #  width = 8.27 - 2 * 1, height = 11.69 - 2 * 1
+}
+
 
 ```
 
-```{r overallPerformance, echo=FALSE}
-overall_models_performance_merged_tibble %>% papaja::apa_table(caption = "2 Results from LOO cross-validation", note = "RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared")
+## Regression coefficients and component loadings from  PLS models
+  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related with empathy, other regions had a negative relationship with this trait (Figure\ \@ref(fig:PLSRegressionCoeffitientsMultiPlot). Interestingly however, in cortical thickness all regions were positively related with empathy (Figure\ \@ref(fig:PLSRegressionCoeffitients). The most stronger positive predictor of empathy score was sulcus depth in Superior Temporal Gyrus. The most stronger negative predictor of empathy was gyrification in Medial Wall (Figure\ \@ref(fig:PLSRegressionCoeffitientsMultiPlot)). Component loadings across the three cortical measures are reported in Supplementary material 1. 
+  
+```{r PLSRegressionCoeffitientsMultiPlot, fig.cap="Sandardised regression coeffitients from the PLS across the cortical measures", fig.height=5, fig.width=5, message=FALSE, warning=FALSE}
+knitr::include_graphics("./Supplementary_materials/Figures/single_reg_coef_plot_2.jpg")
 ```
 
-```{python eval=FALSE, include=FALSE}
+```{r PLSRegressionCoeffitients, fig.cap="Sandardised regression coeffitients from the PLS across the cortical measures", fig.height=6, fig.width=6, message=FALSE, warning=FALSE}
+knitr::include_graphics("./Supplementary_materials/Figures/arranged_reg_coef_plots_1.jpg")
+```
+
+```{r printing_tables_into_supplementary_material_1, include=FALSE}
+portrait_section_prop <- prop_section(page_size = page_size(orient = "portrait"))
+landscape_section_prop <- prop_section(page_size = page_size(orient = "landscape", width = 17, height = 17))
+
+overall_models_performance_merged_tibble_flextable <- overall_models_performance_merged_tibble %>%
+  mutate_if(is.numeric, round, 2) %>% 
+  flextable() %>%
+  add_footer_lines("RMSEP = Root Mean Square Error of Prediction, Q2 = Cross-Validated R-Squared, LOO = leave-one-out") %>% 
+  apa_theme() %>% 
+    flextable::set_caption(
+    flextable::as_paragraph(
+      as_chunk("Supplementary Table 7: Results from LOO cross-validation", props = fp_text_default(font.family = "Times New Roman",font.size = 12))
+    ), word_stylename = "Table Caption"
+  )
+
+# Create a new Word document
+doc <- read_docx()
+
+# Add your tables and apply the landscape section properties once at the end
+doc <- doc %>%
+  body_add_par("Left insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_tab_model_results_left_insula, align = "center") %>%
+  body_add_flextable(value = ITT_tab_nlm_insula_left, align = "center") %>%
+  body_add_par("Right insula", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_right_insula, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlm_insula_right, align = "center") %>%
+  body_add_par("Left ACC", style = "heading 2") %>%
+  body_add_flextable(value = ITT_model_results_acc_left, align = "center") %>%
+  body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
+  body_end_block_section(value = block_section(landscape_section_prop))
+
+doc <- doc %>%
+  body_add_flextable(value = overall_models_performance_merged_tibble_flextable, align = "center") %>%
+  body_end_block_section(value = block_section(portrait_section_prop)) %>%
+  body_add_img(src = "./Supplementary_materials/Figures/bic_plot.svg", height = 6.5, width = 6) %>%
+  body_add_img(src = "./Supplementary_materials/Figures/single_loadings_coef_plot_2.jpg", height = 6.5, width = 6) %>%
+  body_add_img(src = "./Supplementary_materials/Figures/arranged_loadings_coef_plots_1.jpg", height = 6.5, width = 6) %>%
+  body_end_block_section(value = block_section(portrait_section_prop))
+
+
+doc <- body_set_default_section(doc, portrait_section_prop)
+
+# Save the document
+print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
+
+```
+
+```{python convertion_to_ipynbn_notebook,eval=FALSE, include=FALSE}
 #reticulate::repl_python()
 
 import nbformat as nbf
@@ -2497,78 +2572,6 @@ drive.mount('/content/drive')
 file_path = 'mri.std.prepar.script.Rmd'
 converted_file_path = convert_rmd_to_colab_ipynb_with_env_prep(file_path)
 print(f"Converted notebook saved to: {converted_file_path}")
-
-
-```
-
-
-next steps:
- - plot loading and regression coefficients using MixOmnix package
- - rename the best 10 neural areas so it will be interpretable from the plots  
-
-```{python not necessary to use, eval=FALSE, include=FALSE}
-# import nibabel as nib
-# import pandas as pd
-# import numpy as np
-# 
-# def mni_to_aal3_labels(input_csv, output_csv, atlas_path, roi_description_path):
-#     # Read MNI coordinates from the CSV file
-#     df = pd.read_csv(input_csv)
-#     mni_coords = df[['X', 'Y', 'Z']].to_numpy()
-#     
-#     # Load the AAL3 atlas
-#     atlas = nib.load(atlas_path)
-#     atlas_data = atlas.get_fdata()
-#     
-#     # Load and parse the ROI descriptions
-#     roi_descriptions = {}
-#     with open(roi_description_path, 'r') as file:
-#         next(file)  # Skip the header line
-#         for line in file:
-#             parts = line.strip().split('\t')  # Splitting by tabs
-#             if len(parts) < 2:  # Checking if there are at least 2 parts
-#                 print(f"Unexpected line format: {line}")
-#                 continue
-#             roi_code = parts[0]  # 'nom_c' column
-#             roi_name = parts[1]  # 'nom_l' column
-#             roi_descriptions[roi_code] = roi_name
-#     
-#     # Initialize list for labels
-#     labels = []
-#     
-#     # Get affine transformation matrix
-#     affine = atlas.affine
-#     
-#     # Loop through MNI coordinates
-#     for coord in mni_coords:
-#         # Convert MNI coordinates to voxel space
-#         # Ensure the coordinates are in the form of a 1x4 array
-#         homogeneous_coord = np.append(coord, 1).reshape(1, 4)
-#         voxel_coord = nib.affines.apply_affine(np.linalg.inv(affine), homogeneous_coord)
-# 
-#         # The output voxel_coord is a 1x3 array; convert it to integer indices
-#         voxel_coord = np.round(voxel_coord[0]).astype(int)
-#         
-#         # Find the label index
-#         label_index = int(atlas_data[tuple(voxel_coord)])
-#         
-#         # Map label index to anatomical region name
-#         label = roi_descriptions.get(label_index, 'No label found')
-#         labels.append(label)
-#         
-#     # Save the labels to a new CSV file
-#     output_df = pd.DataFrame({'Anatomical_Label': labels})
-#     output_df.to_csv(output_csv, index=False)
-# 
-# # Example usage
-# input_csv_path = 'mni_coordinates.csv'  # Path to your input CSV file
-# output_csv_path = 'path_to_output_csv.csv'  # Path to save the output CSV file
-# aal3_atlas_path = 'AAL3v1_1mm.nii.gz'  # Path to the AAL3 atlas file
-# roi_description_path = 'ROI_MNI_V7_1mm_vol.txt'  # Path to the ROI description file
-# 
-# # Run the function
-# mni_to_aal3_labels(input_csv_path, output_csv_path, aal3_atlas_path, roi_description_path)
-
 
 
 ```
