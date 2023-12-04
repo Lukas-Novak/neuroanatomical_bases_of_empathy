@@ -1821,16 +1821,6 @@ In the further step, we aimed to predict empathy score from morphometric measure
 
 # Results
 
-- just to fix numbering of Plots
-
-```{r RT-pilot, echo=FALSE, fig.cap="Median search time."}
-library(ggplot2)
-    
-ggplot(data = npk) + 
-  aes(x = N, y = yield, group = block) +
-  geom_line(aes(linetype = block))
-```
-
 ### Socio-demographic differences, correlation analysis and hypotheses testing
 
 Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. Futher details can be found in \@ref(tab:socdemtab).
@@ -1952,7 +1942,7 @@ pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>
 "Pozn."))
 
 # Define the column patterns to iterate over
-column_patterns <- c("networks", "depth", "gyrification", "thickness")
+column_patterns <- c("depth", "gyrification", "thickness")
 
 # Initialize an empty tibble to store the best model information for each pattern
 best_models <- tibble(Pattern = character(), BestNComp = integer(), BIC = numeric())
@@ -2016,12 +2006,12 @@ bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
     geom_point() +
     geom_line() +
     facet_wrap(~ Pattern, scales = "free_y") +
-    labs(title = "BIC Scores for PLS Models Across Different Patterns",
+    labs(title = "Supplementary Figure 1: BIC values for PLS Models Across cortical measures",
          x = "Number of PLS Components",
          y = "BIC value") +
     theme_minimal()
 
-ggsave("./Supplementary_materials/Figures/bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=6, units = "in", dpi = 320)
+ggsave("./Supplementary_materials/Figures/bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=7, units = "in", dpi = 320)
 
 # Print the best models
 print(best_models)
@@ -2275,6 +2265,7 @@ labels_to_names <- openxlsx::read.xlsx("./Atlases/labels_and_names_from_AAL.xlsx
 column_patterns <- c("depth", "gyrification", "thickness")
 
 plot_with_regres_coef <- list()
+plot_list <- list()
 
 for (pattern in column_patterns) {
   print(paste("Processing:", pattern))
@@ -2304,41 +2295,49 @@ plot_with_regres_coef[[pattern]] <-  ggplot(regres_coeff_to_plot, aes(x = ANATOM
        x = "Neural Area",
        y = "Coefficient") +
   scale_fill_identity()
+
+plot_list[[pattern]] <- plot_with_regres_coef[[pattern]]
   
 }
 
-# Assuming plot_with_regres_coef contains your ggplot objects
-plots_list_reg_coef  <- plot_with_regres_coef
+pls_reg_coef_plot <- grid.arrange(grobs = plot_list, ncol = 1, nrow = 3)  # Adjust ncol for the number of columns you want
 
-# Check the number of regression coefficient plots
-num_plots_reg_coef <- length(plots_list_reg_coef)
 
-# Ensure there are no more than 2 plots for the given grid configuration
-if (num_plots_reg_coef > 2) {
-    # Split the list into sublists with 2 plots each
-    plot_sublists_reg_coef <- split(plots_list_reg_coef, ceiling(seq_along(plots_list_reg_coef)/2))
-    
-    # Loop over each sublist and save them
-    for (i in seq_along(plot_sublists_reg_coef)) {
-        sublist <- plot_sublists_reg_coef[[i]]
-        num_plots_in_sublist <- length(sublist)
-        
-        if (num_plots_in_sublist == 1) {
-            # Special handling for a single plot
-            pls_reg_coef_plot <- sublist[[1]]
-            # Adjust dimensions for a single plot
-            ggsave(paste0("Supplementary_materials/Figures/single_reg_coef_plot_", i, ".jpg"), pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 / 2)
-        } else {
-            # Handle multiple plots
-            pls_reg_coef_plot <- do.call("grid.arrange", c(sublist, ncol = 1, nrow = num_plots_in_sublist))
-            ggsave(paste0("Supplementary_materials/Figures/arranged_reg_coef_plots_", i, ".jpg"), pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 - 2 * 1)
-        }
-    }
-} else {
-    # If there are 2 or fewer plots, arrange and save them as initially intended
-    pls_reg_coef_plot <- do.call("grid.arrange", c(plots_list_reg_coef, ncol = 1, nrow = num_plots_reg_coef))
-    ggsave("Supplementary_materials/Figures/arranged_reg_coef_plots.png", pls_reg_coef_plot, width = 8.27 - 2 * 1, height = 11.69 - 2 * 1)
-}
+# pls_reg_coef_plot <- do.call("grid.arrange", c(plot_sublists_reg_coef, ncol = 1, nrow = 3))
+ggsave(paste0("Supplementary_materials/Figures/arranged_reg_coef_plots_", i, ".jpg"), pls_reg_coef_plot, width = 7, height = 7)
+
+# # Assuming plot_with_regres_coef contains your ggplot objects
+# plots_list_reg_coef  <- plot_with_regres_coef
+# 
+# # Check the number of regression coefficient plots
+# num_plots_reg_coef <- length(plots_list_reg_coef)
+# 
+# # Ensure there are no more than 2 plots for the given grid configuration
+# if (num_plots_reg_coef > 2) {
+#     # Split the list into sublists with 2 plots each
+#     plot_sublists_reg_coef <- split(plots_list_reg_coef, ceiling(seq_along(plots_list_reg_coef)/2))
+#     
+#     # Loop over each sublist and save them
+#     for (i in seq_along(plot_sublists_reg_coef)) {
+#         sublist <- plot_sublists_reg_coef[[i]]
+#         num_plots_in_sublist <- length(sublist)
+#         
+#         if (num_plots_in_sublist == 1) {
+#             # Special handling for a single plot
+#             pls_reg_coef_plot <- sublist[[1]]
+#             # Adjust dimensions for a single plot
+#             ggsave(paste0("Supplementary_materials/Figures/single_reg_coef_plot_", i, ".jpg"), pls_reg_coef_plot, width = 7, height = 5) # width = 8.27 - 2 * 1, height = 11.69 / 2
+#         } else {
+#             # Handle multiple plots
+#             pls_reg_coef_plot <- do.call("grid.arrange", c(sublist, ncol = 1, nrow = num_plots_in_sublist))
+#             ggsave(paste0("Supplementary_materials/Figures/arranged_reg_coef_plots_", i, ".jpg"), pls_reg_coef_plot, width = 7, height = 5)  #  width = 8.27 - 2 * 1, height = 11.69 - 2 * 1
+#         }
+#     }
+# } else {
+#     # If there are 2 or fewer plots, arrange and save them as initially intended
+#     pls_reg_coef_plot <- do.call("grid.arrange", c(plots_list_reg_coef, ncol = 1, nrow = num_plots_reg_coef))
+#     ggsave("Supplementary_materials/Figures/arranged_reg_coef_plots.png", pls_reg_coef_plot, width = 5, height = 5) # width = 8.27 - 2 * 1, height = 11.69 - 2 * 1
+# }
 
 
 #..................................................................................................
@@ -2414,18 +2413,15 @@ if (num_plots_loadings_coef > 2) {
 }
 
 
+# knitr::include_graphics("./Supplementary_materials/Figures/single_reg_coef_plot_2.jpg")
+
+
 ```
 
 ## Regression coefficients and component loadings from  PLS models
-  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related with empathy, other regions had a negative relationship with this trait (Figure\ \@ref(fig:PLSRegressionCoeffitientsMultiPlot). Interestingly however, in cortical thickness all regions were positively related with empathy (Figure\ \@ref(fig:PLSRegressionCoeffitients). The most stronger positive predictor of empathy score was sulcus depth in Superior Temporal Gyrus. The most stronger negative predictor of empathy was gyrification in Medial Wall (Figure\ \@ref(fig:PLSRegressionCoeffitientsMultiPlot)). Component loadings across the three cortical measures are reported in Supplementary material 1. 
+  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related with empathy, other regions had a negative relationship with this trait (Figure\ \@ref(fig:PLSRegressionCoeffitients). Interestingly however, in cortical thickness all regions were positively related with empathy (Figure\ \@ref(fig:PLSRegressionCoeffitients). The most stronger positive predictor of empathy score was sulcus depth in Superior Temporal Gyrus. The most stronger negative predictor of empathy was gyrification in Medial Wall (Figure\ \@ref(fig:PLSRegressionCoeffitients)). Component loadings across the three cortical measures are reported in Supplementary material 1. 
   
-```{r PLSRegressionCoeffitientsMultiPlot, fig.cap="Sandardised regression coeffitients from the PLS across the cortical measures", fig.height=5, fig.width=5, message=FALSE, warning=FALSE}
-knitr::include_graphics("./Supplementary_materials/Figures/single_reg_coef_plot_2.jpg")
-```
-
-```{r PLSRegressionCoeffitients, fig.cap="Sandardised regression coeffitients from the PLS across the cortical measures", fig.height=6, fig.width=6, message=FALSE, warning=FALSE}
-knitr::include_graphics("./Supplementary_materials/Figures/arranged_reg_coef_plots_1.jpg")
-```
+![Figure x: Sandardised regression coeffitients from the PLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
 
 ```{r printing_tables_into_supplementary_material_1, include=FALSE}
 portrait_section_prop <- prop_section(page_size = page_size(orient = "portrait"))
