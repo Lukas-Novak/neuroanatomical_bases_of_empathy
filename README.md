@@ -57,46 +57,50 @@ This study combines R code with Matlab code in the one processing pipeline. Thes
 8. Results reporting
    - a) after all previous steps are finished, the following file can be runned: `asd_allocentric_memory_vmb.R` and all tables and statistical calculations should be performed. However, it is important to note, that the only procedure which is not automated is **creation of figures**. This has to be done manually inside cat12 toolbox under: Results presentation → Surface overlay. 
 
-# Regions of Interest Analysis (ROI) notes
-- It was critical to test our hypotheses in the as similar region as possible with respect to finding from the past reseach. 
-- For this reason, the following steps took a place: 
-   1) We extracted MNI coordinates from [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examing neural bases of empathy (bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the left ACC (x = -2, y = 24, z = 38)3) 
-   2) Next, using SPM12 Display function we open Schafer 2018 600 parcels atlas and wtitten MNI coordinates in mm window. After that intentisty values was displayed see Figure below:
-   <br>
-   <br>
-   ![](./Supplementary_materials/Figures/display_SPM.png)
-   3) In the further step, we extracted intensity value displayed in the figure above
-   4) Conseqently [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) containing list of intensities was opened. 
-   5) In this [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) we found corresponding intensity (e.g. 281) and also corresponding name of region in Schaffer atlas (e.g. `17Networks_LH_DefaultB_PFCv_7`).
-   6) Consequently, cortical measures of this anatomical region (e.g. `17Networks_LH_DefaultB_PFCv_7`) were used in further ROI analyses. 
-   
-    This approch provided a relative certainigy that analysed region of interest (e.g. `17Networks_LH_DefaultB_PFCv_7`) in fact represents MNI coordinates from the [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examing neural bases of empathy.
 
-# Labeling regions in exploratory analyses 
+# Regions of Interest Analysis (ROI) Notes
+
+- It was critical to test our hypotheses in regions as similar as possible to those found in past research.
+- For this reason, the following steps took place: 
+   1) We extracted MNI coordinates from [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examining the neural bases of empathy (bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the left ACC (x = -2, y = 24, z = 38)).
+   2) Next, using the SPM12 Display function, we opened the Schaefer 2018 600 parcels atlas and wrote MNI coordinates in the mm window. After that, intensity values were displayed (see Figure below):
+   <br>
+   <br>
+
+   ![](/Supplementary_materials/Figures/display_SPM.png)
+
+   3) In the next step, we extracted the intensity value displayed in the figure above.
+   4) Consequently, the [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) containing a list of intensities was opened. 
+   5) In this [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml), we found the corresponding intensity (e.g., 281) and also the corresponding name of the region in the Schaefer atlas (e.g., `17Networks_LH_DefaultB_PFCv_7`).
+   6) Consequently, cortical measures of this anatomical region (e.g., `17Networks_LH_DefaultB_PFCv_7`) were used in further ROI analyses. 
+   
+   This approach provided a relative certainty that the analyzed region of interest (e.g., `17Networks_LH_DefaultB_PFCv_7`) in fact represents MNI coordinates from the [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examining the neural bases of empathy.
+
+# Labeling Regions in Exploratory Analyses 
 
 ## Overview
-This part outlines the procedures useing two Python scripts for extracting appropriate neuroanatomical labels based on intensities from XML files and mapping these intensities to MNI coordinates using NIfTI files.
+This part outlines the procedures using two Python scripts for extracting appropriate neuroanatomical labels based on intensities from XML files and mapping these intensities to MNI coordinates using NIfTI files.
 
 ## Table of Contents
 1. [Extraction and Saving of Intensities from XML File](#extraction-and-saving-of-intensities-from-xml-file)
 2. [Saving MNI Coordinates with Intensities](#saving-mni-coordinates-with-intensities)
 
 ## Extraction and Saving of Intensities from XML File
-- In the first step, we coppied Schafer 2018 atlas as an [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) from cat12 toolbox direcory in SPM to the present directory.
-- Next we extracted from this [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) the following infromation:  
-  - intensities
-  - anatomical name from Schafer Atlas.
+- In the first step, we copied the Schaefer 2018 atlas as an [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) from the CAT12 toolbox directory in SPM to the present directory.
+- Next, we extracted the following information from this [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml):
+  - Intensities
+  - Anatomical names from the Schaefer Atlas.
 
-  Next, these information were stored in [CSV file](/Atlases/Derivatives/XML_intensities.csv) for further processing.
+  Next, these pieces of information were stored in a [CSV file](/Atlases/Derivatives/XML_intensities.csv) for further processing.
 
 ## Saving MNI Coordinates with Intensities
-- In the text step, we also loaded [NIfTI image file](/Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii) containing informatin about MNI coordinates of each neural area depicted in Schafer atlas.
+- In the next step, we also loaded a [NIfTI image file](/Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii) containing information about MNI coordinates of each neural area depicted in the Schaefer atlas.
 
 ### Spatial Mapping and Coordinate Transformation
-- In the further step, we mapped intensity values to spatial indices from the NIfTI image 
-- Next, We transfored indices to MNI coordinates using the affine matrix.
-- Finaly, intensity values and coresponding MNI coordinates were saved in [CSV fie](./Atlases/Derivatives/mni_coordinates.csv).
+- In the following step, we mapped intensity values to spatial indices from the NIfTI image.
+- Next, we transformed indices to MNI coordinates using the affine matrix.
+- Finally, intensity values and corresponding MNI coordinates were saved in a [CSV file](./Atlases/Derivatives/mni_coordinates.csv).
 
-### Mapping MNI coordinates to AAL 3 atlas
- - Based on intensity values MNI coordinates and intensities from [CSV fie](./Atlases/Derivatives/mni_coordinates.csv) were merged with names of Schafer cortical regions into a single file. 
- - In the last step, we used `label4MRI` in R to extract AA3 label based on MNI coordinates and we relabeled name of regions using AA3 
+### Mapping MNI Coordinates to AAL 3 Atlas
+- Based on intensity values, MNI coordinates and intensities from the [CSV file](./Atlases/Derivatives/mni_coordinates.csv) were merged with names of Schaefer cortical regions into a single file.
+- In the last step, we used `label4MRI` in R to extract AAL 3 labels based on MNI coordinates and we relabeled names of regions using AAL 3.
