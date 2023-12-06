@@ -17,14 +17,11 @@ This document outlines the procedures useing two Python scripts for extracting a
   Next, these information were stored in [CSV file](/Atlases/Derivatives/XML_intensities.csv) for further processing.
 
 ## Saving MNI Coordinates with Intensities
-- In the text step, we also loaded [NIfTI image file](/Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii) containing informatin aobut 
-
-- Loading NIfTI image file [/Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii](./Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii)
+- In the text step, we also loaded [NIfTI image file](/Atlases/cat12_Schaefer2018_600Parcels_17Networks_order.nii) containing informatin about MNI coordinates of each neural area depicted in Schafer atlas
 
 ### Spatial Mapping and Coordinate Transformation
-- Mapping intensity values to spatial indices in the NIfTI image.
-- Transforming indices to MNI coordinates using the affine matrix.
-- Rounding median coordinates to the nearest integer.
+- In the further step, we mapped intensity values to spatial indices from the NIfTI image.
+- We transfored indices to MNI coordinates using the affine matrix.
 
 ### Data Compilation for Export
 - Compiling intensity values and corresponding MNI coordinates into a list.
