@@ -483,10 +483,14 @@ code.to.filer = pre.sc.data.to.MRI_no_out %>%
 #.....................................................................
 
 
-# selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
-pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out %>% 
-  filter(!is.na(TEQ_16) & !is.na(Kod.fMRI1)) %>% 
-  filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B" & !Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B" ) %>% 
+# Filtering respondents who did not underho MRI screening 
+pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss <-  pre.sc.data.to.MRI_no_out %>% 
+    filter(!Kod.fMRI1 %in% "3995B" & !Kod.fMRI1 %in% "4045B" & !Kod.fMRI1 %in% "3993B" & !Kod.fMRI1 %in% "4000B") %>% 
+  filter(!is.na(Kod.fMRI1)) 
+
+# Removal of respondents with low quality images
+pre.sc.data.to.MRI_no_out_cleaned = pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss %>% 
+  filter(!Kod.fMRI1 %in% "3429B" & !Kod.fMRI1 %in% "3175B") %>% 
   arrange(str_rank(Kod.fMRI1))
 
 # saving for matlab
@@ -499,6 +503,27 @@ per.male_female.s1=table(pre.sc.data.to.MRI_no_out_cleaned$Gender)/length(pre.sc
 
 codes_for_python <- pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1
 merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
+```
+
+```{r TEQ rel, include=FALSE}
+# TEQ
+TEQ.rel.total.1 <- ufs::scaleStructure(
+   select(pre.sc.data.to.MRI_no_out_cleaned, "TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14"),
+   digits = 2,
+   poly = TRUE,
+   samples = 5000
+ )
+
+# TEQ  
+ TEQ.rel.total.1.tab = paste0(
+   "",
+   round(TEQ.rel.total.1$output$cronbach.alpha,digits=2),
+   "," 
+   ," 95% CI[",round(TEQ.rel.total.1$intermediate$alpha$feldt$lower.ci$raw_alpha,digits=2),
+   "-",round(TEQ.rel.total.1$intermediate$alpha$feldt$upper.ci$raw_alpha,digits=2),"]")
+ TEQ.rel.omega.total.1 <- paste0(" and McDonald's ω: ",round(TEQ.rel.total.1$output$omega.psych, digits=2))
+ TEQ.rel.merged = paste0(TEQ.rel.total.1.tab, TEQ.rel.omega.total.1)
+
 ```
 
 ```{python quality_control_of_mages, include=FALSE}
@@ -738,7 +763,7 @@ exit
 
 ## Participants
 
-Screening of the missing values indicated that TEQ data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Results of quality assessment indicated that there was no respondent who would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items of the TEQ in the exact same way. Therefore, this respondent was removed from analysis. Finally, we removed `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned)` respondents with low aqulality or missing MRI data. This resulted in final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
+Screening of the missing values indicated that behavioral data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Quality assessment results indicated that no respondent would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items in empathy questionnaire in the same way Therefore, this respondent was removed from analysis. We also removed respondents with missing MRI data (*n* = `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss)`). Finally, the MRI images, specifically T1 weighted scans, underwent a visual quality check. `r nrow(pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss) - nrow(pre.sc.data.to.MRI_no_out_cleaned)`  scans were discarded due to quality issues, such as missing sections of the frontal lobe. This resulted in a final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
 <!-- First question was, whether it make sense to let intercepts to vary theoretically and it seems it does - it can be assumed that when degree of cortical thickness in e.g. anterior insula is 0 mm (e.g. due to brain tumor), degree of empathy would still vary across participants -->
 
@@ -901,7 +926,6 @@ df_python =pre.sc.data.to.MRI_no_out_cleaned
 
 ```{python non_linear_realtionships_L_AI, eval=FALSE, include=FALSE}
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
-
 
 #reticulate::repl_python()
 
@@ -1805,6 +1829,12 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
 
 ```
 
+## Measures
+
+Toronto Empathy Questionnaire (TEQ)
+
+  In this study, Cronbach's α was `r TEQ.rel.merged`.
+
 ## Statistical analysis
 
 In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, check of these outlying values did not suggest that that a study subjects would be responding to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ values are not normaly distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric met\hods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to variance heterogeneity across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses Linear Mixed Effect (LME) models. Definition of LME model is depicted in the equation below.
@@ -1814,6 +1844,13 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
 
 In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after hypotheses testing using linear model, we performed an exploratory analysis and fitted non-linear mixed effect models containing 1) quadratic, 2) cubic and 3) quartic terms. Conseqneutly, these models were compared using BIC to select the best fitting model.
+
+
+In the absence of pre-processed data, we executed a more comprehensive analysis pipeline. This pipeline began by defining a set of feature patterns (thickness, gyrification, depth, networks) to be iteratively analyzed. For each pattern, relevant MRI features alongside empathy scores were selected from our dataset. We then pre-processed the data, removing features with zero or near-zero variance and standardizing the remaining features.
+
+A key step in our analysis was the tuning of the Sparse PLS model. We determined the optimal number of components (keepX) using a leave-one-out cross-validation (LOOCV) approach. This tuning phase involved assessing the model's performance based on its R-squared value. Once the optimal keepX was identified, we built the final Sparse PLS model and used it for prediction.
+
+To evaluate the performance of each model, we calculated root mean square error of prediction (RMSEP), R-squared (R2), and Q-squared (Q2) values. These metrics provided insights into the models' ability to predict empathy scores accurately. We also extracted and saved the regression coefficients and component loadings for each model, facilitating a deeper understanding of the relationship between brain structure/function and empathy.
 
 ### Predicting degree of empathy form cortical measures: Machine Learning (ML) Analysis
 
@@ -2026,7 +2063,7 @@ print(best_models)
 if (file.exists("./Data/to_fast_knit.RData") & Fast_knit == TRUE) {
   load("./Data/to_fast_knit.RData")
   print(paste("Fast knitting...."))
-} else {
+  } else {
   
 # Define the column patterns to iterate over
 column_patterns <- c("thickness", "gyrification","depth","networks")  # Features to select for the model

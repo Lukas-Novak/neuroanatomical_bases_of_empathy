@@ -1,3 +1,4 @@
+source("renv/activate.R")
 setHook("rstudio.sessionInit", function(newSession) {
   if (is.null(rstudioapi::getActiveProject()))
     rstudioapi::openProject(stringr::str_subset(list.files(), "Rproj")) 
