@@ -1,5 +1,5 @@
-# Use an official R runtime as a parent image
-FROM rocker/rstudio:latest
+# Use an RStudio image with the specific R version
+FROM rocker/rstudio:4.3.0
 
 # Copy the current directory contents into the container at /app
 COPY . /home/rstudio
