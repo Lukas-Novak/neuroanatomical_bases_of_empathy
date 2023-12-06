@@ -7,6 +7,12 @@ COPY . /home/rstudio
 # Set the working directory
 WORKDIR /home/rstudio
 
+# set renv version
+ENV RENV_VERSION 1.0.3
+
+# Install renv
+RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
+
 # Install any needed packages specified in renv.lock
 RUN Rscript -e "install.packages('renv'); renv::restore()"
 

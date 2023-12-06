@@ -6,12 +6,12 @@ setHook("rstudio.sessionInit", function(newSession) {
 }, action = "append")
 
 # if you want to add credentials very time when push or pull type this command:
-system("git config --global --add safe.directory /home/rstudio")
-system("git switch master")
-system("git rebase")
-system("git remote set-url origin https://gitlab.com/lukas.novak/neuroanatomical_bases_of_empathy.git")
-system("git config --global user.email \"lukasjirinovak@gmail.com\"")
-system("git config --global user.name \"lukas.novak\"")
+# system("git config --global --add safe.directory /home/rstudio")
+# system("git switch master")
+# system("git rebase")
+# system("git remote set-url origin https://gitlab.com/lukas.novak/neuroanatomical_bases_of_empathy.git")
+# system("git config --global user.email \"lukasjirinovak@gmail.com\"")
+# system("git config --global user.name \"lukas.novak\"")
 
 if(!file.exists("Packages")) {
   dir.create("Packages")
