@@ -57,11 +57,10 @@ This study combines R code with Matlab code in the one processing pipeline. Thes
 8. Results reporting
    - a) after all previous steps are finished, the following file can be runned: `asd_allocentric_memory_vmb.R` and all tables and statistical calculations should be performed. However, it is important to note, that the only procedure which is not automated is **creation of figures**. This has to be done manually inside cat12 toolbox under: Results presentation → Surface overlay. 
 
-
 # Regions of Interest Analysis (ROI) notes
 - It was critical to test our hypotheses in the as similar region as possible with respect to finding from the past reseach. 
 - For this reason, the following steps took a place: 
-   1) We extracted MNI coordinates from previous studies examing neural bases of empathy (bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the left ACC (x = -2, y = 24, z = 38)3) 
+   1) We extracted MNI coordinates from [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examing neural bases of empathy (bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the left ACC (x = -2, y = 24, z = 38)3) 
    2) Next, using SPM12 Display function we open Schafer 2018 600 parcels atlas and wtitten MNI coordinates in mm window. After that intentisty values was displayed see Figure below:
    <br>
    <br>
@@ -69,9 +68,11 @@ This study combines R code with Matlab code in the one processing pipeline. Thes
    3) In the further step, we extracted intensity value displayed in the figure above
    4) Conseqently [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) containing list of intensities was opened. 
    5) In this [XML file](/Atlases/labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml) we found corresponding intensity (e.g. 281) and also corresponding name of region in Schaffer atlas (e.g. `17Networks_LH_DefaultB_PFCv_7`).
-   6) Consequently, this anatomical region (e.g. `17Networks_LH_DefaultB_PFCv_7`) was used in further analyses 
+   6) Consequently, cortical measures of this anatomical region (e.g. `17Networks_LH_DefaultB_PFCv_7`) were used in further ROI analyses. 
+   
+    This approch provided a relative certainigy that analysed region of interest (e.g. `17Networks_LH_DefaultB_PFCv_7`) in fact represents MNI coordinates from the [previous studies](https://doi.org/10.1016/j.neubiorev.2010.10.009) examing neural bases of empathy.
 
-# Labeling regions in exploratory analyses
+# Labeling regions in exploratory analyses 
 
 ## Overview
 This part outlines the procedures useing two Python scripts for extracting appropriate neuroanatomical labels based on intensities from XML files and mapping these intensities to MNI coordinates using NIfTI files.
