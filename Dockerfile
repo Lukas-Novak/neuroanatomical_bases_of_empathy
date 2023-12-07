@@ -2,64 +2,64 @@
 FROM rocker/rstudio:4.3.0
 
 # install necessary libraries
-#RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y \
     # libgmp3-dev: Necessary for the 'gmp' R package
     # Dependency for high precision arithmetic (gmp package in R)
-    #libgmp3-dev \
+    libgmp3-dev \
     # libmpfr-dev: Necessary for the 'Rmpfr' R package
     # Dependency for multiple-precision floating-point computations (Rmpfr package in R)
-    #libmpfr-dev \
+    libmpfr-dev \
     # libcurl4-openssl-dev: Necessary for R packages like 'RCurl', 'httr'
     # Dependency for URL transfer library (RCurl, httr package in R)
-    #libcurl4-openssl-dev \
+    libcurl4-openssl-dev \
     # libblas-dev: Necessary for linear algebra operations
     # Dependency for Basic Linear Algebra Subprograms (used by packages like lme4)
-    # libblas-dev \
+    libblas-dev \
     # liblapack-dev: Necessary for linear algebra routines
     # Dependency for LAPACK (Linear Algebra PACKage) used in many R packages including lme4
-    #liblapack-dev \
+    liblapack-dev \
     # build-essential: Provides compiler and related tools
     # Includes g++ (C++ compiler), make, and other utilities essential for building R packages
-    # build-essential \
+    build-essential \
     # For nlopr package
-    #cmake \
+    cmake \
     # libssl-dev: Necessary for R packages like 'openssl', 'httr'
     # Dependency for Secure Sockets Layer toolkit (openssl, httr package in R)
-    #libssl-dev \
+    libssl-dev \
     # libxml2-dev: Necessary for the 'XML', 'xml2' R packages
     # Dependency for XML processing (XML, xml2 package in R)
-    #libxml2-dev \
+    libxml2-dev \
     # libudunits2-dev: Necessary for the 'units' R package
     # Dependency for unit conversion (units package in R)
-    #libudunits2-dev \
+    libudunits2-dev \
     # libgdal-dev: Necessary for the 'rgdal' R package
     # Dependency for Geospatial Data Abstraction Library (rgdal package in R)
-    #libgdal-dev \
+    libgdal-dev \
     # libproj-dev: Necessary for the 'rgdal', 'proj4' R packages
     # Dependency for Cartographic projections library (rgdal, proj4 package in R)
-    #libproj-dev \
+    libproj-dev \
     # libgeos-dev: Necessary for the 'rgeos' R package
     # Dependency for Geometry Engine - Open Source (rgeos package in R)
-    #libgeos-dev \
+    libgeos-dev \
     # libcairo2-dev: Necessary for R packages like 'Cairo', 'grDevices'
     # Dependency for 2D graphics library (Cairo, grDevices package in R)
-     #libcairo2-dev \
+    libcairo2-dev \
     # libxt-dev: Necessary for R packages that need X11 graphics capabilities
     # Dependency for X11 toolkit intrinsics library (Graphics related packages in R)
-    #libxt-dev \
+    libxt-dev \
     # zlib1g-dev: Necessary for R packages like 'zlibbioc', 'Rsamtools'
     # Dependency for compression library (zlibbioc, Rsamtools package in R)
-    #zlib1g-dev \
+    zlib1g-dev \
     # libbz2-dev: Necessary for R packages that handle bzip2-compressed files
     # Dependency for bzip2 compression library (File compression related packages in R)
-    #libbz2-dev \
+    libbz2-dev \
     # liblzma-dev: Necessary for R packages that handle LZMA/XZ compression
     # Dependency for LZMA compression library (File compression related packages in R)
-    #liblzma-dev \
+    liblzma-dev \
     # libmagick++-dev: Necessary for the 'magick' R package
     # Dependency for image processing and 2D rendering (magick package in R)
-    #libmagick++-dev \
-    #&& rm -rf /var/lib/apt/lists/*
+    libmagick++-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
 COPY . /home/rstudio
@@ -82,13 +82,6 @@ RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 # Intall renv package
 RUN Rscript -e "install.packages('renv')" 
 RUN R -e "renv::consent(provided = TRUE)"
-
-# Install devtools or remotes package
-RUN R -e "install.packages('remotes')"
-
-# Install specific version of sass
-RUN R -e "remotes::install_version('sass', version = '0.4.7')"
-
 
 # Install any needed packages specified in renv.lock
 RUN Rscript -e "renv::restore()"

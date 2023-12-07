@@ -61,7 +61,7 @@ The processing pipeline is depicted in the README file
 # change name of a text in filenames
   # file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
 
-Fast_knit = FALSE
+Fast_knit = TRUE
 
 knitr::opts_chunk$set(cache.extra = knitr::rand_seed, message=FALSE, warning=FALSE)
 library(tidyverse)
