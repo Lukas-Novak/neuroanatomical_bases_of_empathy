@@ -2483,7 +2483,7 @@
     },
     "lme4": {
       "Package": "lme4",
-      "Version": "1.1-35.1",
+      "Version": "1.1-34",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
@@ -2505,7 +2505,7 @@
         "stats",
         "utils"
       ],
-      "Hash": "07fb0c5b727b15b0ce40feb641498e4e"
+      "Hash": "73ed88b282d27d4cf3d89b744aa21217"
     },
     "lmerTest": {
       "Package": "lmerTest",
