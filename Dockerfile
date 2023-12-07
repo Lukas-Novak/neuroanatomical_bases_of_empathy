@@ -77,7 +77,7 @@ ENV RENV_VERSION 1.0.3
 RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 
 # Set options in R for increased timeout
-RUN Rscript -e "options(timeout=300)"  # Setting timeout to 300 seconds
+# RUN Rscript -e "options(timeout=300)"  # Setting timeout to 300 seconds
 
 # Intall renv package
 RUN Rscript -e "install.packages('renv')" 
