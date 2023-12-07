@@ -1837,14 +1837,16 @@ Toronto Empathy Questionnaire (TEQ)
 
 ## Statistical analysis
 
-In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, checking these outlying values did not suggest that study subjects would respond to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ scores are not normally distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test hypotheses of this study. In the first step, we compared sociodemographic groups in their empathy level. Nonetheless, due to heterogeneity of variances across certain sociodemographic groups, we utilized a robust versions of parametric test for group comparisons. Next, we performed correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on the hypothesis testing. To the study hypotheses, the Linear Mixed Effect (LME) models were used. Definition of LME model is depicted in the equation below.
+In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, checking these outlying values did not suggest that study subjects would respond to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ scores are not normally distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of the histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test the hypotheses of this study.
+    In the first step of our analysis, we compared sociodemographic groups in their empathy level. Nonetheless, due to the heterogeneity of variances across certain sociodemographic groups, we utilized robust versions of parametric tests for group comparisons. Next, we performed a correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on hypothesis testing. The Linear Mixed Effect (LME) models were used to test the study hypotheses. The definition of the LME model is depicted in the equation below.
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
 
-In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after hypotheses testing using linear model, we performed an exploratory analysis and fitted non-linear mixed effect models containing 1) quadratic, 2) cubic and 3) quartic terms. Conseqneutly, these models were compared using BIC to select the best fitting model.
+In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after testing the hypoth-eses using a linear model, we fitted non-linear mixed effect models containing 1) quadratic, 2) cubic, and 3) quartic terms. Consequently, these models were compared using BIC to select the best-fitting model.
 
+**Machine learning using Sparse Partially Least Squares regression (SPLS)**
 
 In the absence of pre-processed data, we executed a more comprehensive analysis pipeline. This pipeline began by defining a set of feature patterns (thickness, gyrification, depth, networks) to be iteratively analyzed. For each pattern, relevant MRI features alongside empathy scores were selected from our dataset. We then pre-processed the data, removing features with zero or near-zero variance and standardizing the remaining features.
 
@@ -1963,7 +1965,9 @@ In the further step, we tested relationships between cortical thickness of these
 cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 ```
 
-## Predicting degree of empathy from morphological features
+## Predicting degree of empathy form cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS) 
+
+
 
 ```{r selecting_number_of_components_by_BIC, include=FALSE}
 pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>% 
@@ -2066,7 +2070,7 @@ if (file.exists("./Data/to_fast_knit.RData") & Fast_knit == TRUE) {
   } else {
   
 # Define the column patterns to iterate over
-column_patterns <- c("thickness", "gyrification","depth","networks")  # Features to select for the model
+column_patterns <- c("thickness", "gyrification","depth")  # Features to select for the model
 
 # Initialize a list to store models' overall performance
 r2_oberve_predicted <- list()                  # Empty list to hold overall model performance
