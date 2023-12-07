@@ -1947,12 +1947,14 @@ flextable::save_as_docx(ITT_tab_cor_tab,
 knitr::include_graphics("./MRI_results/neural_image.png")
 ```
 
-In the further step, we tested relationships between cortical thickness of these areas and empathy using non-linear statistical models. It was revealed that in left acc, non-linear models did not outperformed linear model in predicting empathy from cortical thickness (see Supplementary material 1). However, in left insula, quadratic model outperformed linear model in predicting degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot), Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot). In right insula, no significant effect was found in any of non-linear model (Supplementary Material 1).
+In the further step, we tested relationships between cortical thickness of these three areas and empathy using non-linear statistical models. It was revealed that in the left ACC, non-linear models did not outperform linear model in predicting empathy based on cortical thick-ness (see Supplementary material 1).  However, in the left insula, the quadratic model outperformed the linear model in predicting the degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot) and Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot)). In right insula, no significant effect was found in any of non-linear models (Supplementary Material 1).
 
-```{r NonLinearEffectsPlot, fig.cap="Fit of different  model terms in left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
+```{r NonLinearEffectsPlot, fig.cap="Fit of different model terms (linear, quadratic, cubic, quartic) in the left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
 cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 ```
+*Note*. BIC = Bayesian Information Criterion
+
 
 ## Predicting degree of empathy form cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS) 
 
@@ -2152,7 +2154,7 @@ overall_models_performance_merged_tibble <-  overall_models_performance %>% bind
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with single component (Figure\ \@ref(fig:bic-plot). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted degree of empathy in participants (Figure\ \@ref(fig:RsquaredPlot). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness and sulcus depth predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  empathy score (Table \@ref(tab:overallPerformance)).
+  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrifica-tion most strongly predicted the degree of empathy in participants. (Figure\ \@ref(fig:RsquaredPlot)). In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures such as thickness predicted empathy scores to a lower degree. Cross validation using LOO further revealed that sulcal depth is superior over gyrification in predicting degree of empathy on unseen data. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)`  empathy score (Table \@ref(tab:overallPerformance)).
 
 ```{r RsquaredPlot, fig.cap= "Relathionship between predicted values by the model and oberved values in data", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth

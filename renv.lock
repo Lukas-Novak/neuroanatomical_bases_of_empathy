@@ -1293,13 +1293,9 @@
     "equatiomatic": {
       "Package": "equatiomatic",
       "Version": "0.3.1",
-      "Source": "GitHub",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "equatiomatic",
-      "RemoteUsername": "datalorax",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "29ff168f24dffd2f1aea552a4f444efafe3f4f32",
+      "Source": "Local",
+      "RemoteType": "local",
+      "RemoteUrl": "./R_packags_to_install/datalorax-equatiomatic-cran-v0.3-39-g29ff168.tar.gz",
       "Requirements": [
         "R",
         "broom",
@@ -1309,7 +1305,7 @@
         "stats",
         "utils"
       ],
-      "Hash": "f6a152235a22e12c294c50c3968a2057"
+      "Hash": "63b53aab8c6e1b30ada13b95f0c20b49"
     },
     "estimability": {
       "Package": "estimability",

@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
     libmpfr-dev \
     # libcurl4-openssl-dev: Necessary for R packages like 'RCurl', 'httr'
     # Dependency for URL transfer library (RCurl, httr package in R)
-
+    libcurl4-openssl-dev \
     # libblas-dev: Necessary for linear algebra operations
     # Dependency for Basic Linear Algebra Subprograms (used by packages like lme4)
     libblas-dev \
@@ -22,8 +22,7 @@ RUN apt-get update && apt-get install -y \
     # Includes g++ (C++ compiler), make, and other utilities essential for building R packages
     build-essential \
     # For nlopr package
-    cmake \ 
-    libcurl4-openssl-dev \
+    cmake \
     # libssl-dev: Necessary for R packages like 'openssl', 'httr'
     # Dependency for Secure Sockets Layer toolkit (openssl, httr package in R)
     libssl-dev \
