@@ -1,5 +1,5 @@
 # Use an RStudio image with the specific R version
-FROM rocker/rstudio:4.3.2
+FROM rocker/rstudio:4.3.0
 
 # install necessary libraries
 RUN apt-get update && apt-get install -y \
