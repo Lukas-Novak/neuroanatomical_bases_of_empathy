@@ -14,13 +14,13 @@ RUN apt-get update && apt-get install -y \
     libcurl4-openssl-dev \
     # libblas-dev: Necessary for linear algebra operations
     # Dependency for Basic Linear Algebra Subprograms (used by packages like lme4)
-    libblas-dev \
+    # libblas-dev \
     # liblapack-dev: Necessary for linear algebra routines
     # Dependency for LAPACK (Linear Algebra PACKage) used in many R packages including lme4
-    liblapack-dev \
+    #liblapack-dev \
     # build-essential: Provides compiler and related tools
     # Includes g++ (C++ compiler), make, and other utilities essential for building R packages
-    build-essential \
+    # build-essential \
     # For nlopr package
     cmake \
     # libssl-dev: Necessary for R packages like 'openssl', 'httr'
@@ -58,7 +58,7 @@ RUN apt-get update && apt-get install -y \
     liblzma-dev \
     # libmagick++-dev: Necessary for the 'magick' R package
     # Dependency for image processing and 2D rendering (magick package in R)
-    libmagick++-dev \
+    #libmagick++-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
