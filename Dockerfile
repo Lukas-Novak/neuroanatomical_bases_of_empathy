@@ -81,6 +81,14 @@ RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 
 # Intall renv package
 RUN Rscript -e "install.packages('renv')" 
+RUN R -e "renv::consent(provided = TRUE)"
+
+# Install devtools or remotes package
+RUN R -e "install.packages('remotes')"
+
+# Install specific version of sass
+RUN R -e "remotes::install_version('sass', version = '0.4.7')"
+
 
 # Install any needed packages specified in renv.lock
 RUN Rscript -e "renv::restore()"
