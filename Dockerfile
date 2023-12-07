@@ -90,4 +90,6 @@ RUN Rscript -e "renv::restore()"
 EXPOSE 8585
 
 # Define environment variable
+ENV RENV_WATCHDOG_ENABLED FALSE
+
 ENV NAME neural_bases_of_empathy
