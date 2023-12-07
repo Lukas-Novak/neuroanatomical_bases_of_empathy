@@ -61,7 +61,7 @@ The processing pipeline is depicted in the README file
 # change name of a text in filenames
   # file.rename(list.files(pattern = "DSES"), stringr::str_replace(list.files(pattern = "DSES"),pattern = "DSES", "TEQ"))
 
-Fast_knit = TRUE
+Fast_knit = FALSE
 
 knitr::opts_chunk$set(cache.extra = knitr::rand_seed, message=FALSE, warning=FALSE)
 library(tidyverse)
@@ -1846,23 +1846,17 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 
 In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after testing the hypoth-eses using a linear model, we fitted non-linear mixed effect models containing 1) quadratic, 2) cubic, and 3) quartic terms. Consequently, these models were compared using BIC to select the best-fitting model.
 
-**Machine learning using Sparse Partially Least Squares regression (SPLS)**
-
-In the absence of pre-processed data, we executed a more comprehensive analysis pipeline. This pipeline began by defining a set of feature patterns (thickness, gyrification, depth, networks) to be iteratively analyzed. For each pattern, relevant MRI features alongside empathy scores were selected from our dataset. We then pre-processed the data, removing features with zero or near-zero variance and standardizing the remaining features.
-
-A key step in our analysis was the tuning of the Sparse PLS model. We determined the optimal number of components (keepX) using a leave-one-out cross-validation (LOOCV) approach. This tuning phase involved assessing the model's performance based on its R-squared value. Once the optimal keepX was identified, we built the final Sparse PLS model and used it for prediction.
-
-To evaluate the performance of each model, we calculated root mean square error of prediction (RMSEP), R-squared (R2), and Q-squared (Q2) values. These metrics provided insights into the models' ability to predict empathy scores accurately. We also extracted and saved the regression coefficients and component loadings for each model, facilitating a deeper understanding of the relationship between brain structure/function and empathy.
-
-### Predicting degree of empathy form cortical measures: Machine Learning (ML) Analysis
-
-  Finally, we evaluated each model’s performance using coefficient of determination (R2) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies (Varoquaux & Thirion, 2014). The R statistical software (version 4.3.0; R Core Team, 2020), Python 3 (Van Rossum & Drake, 2009) were used for most of statistical analysis. 
+**Predicting degree of empathy from cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS)**
+ 
+  In the further step, we aimed to predict empathy scores from morphometric measures such as sulcus depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulcus depth, gyrification, and cortical thickness from each neural area. Next, we used these values to predict the degree of empathy. To predict the degree of empathy from morphometric measures, we used Spharse Partial Least Squares Regression (SPLSR), which is suitable for handling the multicollinearity often found in morphometric measures.
+  Prior to fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed, and variables were scaled. To select the appropriate number of components in SPLSR, we first tried to fit SPLSR models with a varying number of components. Next, we used the BIC to identify the optimal number of components for our PLSR models. As the number of features in our SPLSR models was relatively large (around 600), selecting only the most relevant features was necessary. The feature selection was done using the Leave-One-Out (LOO) cross-validation method. In LOO cross-validation, the model is trained multiple times, each time leaving out one participant from the training set and using it as the test set. This is particularly suitable with respect to the present study sample size because it maximizes the amount of data used for training while still allowing for validation. After the optimal number of features in each of the cortical measures was found, we built the three SPLSR models (for thickness, depth, and gyrification) and used them for the prediction of empathy degree. We used LOO cross-validation not only for feature selection but also for assessing each model's effectiveness on data it has not been trained with. During this process, we measured the models' accuracy by calculating three key statistics: the Root Mean Square Error of Prediction (RMSEP), R², and the cross-validated coefficient of determination (Q²). 
+  Finally, we evaluated each model’s performance using the coefficient of determination (R2) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies (Varoquaux & Thirion, 2014). The R statistical software (version 4.3.0; R Core Team, 2020) and Python 3 (Van Rossum & Drake, 2009) were used for most statistical analysis. 
 
 # Results
 
 ### Socio-demographic differences, correlation analysis and hypotheses testing
 
-Socio-demographic testing indicated that most of the participants had university education, were not married, were females and religious. Futher details can be found in \@ref(tab:socdemtab).
+  Socio-demographic testing indicated that most participants had a university education, were not married, were female, and were religious. Wilcoxon test indicated that there is a significant difference between males and females in empathy scores. Further details can be found in Table \@ref(tab:socdemtab).
 
 ```{r socio_demographic_testing, include=FALSE}
 source("./R_scripts/mult.g.comp.R")
@@ -1882,8 +1876,8 @@ block_section(op_section)
 ```
 
 ```{r socdemtab,  echo=FALSE}
-apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of particiapnts",
-          note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of particiapnts") 
+apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of participants",
+          note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of participants") 
 ```
 
 <!-- Correlation table -->
@@ -1945,16 +1939,11 @@ flextable::save_as_docx(ITT_tab_cor_tab,
                         path = "Supplementary_materials/Supplementary_Material_2.docx", pr_section = sect_properties)
 ```
 
-### Regions of Interest analysis
+## Regions of Interest analysis: association between cortical thickness and empathy
 
-### Estimating empathy level from multiple cortical features
+  Using linear mixed effect models, it was revealed that contrary to our Hypothesis (H1), there was a significant negative association between the cortical thickness of the left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, contrary to our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. The neural localization of these areas is depicted in Figure \ \@ref(fig:NeuralDepictionofRegionsofInterest) below. 
 
-## Association between cortical thickness and empathy
-
-Using linear mixed effect models, it was revealed that on contrary to our Hypothesis (H1) there was a significant negative association between cortical thickness of left insula and empathy score: *b* = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: *b* = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, on contrary with our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: *b* = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. 
-Neural localization of these areas is depicted in the Figure\ \@ref(fig:NeuralDepictionofRegionsofInterest) below. 
-
-```{r NeuralDepictionofRegionsofInterest, fig.cap="From left: neural localization of left insula, right insula and left ACC", height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
+```{r NeuralDepictionofRegionsofInterest, fig.cap="from left - neural localization of the left insula, the right insula and the left ACC", height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 knitr::include_graphics("./MRI_results/neural_image.png")
 ```
 
