@@ -5,6 +5,8 @@ FROM rocker/rstudio:4.3.0
 RUN apt-get update && apt-get install -y \
     # necessary for gmp package
     libgmp3-dev \
+    # necessary for Rmpfr package
+    libmpfr-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
