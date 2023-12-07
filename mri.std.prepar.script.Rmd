@@ -2450,8 +2450,8 @@ if (num_plots_loadings_coef > 2) {
 
 ```
 
-## Regression coefficients and component loadings from  PLS models
-  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related with empathy, other regions had a negative relationship with this trait (Figure\ \@ref(fig:PLSRegressionCoeffitients). Interestingly however, in cortical thickness all regions were positively related with empathy (Figure\ \@ref(fig:PLSRegressionCoeffitients). The most stronger positive predictor of empathy score was sulcus depth in Superior Temporal Gyrus. The most stronger negative predictor of empathy was gyrification in the Medial Wall (Figure\ \@ref(fig:PLSRegressionCoeffitients)). Component loadings across the three cortical measures are reported in Supplementary material 1. 
+## Regression coefficients and component loadings from SPLSR models
+  Exploration of the relationship between different cortical measures and empathy provid-ed mixed results. Although some regions were positively related to empathy, other regions had a negative relationship with this trait (Figure 4). The stronger positive predictor of the empathy score was sulcus depth in the Superior Temporal Gyrus. The gyrification in the Medial Wall was the strongest negative predictor of empathy.  Interestingly, however, in cortical thickness, all regions were positively related to empathy (Figure 4). Component loadings across the three cortical measures are reported in Supplementary Material 1. 
   
 ![Figure x: Sandardised regression coeffitients from the PLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
 

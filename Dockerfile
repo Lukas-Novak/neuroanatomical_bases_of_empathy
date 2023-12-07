@@ -71,13 +71,10 @@ WORKDIR /home/rstudio
 RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
 
 # set renv version
-ENV RENV_VERSION 1.0.3
+ENV RENV_VERSION 1.0.2
 
 # Install renv
 RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
-
-# Set options in R for increased timeout
-# RUN Rscript -e "options(timeout=300)"  # Setting timeout to 300 seconds
 
 # Intall renv package
 RUN Rscript -e "install.packages('renv')" 
@@ -89,7 +86,6 @@ RUN Rscript -e "renv::restore()"
 # Expose the port RStudio will run on
 EXPOSE 8585
 
-# Define environment variable
+# Define environment variables
 ENV RENV_WATCHDOG_ENABLED FALSE
-
 ENV NAME neural_bases_of_empathy
