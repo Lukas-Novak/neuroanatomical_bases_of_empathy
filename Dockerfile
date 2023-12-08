@@ -71,6 +71,7 @@ COPY . /home/rstudio
 # Set the working directory
 WORKDIR /home/rstudio
 
+
 # install remotes
 RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
 
