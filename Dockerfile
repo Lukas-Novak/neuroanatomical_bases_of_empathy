@@ -74,6 +74,8 @@ COPY . /home/rstudio
 # Set the working directory
 WORKDIR /home/rstudio
 
+# install lme4 package separately as there are problems using instalation throuh renv
+RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
 
 # install remotes
 RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
@@ -94,4 +96,3 @@ RUN Rscript -e "renv::restore()"
 
 # Expose the port RStudio will run on
 EXPOSE 8585
-
