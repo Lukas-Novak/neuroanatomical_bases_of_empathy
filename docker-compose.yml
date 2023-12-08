@@ -8,6 +8,5 @@ services:
       - ./:/home/rstudio
       - ./.Rprofile:/home/rstudio/.Rprofile
       - ./renv:/home/rstudio/renv
-      - ./renv:/home/rstudio/mri.std.prepar.script.Rmd
     environment:
       - DISABLE_AUTH=true
