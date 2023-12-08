@@ -62,7 +62,9 @@ RUN apt-get update && apt-get install -y \
     # libnlopt-dev: Necessary for the 'nloptr' R package
     # Dependency for nonlinear optimization (nloptr package in R)
     libnlopt-dev \
-    # Clean up to reduce the size of the image
+    # Install RCP eigen
+    r-cran-rcppeigen \
+    # # Clean up to reduce the size of the image 
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
