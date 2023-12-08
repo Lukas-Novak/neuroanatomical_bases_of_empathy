@@ -65,7 +65,7 @@ RUN apt-get update && apt-get install -y \
     # Install RCP eigen
     r-cran-rcppeigen \
     # # Clean up to reduce the size of the image 
-    libjpeg-dev \
+    gcc-10 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
