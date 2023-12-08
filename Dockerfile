@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y \
     # build-essential: Provides compiler and related tools
     # Includes g++ (C++ compiler), make, and other utilities essential for building R packages
     build-essential \
-    # For nlopr package
+    # cmake: Necessary for building and managing software (used by nloptr package)
     cmake \
     # libssl-dev: Necessary for R packages like 'openssl', 'httr'
     # Dependency for Secure Sockets Layer toolkit (openssl, httr package in R)
@@ -62,6 +62,7 @@ RUN apt-get update && apt-get install -y \
     # libnlopt-dev: Necessary for the 'nloptr' R package
     # Dependency for nonlinear optimization (nloptr package in R)
     libnlopt-dev \
+    # Clean up to reduce the size of the image
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
