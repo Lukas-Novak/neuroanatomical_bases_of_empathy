@@ -63,9 +63,13 @@ RUN apt-get update && apt-get install -y \
     # Dependency for nonlinear optimization (nloptr package in R)
     libnlopt-dev \
     # Install RCP eigen
-    r-cran-rcppeigen \
-    # # Clean up to reduce the size of the image 
-    gcc-10 \
+    libgmp3-dev \
+    # libharfbuzz-dev: Necessary for the 'textshaping' R package
+    # Dependency for text shaping and rendering
+    libharfbuzz-dev \
+    # libfribidi-dev: Necessary for the 'textshaping' R package
+    # Dependency for bidirectional text handling
+    libfribidi-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
