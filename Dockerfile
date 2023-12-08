@@ -59,6 +59,9 @@ RUN apt-get update && apt-get install -y \
     # libmagick++-dev: Necessary for the 'magick' R package
     # Dependency for image processing and 2D rendering (magick package in R)
     libmagick++-dev \
+    # libnlopt-dev: Necessary for the 'nloptr' R package
+    # Dependency for nonlinear optimization (nloptr package in R)
+    libnlopt-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the current directory contents into the container at /app
