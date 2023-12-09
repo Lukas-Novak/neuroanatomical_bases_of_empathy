@@ -1,5 +1,6 @@
 # Use an RStudio image with the specific R version
 FROM rocker/rstudio:4.3.0
+LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
 # install necessary libraries
 RUN apt-get update && apt-get install -y \
@@ -72,11 +73,21 @@ RUN apt-get update && apt-get install -y \
     libfribidi-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy the current directory contents into the container at /app
-COPY . /home/rstudio
+# Create a system user 'app' and a group 'app'
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
 
-# Set the working directory
-WORKDIR /home/rstudio
+# Set the working directory to /home/app
+WORKDIR /home/app
+
+# Change ownership of the /home/app directory to user 'app'
+RUN chown app:app -R /home/app
+
+# Create a directory for R packages
+RUN mkdir -p /home/app/packages
+
+# Set custom library path for R packages and install lme4 package
+RUN R -e '.libPaths("/home/app/packages")
 
 # install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
@@ -84,19 +95,30 @@ RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-pr
 # install remotes
 RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
 
-# Define environment variables
+# Define environment variables for renv and project
 ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
 ENV NAME neural_bases_of_empathy
+# Set custom library path for renv
+ENV RENV_PATHS_LIBRARY /home/app/packages 
 
-# Install renv
+# Install renv from GitHub at the specified version
 RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 
-# Intall renv package
+# Provide consent for sharing anonymous data to improve renv package
 RUN R -e "renv::consent(provided = TRUE)"
 
-# Install any needed packages specified in renv.lock
+# Copy only the renv.lock file to use Docker's cache effectively
+COPY renv.lock /home/app/
+
+# Restore the R packages using renv
 RUN Rscript -e "renv::restore()"
+
+# Non-interactive renv::snapshot to save the 'lme4' package
+RUN Rscript -e "renv::snapshot(confirm = FALSE)"
+
+# Copy the current directory contents into the container at /home/app
+COPY . /home/app
 
 # Expose the port RStudio will run on
 EXPOSE 8585
