@@ -79,7 +79,7 @@ RUN chown app:app -R /home/app
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
 ENV RENV_VERSION 1.0.3
 # These two packages needs to be installed outside R as there are some problems with their instalation
-RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
+RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
 COPY renv.lock renv.lock
 ENV RENV_PATHS_LIBRARY renv/library
 RUN Rscript -e 'renv::restore()'
