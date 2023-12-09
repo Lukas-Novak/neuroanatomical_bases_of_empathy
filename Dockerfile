@@ -79,9 +79,6 @@ RUN chown app:app -R /home/app
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
 ENV RENV_VERSION 1.0.3
 # These two packages needs to be installed outside R as there are some problems with their instalation
-RUN R -e "install.packages('textshaping', version = '0.3.6',  upgrade = FALSE, dependencies=TRUE)"
-# As psychtollbox is updatad frequently it is a good idea to reinstail it during docker compose
-# Making compilation reproducible via renv package
 RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 COPY renv.lock renv.lock
 ENV RENV_PATHS_LIBRARY renv/library
