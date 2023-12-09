@@ -84,7 +84,7 @@ WORKDIR /home/app
 RUN chown app:app -R /home/app
 
 # Create a directory for R packages
-RUN mkdir -p /home/app/packages
+RUN mkdir -p /packages
 
 # Set custom library path for R packages and install lme4 package
 # RUN R -e '.libPaths("/home/app/packages")' 
