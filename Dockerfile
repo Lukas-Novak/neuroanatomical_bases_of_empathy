@@ -87,7 +87,7 @@ RUN chown app:app -R /home/app
 RUN mkdir -p /home/app/packages
 
 # Set custom library path for R packages and install lme4 package
-RUN R -e '.libPaths("/home/app/packages")'
+RUN R -e '.libPaths("/home/app/packages")' 
 
 # install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
