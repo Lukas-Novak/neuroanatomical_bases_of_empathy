@@ -4,7 +4,7 @@ services:
     build: .
     ports:
       - 127.0.0.1:8585:8787
-    volumes:
+#    volumes:
       # - ./:/home/rstudio
       # - ./.Rprofile:/home/rstudio/.Rprofile
       # - ./renv:/home/rstudio/renv
