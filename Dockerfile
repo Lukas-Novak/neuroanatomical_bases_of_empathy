@@ -87,13 +87,13 @@ RUN chown app:app -R /home/app
 RUN mkdir -p /home/app/packages
 
 # Set custom library path for R packages and install lme4 package
-RUN R -e '.libPaths("/home/app/packages")
+RUN R -e '.libPaths("/home/app/packages")'
 
 # install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
 
 # install remotes
-RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
+# RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
 
 # Define environment variables for renv and project
 ENV RENV_VERSION 1.0.3
@@ -102,8 +102,8 @@ ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
 ENV RENV_PATHS_LIBRARY /home/app/packages 
 
-# Install renv from GitHub at the specified version
-RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
+# Install renv from Cran at the specified version
+RUN Rscript -e "install.packages('renv', version = ${RENV_VERSION}, repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
 RUN R -e "renv::consent(provided = TRUE)"
