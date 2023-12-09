@@ -1,12 +1,8 @@
-# Use an RStudio image with the specific R version
 FROM rocker/rstudio:4.3.0
 LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
-RUN addgroup --system app \
-    && adduser --system --ingroup app app
-
-# install necessary libraries
-RUN apt-get update && apt-get install -y sudo \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sudo \
     # libgmp3-dev: Necessary for the 'gmp' R package
     # Dependency for high precision arithmetic (gmp package in R)
     libgmp3-dev \
@@ -74,57 +70,24 @@ RUN apt-get update && apt-get install -y sudo \
     # libfribidi-dev: Necessary for the 'textshaping' R package
     # Dependency for bidirectional text handling
     libfribidi-dev \
-    && echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers \
     && rm -rf /var/lib/apt/lists/*
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
 
-# Add app user to sudoers
-#RUN adduser app sudo
-#RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-
-USER app
-
-# Set the working directory to /home/app
 WORKDIR /home/app
-
-# Change ownership of the /home/app directory to user 'app'
 RUN chown app:app -R /home/app
-
-# Create a directory for R packages
-# RUN mkdir -p /packages
-
-# Set custom library path for R packages and install lme4 package
-# RUN R -e '.libPaths("/home/app/packages")' 
-
-# install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
-
-# install remotes
-# RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
-
-# Define environment variables for renv and project
 ENV RENV_VERSION 1.0.3
-ENV RENV_WATCHDOG_ENABLED FALSE
-ENV NAME neural_bases_of_empathy
-# Set custom library path for renv
+# These two packages needs to be installed outside R as there are some problems with their instalation
+RUN R -e "install.packages('textshaping', version = '0.3.6',  upgrade = FALSE, dependencies=TRUE)"
+# As psychtollbox is updatad frequently it is a good idea to reinstail it during docker compose
+# Making compilation reproducible via renv package
+RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
+COPY renv.lock renv.lock
 ENV RENV_PATHS_LIBRARY renv/library
+RUN Rscript -e 'renv::restore()'
 
-# Install renv from Cran at the specified version
-RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
 
-# Provide consent for sharing anonymous data to improve renv package
-RUN R -e "renv::consent(provided = TRUE)"
-
-# Copy only the renv.lock file to use Docker's cache effectively
-COPY renv.lock /home/app/
-
-# Restore the R packages using renv
-RUN Rscript -e "renv::restore()"
-
-# Non-interactive renv::snapshot to save the 'lme4' package
-# RUN Rscript -e "renv::snapshot(confirm = FALSE)"
-
-# Copy the current directory contents into the container at /home/app
-COPY . /home/app
-
-# Expose the port RStudio will run on
+COPY app .
+#USER app
 EXPOSE 8583
