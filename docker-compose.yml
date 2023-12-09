@@ -5,8 +5,12 @@ services:
     ports:
       - 127.0.0.1:8585:8787
     volumes:
-      - ./:/home/rstudio
-      - ./.Rprofile:/home/rstudio/.Rprofile
-      - ./renv:/home/rstudio/renv
+      # - ./:/home/rstudio
+      # - ./.Rprofile:/home/rstudio/.Rprofile
+      # - ./renv:/home/rstudio/renv
+      # - ./Scripts:/home/rstudio/Scripts
+      # - ./mri.std.prepar.script.Rmd:/home/rstudio/mri.std.prepar.script.Rmd
+      # - ./Data:/home/rstudio/Data
+      # - ./.netrc:/home/rstudio/.netrc
     environment:
       - DISABLE_AUTH=true
