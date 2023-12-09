@@ -85,6 +85,6 @@ ENV RENV_PATHS_LIBRARY renv/library
 RUN Rscript -e 'renv::restore()'
 
 
-COPY app .
+COPY . .
 #USER app
 EXPOSE 8583
