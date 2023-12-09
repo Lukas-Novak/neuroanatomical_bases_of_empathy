@@ -96,9 +96,9 @@ RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-pr
 # RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
 
 # Define environment variables for renv and project
-# ENV RENV_VERSION 1.0.3
+ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
-# ENV NAME neural_bases_of_empathy
+ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
 ENV RENV_PATHS_LIBRARY /packages 
 
