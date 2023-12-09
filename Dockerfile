@@ -84,7 +84,7 @@ WORKDIR /home/app
 RUN chown app:app -R /home/app
 
 # Create a directory for R packages
-RUN mkdir -p /packages
+# RUN mkdir -p /packages
 
 # Set custom library path for R packages and install lme4 package
 # RUN R -e '.libPaths("/home/app/packages")' 
@@ -100,7 +100,7 @@ ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
 ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
-ENV RENV_PATHS_LIBRARY /packages 
+ENV RENV_PATHS_LIBRARY renv/library
 
 # Install renv from Cran at the specified version
 RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
@@ -115,10 +115,10 @@ COPY renv.lock /home/app/
 RUN Rscript -e "renv::restore()"
 
 # Non-interactive renv::snapshot to save the 'lme4' package
-RUN Rscript -e "renv::snapshot(confirm = FALSE)"
+# RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 # Copy the current directory contents into the container at /home/app
-COPY . /home/app
+COPY app .
 
 # Expose the port RStudio will run on
 EXPOSE 8583
