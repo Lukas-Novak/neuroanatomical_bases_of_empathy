@@ -118,7 +118,7 @@ RUN Rscript -e "renv::restore()"
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 # Copy the current directory contents into the container at /home/app
-COPY /home/app .
+COPY . /home/app
 
 # Expose the port RStudio will run on
 EXPOSE 8583
