@@ -4,12 +4,12 @@ services:
     build: .
     ports:
       - 127.0.0.1:8583:8787
-    volumes:
-      - ./:/home/rstudio
+    # volumes:
+      # - ./:/home/rstudio
       #- ./:/home/app/packages
-      - ./:/home/app
-      - ./.Rprofile:/home/rstudio/.Rprofile
-      - ./renv:/home/rstudio/renv
+      # - ./:/home/app
+      # - ./.Rprofile:/home/rstudio/.Rprofile
+      # - ./renv:/home/app/renv
       # - ./Scripts:/home/rstudio/Scripts
       # - ./mri.std.prepar.script.Rmd:/home/rstudio/mri.std.prepar.script.Rmd
       # - ./Data:/home/rstudio/Data
