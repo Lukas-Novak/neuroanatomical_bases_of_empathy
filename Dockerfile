@@ -3,7 +3,7 @@ FROM rocker/rstudio:4.3.0
 LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
 # install necessary libraries
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y sudo \
     # libgmp3-dev: Necessary for the 'gmp' R package
     # Dependency for high precision arithmetic (gmp package in R)
     libgmp3-dev \
@@ -73,9 +73,10 @@ RUN apt-get update && apt-get install -y \
     libfribidi-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Create a system user 'app' and a group 'app'
-RUN addgroup --system app \
-    && adduser --system --ingroup app app
+# Add app user to sudoers
+RUN adduser app sudo
+RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+USER app
 
 # Set the working directory to /home/app
 WORKDIR /home/app
