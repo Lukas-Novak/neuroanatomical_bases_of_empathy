@@ -2,6 +2,9 @@
 FROM rocker/rstudio:4.3.0
 LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
+
 # install necessary libraries
 RUN apt-get update && apt-get install -y sudo \
     # libgmp3-dev: Necessary for the 'gmp' R package
@@ -71,11 +74,13 @@ RUN apt-get update && apt-get install -y sudo \
     # libfribidi-dev: Necessary for the 'textshaping' R package
     # Dependency for bidirectional text handling
     libfribidi-dev \
+    && echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers \
     && rm -rf /var/lib/apt/lists/*
 
 # Add app user to sudoers
-RUN adduser app sudo
-RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+#RUN adduser app sudo
+#RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
 USER app
 
 # Set the working directory to /home/app
