@@ -1,5 +1,6 @@
 # Use an RStudio image with the specific R version
 FROM rocker/rstudio:4.3.0
+LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
 # install necessary libraries
 RUN apt-get update && apt-get install -y \
@@ -72,11 +73,13 @@ RUN apt-get update && apt-get install -y \
     libfribidi-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy the current directory contents into the container at /app
-COPY . /home/rstudio
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
 
-# Set the working directory
-WORKDIR /home/rstudio
+WORKDIR /home/app
+RUN chown app:app -R /home/app
+
+RUN mkdir -p /home/app/packages
 
 # install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
@@ -88,15 +91,22 @@ RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgra
 ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
 ENV NAME neural_bases_of_empathy
+ENV RENV_PATHS_LIBRARY /home/app/packages
 
 # Install renv
 RUN Rscript -e "remotes::install_github('rstudio/renv@${RENV_VERSION}')"
 
-# Intall renv package
+# Helping to impove package by sharing anonymous data
 RUN R -e "renv::consent(provided = TRUE)"
 
 # Install any needed packages specified in renv.lock
 RUN Rscript -e "renv::restore()"
+
+# Non-interactive renv::snapshot to save lme4
+RUN Rscript -e "renv::snapshot(confirm = FALSE)"
+
+# Copy the current directory contents into the container at /app
+COPY . /home/app
 
 # Expose the port RStudio will run on
 EXPOSE 8585
