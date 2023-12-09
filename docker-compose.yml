@@ -3,9 +3,11 @@ services:
   rstudio:
     build: .
     ports:
-      - 127.0.0.1:8585:8787
+      - 127.0.0.1:8583:8787
     volumes:
       - ./:/home/rstudio
+      #- ./:/home/app/packages
+      - ./:/home/app
       - ./.Rprofile:/home/rstudio/.Rprofile
       - ./renv:/home/rstudio/renv
       # - ./Scripts:/home/rstudio/Scripts
