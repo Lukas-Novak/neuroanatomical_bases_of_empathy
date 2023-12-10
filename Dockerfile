@@ -1,8 +1,12 @@
+# Use an RStudio image with the specific R version
 FROM rocker/rstudio:4.3.0
 LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    sudo \
+RUN addgroup --system app \
+    && adduser --system --ingroup app app
+
+# install necessary libraries
+RUN apt-get update && apt-get install -y sudo \
     # libgmp3-dev: Necessary for the 'gmp' R package
     # Dependency for high precision arithmetic (gmp package in R)
     libgmp3-dev \
@@ -70,22 +74,74 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # libfribidi-dev: Necessary for the 'textshaping' R package
     # Dependency for bidirectional text handling
     libfribidi-dev \
+    && echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers \
     && rm -rf /var/lib/apt/lists/*
-RUN addgroup --system app \
-    && adduser --system --ingroup app app
 
+# Add app user to sudoers
+#RUN adduser app sudo
+#RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+# USER app
+
+# Set the working directory to /home/app
 WORKDIR /home/app
+
+# Change ownership of the /home/app directory to user 'app'
 RUN chown app:app -R /home/app
+
+# Create a directory for R packages
+# RUN mkdir -p /packages
+
+# Set custom library path for R packages and install lme4 package
+# RUN R -e '.libPaths("/home/app/packages")'
+
+# install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
+
+# install remotes
+# RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
+
+# Define environment variables for renv and project
 ENV RENV_VERSION 1.0.3
-# These two packages needs to be installed outside R as there are some problems with their instalation
-RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
-COPY renv.lock renv.lock
 ENV RENV_WATCHDOG_ENABLED FALSE
+ENV NAME neural_bases_of_empathy
+# Set custom library path for renv
 ENV RENV_PATHS_LIBRARY renv/library
-RUN Rscript -e 'renv::restore()'
+
+# Install renv from Cran at the specified version
+RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
+
+# Provide consent for sharing anonymous data to improve renv package
+RUN R -e "renv::consent(provided = TRUE)"
+
+# Copy renv.lock
+COPY renv.lock /home/app/
+
+# Restore the R packages using renv
+# RUN Rscript -e "renv::restore()" - this currently does not function as packages are not installed in imagge for a some reason (despite they are successfully insalled during image build)
+
+# Non-interactive renv::snapshot to save the 'lme4' package
+# RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 
-COPY . .
-#USER app
+# Install Miniconda for Python and Reticulate integration
+RUN apt-get update && apt-get install -y wget bzip2 \
+    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
+    && rm Miniconda3-latest-Linux-x86_64.sh
+
+# Set PATH to include conda
+ENV PATH="/home/app/miniconda/bin:${PATH}"
+
+# Create the Conda environment from the environment.yml file
+RUN conda env create -f /home/app/environment.yml
+
+# Activate the Conda environment
+RUN echo "source activate r-reticulate" > ~/.bashrc
+ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
+
+# Expose the port RStudio will run on
 EXPOSE 8583
+
+# Copy the current directory contents into the container at /home/app
+COPY . /home/app
