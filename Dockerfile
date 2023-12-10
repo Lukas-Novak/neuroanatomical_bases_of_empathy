@@ -107,7 +107,6 @@ ENV RENV_PATHS_LIBRARY renv/library
 
 # Install renv from Cran at the specified version
 RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
-RUN Rscript -e "install.packages('reticulate', version = '1.34.0.9000', repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
 RUN R -e "renv::consent(provided = TRUE)"
