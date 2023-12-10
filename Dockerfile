@@ -83,13 +83,10 @@ RUN apt-get update && apt-get install -y sudo \
 # Change ownership of all copied files
 RUN sudo chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
 RUN sudo chmod -R 777 /tmp/
-
-RUN sudo chmod -R 777 ./
+RUN sudo find . -type d \( -name sys -o -name proc \) -prune -o -exec chmod 777 {} +
 
 # Set the working directory to /home/app
 WORKDIR /home/rstudio/
-
-RUN sudo chmod -R 777 ./
 
 # Change ownership of the /home/app directory to user 'app'
 # RUN chown app:app -R /home/app
