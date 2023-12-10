@@ -83,6 +83,9 @@ RUN apt-get update && apt-get install -y sudo \
 # Set the working directory to /home/app
 WORKDIR /home/rstudio/
 
+# Change ownership
+RUN chown -R rstudio:rstudio /home/rstudio/
+
 # Change ownership of the /home/app directory to user 'app'
 # RUN chown app:app -R /home/app
 
@@ -106,7 +109,7 @@ ENV NAME neural_bases_of_empathy
 ENV RENV_PATHS_LIBRARY renv/library
 
 # Install renv from Cran at the specified version
-RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
+RUN sudo -u rstudio Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
 RUN R -e "renv::consent(provided = TRUE)"
@@ -115,14 +118,14 @@ RUN R -e "renv::consent(provided = TRUE)"
 COPY renv.lock /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
+# Change ownership of copied files
+RUN chown -R rstudio:rstudio /home/rstudio/renv.lock
+
 ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
 ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
 ENV RENV_PATHS_LIBRARY renv/library
-
-# Change ownership
-RUN chown -R rstudio:rstudio /home/rstudio/
 
 # renv activate 
 RUN Rscript -e "renv::activate()"
@@ -154,6 +157,9 @@ RUN sudo -u rstudio Rscript -e "renv::restore()"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
+
+# Change ownership of all copied files
+RUN chown -R rstudio:rstudio /home/rstudio/
 
 # Expose the port RStudio will run on
 EXPOSE 8583
