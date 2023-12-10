@@ -121,6 +121,9 @@ ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
 ENV RENV_PATHS_LIBRARY renv/library
 
+# Change ownership
+RUN chown -R rstudio:rstudio /home/rstudio/
+
 # renv activate 
 RUN Rscript -e "renv::activate()"
 
@@ -151,9 +154,6 @@ RUN sudo -u rstudio Rscript -e "renv::restore()"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
-
-# Change ownership
-RUN chown -R rstudio:rstudio /home/rstudio/
 
 # Expose the port RStudio will run on
 EXPOSE 8583
