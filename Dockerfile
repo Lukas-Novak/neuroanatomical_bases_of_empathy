@@ -120,7 +120,7 @@ RUN Rscript -e "renv::activate()"
 
 # Restore the R packages using renv
 # this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
-# RUN Rscript -e "renv::restore()"
+RUN sudo -u rstudio Rscript -e "renv::restore()"
 
 # Non-interactive renv::snapshot to save the 'lme4' package
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
@@ -143,8 +143,11 @@ RUN Rscript -e "renv::activate()"
 # RUN echo "source activate r-reticulate" > ~/.bashrc
 # ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
 
-# Expose the port RStudio will run on
-EXPOSE 8583
-
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
+
+# Change ownership
+RUN chown -R rstudio:rstudio /home/rstudio/
+
+# Expose the port RStudio will run on
+EXPOSE 8583
