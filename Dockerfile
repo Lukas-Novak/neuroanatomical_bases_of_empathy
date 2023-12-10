@@ -131,13 +131,13 @@ COPY environment.yml /home/app/environment.yml
 
 
 # # Install Miniconda for Python and Reticulate integration
-# RUN apt-get update && apt-get install -y wget bzip2 \
-#     && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
-#     && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
-#     && rm Miniconda3-latest-Linux-x86_64.sh
+RUN apt-get update && apt-get install -y wget bzip2 \
+    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
+    && rm Miniconda3-latest-Linux-x86_64.sh
 
 # # Set PATH to include conda
-# ENV PATH="/home/app/miniconda/bin:${PATH}"
+ENV PATH="/home/app/miniconda/bin:${PATH}"
 
 # # Create the Conda environment from the environment.yml file
 # RUN conda env create -f /home/app/environment.yml
