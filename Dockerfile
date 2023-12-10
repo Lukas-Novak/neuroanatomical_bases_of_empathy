@@ -83,8 +83,8 @@ RUN apt-get update && apt-get install -y sudo \
 # Set the working directory to /home/app
 WORKDIR /home/rstudio/
 
-# Change ownership
-RUN chown -R rstudio:rstudio /home/rstudio/
+# Change ownership of all copied files
+RUN chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
 
 # Change ownership of the /home/app directory to user 'app'
 # RUN chown app:app -R /home/app
@@ -157,9 +157,6 @@ RUN sudo -u rstudio Rscript -e "renv::restore()"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
-
-# Change ownership of all copied files
-RUN chown -R rstudio:rstudio /home/rstudio/
 
 # Expose the port RStudio will run on
 EXPOSE 8583
