@@ -110,10 +110,10 @@ ENV NAME neural_bases_of_empathy
 ENV RENV_PATHS_LIBRARY renv/library
 
 # Install renv from Cran at the specified version
-RUN sudo -u rstudio Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
+RUN sudo cd /home/rstudio/ sudo -u rstudio Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
-RUN R -e "renv::consent(provided = TRUE)"
+RUN sudo cd /home/rstudio/ R  -e "renv::consent(provided = TRUE)"
 
 # Copy renv.lock
 COPY renv.lock /home/rstudio/
