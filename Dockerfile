@@ -157,7 +157,7 @@ RUN apt-get update && apt-get install -y wget bzip2 \
 # RUN echo "source activate r-reticulate" > ~/.bashrc
 # ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
 
-RUN R -e "setwd('/home/rstudio');renv::init();renv::restore()"
+RUN sudo R -e "setwd('/home/rstudio');renv::init();renv::restore()"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
