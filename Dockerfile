@@ -119,8 +119,6 @@ COPY renv.lock /home/rstudio/
 # renv activate 
 RUN Rscript -e "renv::activate()"
 
-USER app
-
 # Restore the R packages using renv
 # this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
 # RUN Rscript -e "renv::restore()"
