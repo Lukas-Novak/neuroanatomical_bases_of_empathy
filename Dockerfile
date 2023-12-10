@@ -117,6 +117,7 @@ RUN R -e "renv::consent(provided = TRUE)"
 
 # Copy renv.lock
 COPY renv.lock /home/app/
+COPY environment.yml /home/app/environment.yml
 
 # renv activate 
 # RUN Rscript -e "renv::acivate()"
@@ -139,7 +140,7 @@ COPY renv.lock /home/app/
 # ENV PATH="/home/app/miniconda/bin:${PATH}"
 
 # # Create the Conda environment from the environment.yml file
-RUN conda env create -f /home/app/environment.yml
+# RUN conda env create -f /home/app/environment.yml
 
 RUN Rscript -e "reticulate::conda_create('r-reticulate', environment = '/home/app/environment.yml')"
 
