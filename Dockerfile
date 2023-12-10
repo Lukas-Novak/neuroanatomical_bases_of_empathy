@@ -74,7 +74,33 @@ RUN apt-get update && apt-get install -y sudo \
     # libfribidi-dev: Necessary for the 'textshaping' R package
     # Dependency for bidirectional text handling
     libfribidi-dev \
-    && rm -rf /var/lib/apt/lists/*
+    # A system library needed by Miniconda
+    libglib2.0-0 \    
+    # A system library needed by Miniconda
+    libxext6 \        
+    # A system library needed by Miniconda
+    libsm6 \          
+    # A system library needed by Miniconda
+    libxrender1 \     
+    # 'wget' is used for downloading files from the internet.
+    wget \
+    # 'bzip2' is a compression tool for bzip2 compressed file formats.
+    bzip2 \
+    # Ends the current list of package installations and clears the local repository of retrieved package files to keep the Docker image size down
+    && rm -rf /var/lib/apt/lists/* \
+    #
+    # Downloads the Miniconda installer script for Linux.
+    # Miniconda is a minimal installer for Conda, a package manager and environment management system.
+    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+    #
+    # Executes the downloaded Miniconda installer script.
+    # '-b' flag stands for batch mode, which allows for non-interactive installation.
+    # '-p' specifies the installation path for Miniconda.
+    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/rstudio/miniconda \
+    #
+    # Removes the downloaded Miniconda installer script after installation.
+    # This is done to reduce the Docker image size.
+    && rm Miniconda3-latest-Linux-x86_64.sh
 
 # Add app user to sudoers
 #RUN adduser app sudo
@@ -99,6 +125,8 @@ WORKDIR /home/rstudio/
 
 # install lme4 package separately as there are problems using instalation throuh renv
 RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
+
+RUN ulimit -n 4096
 
 # install remotes
 # RUN R -e "install.packages('remotes',dependencies=TRUE, version = '2.4.2', upgrade = FALSE, repos='http://cran.rstudio.com/')"
@@ -139,14 +167,8 @@ ENV RENV_PATHS_LIBRARY renv/library
 # Non-interactive renv::snapshot to save the 'lme4' package
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
-# # Install Miniconda for Python and Reticulate integration
-RUN apt-get update && apt-get install -y wget bzip2 \
-    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
-    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
-    && rm Miniconda3-latest-Linux-x86_64.sh
-
 # # Set PATH to include conda
-# ENV PATH="/home/app/miniconda/bin:${PATH}"
+ENV PATH="/home/rstudio/miniconda/bin:${PATH}"
 
 # # Create the Conda environment from the environment.yml file
 # RUN conda env create -f /home/app/environment.yml
