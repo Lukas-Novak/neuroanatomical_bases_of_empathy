@@ -83,7 +83,7 @@ RUN apt-get update && apt-get install -y sudo \
 # Change ownership of all copied files
 RUN sudo chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
 RUN sudo chmod -R 777 /tmp/
-RUN sudo find . -type d \( -path './sys' -o -path './proc' -o -path './usr/share' -o -path './dev' \) -prune -o -exec chmod 777 {} +
+#RUN sudo find . -type d \( -path './sys' -o -path './proc' -o -path './usr/share' -o -path './dev' \) -prune -o -exec chmod 777 {} +
 
 # Set the working directory to /home/app
 WORKDIR /home/rstudio/
@@ -130,11 +130,11 @@ ENV NAME neural_bases_of_empathy
 ENV RENV_PATHS_LIBRARY renv/library
 
 # renv activate 
-RUN sudo cd /home/rstudio/ Rscript -e "renv::activate()"
+#RUN sudo cd /home/rstudio/ Rscript -e "renv::activate()"
 
 # Restore the R packages using renv
 # this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
-RUN sudo -u rstudio cd /home/rstudio/ Rscript -e "renv::restore()"
+#RUN sudo -u rstudio cd /home/rstudio/ Rscript -e "renv::restore()"
 
 # Non-interactive renv::snapshot to save the 'lme4' package
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
@@ -156,6 +156,8 @@ RUN apt-get update && apt-get install -y wget bzip2 \
 # # Activate the Conda environment
 # RUN echo "source activate r-reticulate" > ~/.bashrc
 # ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
+
+RUN R -e "setwd('/home/rstudio');renv::init();renv::restore()"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
