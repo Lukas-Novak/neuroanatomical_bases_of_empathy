@@ -129,7 +129,7 @@ ENV NAME neural_bases_of_empathy
 ENV RENV_PATHS_LIBRARY renv/library
 
 # renv activate 
-RUN Rscript -e "renv::activate()"
+RUN sudo cd /home/rstudio/ Rscript -e "renv::activate()"
 
 # Restore the R packages using renv
 # this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
@@ -139,10 +139,10 @@ RUN Rscript -e "renv::activate()"
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 # # Install Miniconda for Python and Reticulate integration
-# RUN apt-get update && apt-get install -y wget bzip2 \
-#     && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
-#     && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
-#     && rm Miniconda3-latest-Linux-x86_64.sh
+RUN apt-get update && apt-get install -y wget bzip2 \
+    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
+    && rm Miniconda3-latest-Linux-x86_64.sh
 
 # # Set PATH to include conda
 # ENV PATH="/home/app/miniconda/bin:${PATH}"
