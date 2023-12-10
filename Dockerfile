@@ -115,6 +115,12 @@ RUN R -e "renv::consent(provided = TRUE)"
 COPY renv.lock /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
+ENV RENV_VERSION 1.0.3
+ENV RENV_WATCHDOG_ENABLED FALSE
+ENV NAME neural_bases_of_empathy
+# Set custom library path for renv
+ENV RENV_PATHS_LIBRARY renv/library
+
 # renv activate 
 RUN Rscript -e "renv::activate()"
 
