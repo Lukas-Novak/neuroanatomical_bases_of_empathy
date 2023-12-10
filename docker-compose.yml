@@ -6,8 +6,7 @@ services:
       - 127.0.0.1:8583:8787
     volumes:
       - ./:/home/rstudio
-      - ./:/home/app/packages
-      - ./:/home/app/
+      - ./:/home/rstudio/
       # - ./.Rprofile:/home/rstudio/.Rprofile
       # - ./renv:/home/app/renv
       # - ./Scripts:/home/rstudio/Scripts
