@@ -5,9 +5,6 @@ LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 # Note that conda and python environemnt can be successfully reproduced only on Windows machine as some pacages are only availible for Windows
 ## This is the reason, why lines related to python environemt are commented in this dockerfile 
 
-RUN addgroup --system app \
-    && adduser --system --ingroup app app
-
 # install necessary libraries
 RUN apt-get update && apt-get install -y sudo \
     # libgmp3-dev: Necessary for the 'gmp' R package
@@ -77,20 +74,17 @@ RUN apt-get update && apt-get install -y sudo \
     # libfribidi-dev: Necessary for the 'textshaping' R package
     # Dependency for bidirectional text handling
     libfribidi-dev \
-    && echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers \
     && rm -rf /var/lib/apt/lists/*
 
 # Add app user to sudoers
 #RUN adduser app sudo
 #RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
-# USER app
-
 # Set the working directory to /home/app
-WORKDIR /home/app
+WORKDIR /home/rstudio/
 
 # Change ownership of the /home/app directory to user 'app'
-RUN chown app:app -R /home/app
+# RUN chown app:app -R /home/app
 
 # Create a directory for R packages
 # RUN mkdir -p /packages
@@ -119,7 +113,7 @@ RUN Rscript -e "install.packages('reticulate', version = '1.34.0.9000', repos='h
 RUN R -e "renv::consent(provided = TRUE)"
 
 # Copy renv.lock
-COPY renv.lock /home/app/
+COPY renv.lock /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
 # renv activate 
