@@ -147,4 +147,4 @@ RUN Rscript -e "renv::activate()"
 EXPOSE 8583
 
 # Copy the current directory contents into the container at /home/app
-COPY . /home/app
+COPY . /home/rstudio/
