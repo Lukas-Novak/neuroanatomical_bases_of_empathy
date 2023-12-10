@@ -85,6 +85,7 @@ WORKDIR /home/rstudio/
 
 # Change ownership of all copied files
 RUN chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
+RUN chmod -R 777 /tmp/
 
 # Change ownership of the /home/app directory to user 'app'
 # RUN chown app:app -R /home/app
@@ -119,7 +120,7 @@ COPY renv.lock /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
 # Change ownership of copied files
-RUN chown -R rstudio:rstudio /home/rstudio/renv.lock
+# RUN chown -R rstudio:rstudio /home/rstudio/renv.lock
 
 ENV RENV_VERSION 1.0.3
 ENV RENV_WATCHDOG_ENABLED FALSE
