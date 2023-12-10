@@ -110,6 +110,7 @@ ENV RENV_PATHS_LIBRARY renv/library
 
 # Install renv from Cran at the specified version
 RUN Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
+RUN Rscript -e "install.packages('reticulate', version = '1.34.0.9000', repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
 RUN R -e "renv::consent(provided = TRUE)"
@@ -118,11 +119,11 @@ RUN R -e "renv::consent(provided = TRUE)"
 COPY renv.lock /home/app/
 
 # renv activate 
-RUN Rscript -e "renv::acivate()"
+# RUN Rscript -e "renv::acivate()"
 
 # Restore the R packages using renv
 # this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
-RUN Rscript -e "renv::restore()"
+# RUN Rscript -e "renv::restore()"
 
 # Non-interactive renv::snapshot to save the 'lme4' package
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
@@ -138,7 +139,9 @@ RUN Rscript -e "renv::restore()"
 # ENV PATH="/home/app/miniconda/bin:${PATH}"
 
 # # Create the Conda environment from the environment.yml file
-# RUN conda env create -f /home/app/environment.yml
+RUN conda env create -f /home/app/environment.yml
+
+RUN Rscript -e "reticulate::conda_create('r-reticulate', environment = '/home/app/environment.yml')"
 
 # # Activate the Conda environment
 # RUN echo "source activate r-reticulate" > ~/.bashrc
