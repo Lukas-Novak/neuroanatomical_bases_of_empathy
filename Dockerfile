@@ -117,28 +117,32 @@ RUN R -e "renv::consent(provided = TRUE)"
 # Copy renv.lock
 COPY renv.lock /home/app/
 
+# renv activate 
+RUN R -e "renv::acivate()"
+
 # Restore the R packages using renv
-# RUN Rscript -e "renv::restore()" - this currently does not function as packages are not installed in imagge for a some reason (despite they are successfully insalled during image build)
+# this currently does not wkrd as packages are not installed in image for a some reason (despite they are successfully insalled during image build)
+RUN Rscript -e "renv::restore()"
 
 # Non-interactive renv::snapshot to save the 'lme4' package
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 
-# Install Miniconda for Python and Reticulate integration
-RUN apt-get update && apt-get install -y wget bzip2 \
-    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
-    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
-    && rm Miniconda3-latest-Linux-x86_64.sh
+# # Install Miniconda for Python and Reticulate integration
+# RUN apt-get update && apt-get install -y wget bzip2 \
+#     && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+#     && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/app/miniconda \
+#     && rm Miniconda3-latest-Linux-x86_64.sh
 
-# Set PATH to include conda
-ENV PATH="/home/app/miniconda/bin:${PATH}"
+# # Set PATH to include conda
+# ENV PATH="/home/app/miniconda/bin:${PATH}"
 
-# Create the Conda environment from the environment.yml file
-RUN conda env create -f /home/app/environment.yml
+# # Create the Conda environment from the environment.yml file
+# RUN conda env create -f /home/app/environment.yml
 
-# Activate the Conda environment
-RUN echo "source activate r-reticulate" > ~/.bashrc
-ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
+# # Activate the Conda environment
+# RUN echo "source activate r-reticulate" > ~/.bashrc
+# ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
 
 # Expose the port RStudio will run on
 EXPOSE 8583
