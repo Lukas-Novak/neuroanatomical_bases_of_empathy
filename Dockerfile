@@ -112,7 +112,7 @@ RUN apt-get update && apt-get install -y sudo \
 WORKDIR /home/rstudio/
 
 # Change ownership of all copied files
-RUN sudo chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
+RUN sudo chown -R rstudio:rstudio /home/rstudio/ && chmod -R 777 /home/
 RUN sudo chmod -R 777 /tmp/
 #RUN sudo find . -type d \( -path './sys' -o -path './proc' -o -path './usr/share' -o -path './dev' \) -prune -o -exec chmod 777 {} +
 
@@ -153,12 +153,6 @@ COPY renv.lock /home/rstudio/
 # Change ownership of copied files
 # RUN chown -R rstudio:rstudio /home/rstudio/renv.lock
 
-ENV RENV_VERSION 1.0.3
-ENV RENV_WATCHDOG_ENABLED FALSE
-ENV NAME neural_bases_of_empathy
-# Set custom library path for renv
-ENV RENV_PATHS_LIBRARY renv/library
-
 # renv activate
 #RUN sudo cd /home/rstudio/ Rscript -e "renv::activate()"
 
@@ -185,6 +179,7 @@ RUN sudo R -e "setwd('/home/rstudio')"
 RUN sudo R -e "renv::init(bare = FALSE)"
 # if there is need to set condition on whether BiocManager is already installed, it is possible to use this: renv:::renv_bioconductor_init()
 # https://github.com/rstudio/renv/issues/1300
+
 RUN sudo R -e "system('yes | Rscript -e \'renv::install(\"BiocManager\", version = \"1.30.22\")\'')"
 
 # Copy the current directory contents into the container at /home/app
