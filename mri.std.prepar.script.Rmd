@@ -55,10 +55,13 @@ The processing pipeline is depicted in the README file
 
 ```{r setup}
 if (length(list.files("~/.local/share/r-miniconda")) > 5) {
+  renv::restore(prompt = FALSE)
   print("Miniconda seems to be installed")
   reticulate::use_virtualenv("r-reticulate")
+  print("using r-reticulate as a virtual environment")
 } else {
 # Settings for the first run:
+  renv::restore(prompt = FALSE)
   print("Miniconda does not seemt to be installed. Installing....")
   reticulate::install_miniconda()
   reticulate::install_python(version = '3.10')
