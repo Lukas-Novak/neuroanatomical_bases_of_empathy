@@ -53,6 +53,21 @@ editor_options:
 
 The processing pipeline is depicted in the README file
 
+```{r setup}
+if (length(list.files("~/.local/share/r-miniconda")) > 5) {
+  print("Miniconda seems to be installed")
+  reticulate::use_virtualenv("r-reticulate")
+} else {
+# Settings for the first run:
+  print("Miniconda does not seemt to be installed. Installing....")
+  reticulate::install_miniconda()
+  reticulate::install_python(version = '3.10')
+  reticulate::virtualenv_create()
+  reticulate::conda_create(envname = "r-reticulate")
+  }
+
+```
+
 ```{r include=FALSE}
 # replace text within files
 # devtools::install_github("skranz/ReplaceInFiles")

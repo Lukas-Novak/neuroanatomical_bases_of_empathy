@@ -1,3 +1,7 @@
+# make sure we have latest version of BiocManager
+# renv::install("BiocManager", version =  '1.30.22')
+system('yes | Rscript -e "renv::install(\'BiocManager\', version = \'1.30.22\')"')
+
 source("renv/activate.R")
 setHook("rstudio.sessionInit", function(newSession) {
   if (is.null(rstudioapi::getActiveProject()))

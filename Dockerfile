@@ -3,10 +3,12 @@ FROM rocker/rstudio:4.3.0
 LABEL maintainer="Lukas Novak <lukasjirinovak@gmail.com>"
 
 # Note that conda and python environemnt can be successfully reproduced only on Windows machine as some pacages are only availible for Windows
-## This is the reason, why lines related to python environemt are commented in this dockerfile 
+## This is the reason, why lines related to python environemt are commented in this dockerfile
 
 # install necessary libraries
 RUN apt-get update && apt-get install -y sudo \
+    # Install python venv
+    python3-venv \
     # libgmp3-dev: Necessary for the 'gmp' R package
     # Dependency for high precision arithmetic (gmp package in R)
     libgmp3-dev \
@@ -75,44 +77,44 @@ RUN apt-get update && apt-get install -y sudo \
     # Dependency for bidirectional text handling
     libfribidi-dev \
     # A system library needed by Miniconda
-    libglib2.0-0 \    
+    #libglib2.0-0 \
     # A system library needed by Miniconda
-    libxext6 \        
+    #libxext6 \
     # A system library needed by Miniconda
-    libsm6 \          
+    #libsm6 \
     # A system library needed by Miniconda
-    libxrender1 \     
+    #libxrender1 \
     # 'wget' is used for downloading files from the internet.
-    wget \
+    #wget \
     # 'bzip2' is a compression tool for bzip2 compressed file formats.
-    bzip2 \
+    #bzip2 \
     # Ends the current list of package installations and clears the local repository of retrieved package files to keep the Docker image size down
-    && rm -rf /var/lib/apt/lists/* \
-    #
-    # Downloads the Miniconda installer script for Linux.
-    # Miniconda is a minimal installer for Conda, a package manager and environment management system.
-    && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
-    #
-    # Executes the downloaded Miniconda installer script.
-    # '-b' flag stands for batch mode, which allows for non-interactive installation.
-    # '-p' specifies the installation path for Miniconda.
-    && bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/rstudio/miniconda \
-    #
-    # Removes the downloaded Miniconda installer script after installation.
-    # This is done to reduce the Docker image size.
-    && rm Miniconda3-latest-Linux-x86_64.sh
+    && rm -rf /var/lib/apt/lists/*
+#
+# Downloads the Miniconda installer script for Linux.
+# Miniconda is a minimal installer for Conda, a package manager and environment management system.
+#&& wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh \
+#
+# Executes the downloaded Miniconda installer script.
+# '-b' flag stands for batch mode, which allows for non-interactive installation.
+# '-p' specifies the installation path for Miniconda.
+#&& bash Miniconda3-latest-Linux-x86_64.sh -b -p /home/rstudio/miniconda \
+#
+# Removes the downloaded Miniconda installer script after installation.
+# This is done to reduce the Docker image size.
+#&& rm Miniconda3-latest-Linux-x86_64.sh
 
 # Add app user to sudoers
 #RUN adduser app sudo
 #RUN echo "app ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
+# Set the working directory to /home/app
+WORKDIR /home/rstudio/
+
 # Change ownership of all copied files
 RUN sudo chown -R rstudio:rstudio /home/ && chmod -R 777 /home/
 RUN sudo chmod -R 777 /tmp/
 #RUN sudo find . -type d \( -path './sys' -o -path './proc' -o -path './usr/share' -o -path './dev' \) -prune -o -exec chmod 777 {} +
-
-# Set the working directory to /home/app
-WORKDIR /home/rstudio/
 
 # Change ownership of the /home/app directory to user 'app'
 # RUN chown app:app -R /home/app
@@ -124,7 +126,7 @@ WORKDIR /home/rstudio/
 # RUN R -e '.libPaths("/home/app/packages")'
 
 # install lme4 package separately as there are problems using instalation throuh renv
-RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
+# RUN R -e 'install.packages("lme4", version = "1.1-34", repos="https://cloud.r-project.org", dependencies=TRUE)'
 
 RUN ulimit -n 4096
 
@@ -142,10 +144,11 @@ ENV RENV_PATHS_LIBRARY renv/library
 RUN sudo cd /home/rstudio/ sudo -u rstudio Rscript -e "install.packages('renv', version = '${RENV_VERSION}', repos='http://cran.rstudio.com/')"
 
 # Provide consent for sharing anonymous data to improve renv package
-RUN sudo cd /home/rstudio/ R  -e "renv::consent(provided = TRUE)"
+# RUN sudo cd /home/rstudio/ R  -e "renv::consent(provided = TRUE)"
 
 # Copy renv.lock
 COPY renv.lock /home/rstudio/
+COPY .Rprofile /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
 # Change ownership of copied files
@@ -157,7 +160,7 @@ ENV NAME neural_bases_of_empathy
 # Set custom library path for renv
 ENV RENV_PATHS_LIBRARY renv/library
 
-# renv activate 
+# renv activate
 #RUN sudo cd /home/rstudio/ Rscript -e "renv::activate()"
 
 # Restore the R packages using renv
@@ -168,7 +171,7 @@ ENV RENV_PATHS_LIBRARY renv/library
 # RUN Rscript -e "renv::snapshot(confirm = FALSE)"
 
 # # Set PATH to include conda
-ENV PATH="/home/rstudio/miniconda/bin:${PATH}"
+# ENV PATH="/home/rstudio/miniconda/bin:${PATH}"
 
 # # Create the Conda environment from the environment.yml file
 # RUN conda env create -f /home/app/environment.yml
@@ -179,7 +182,8 @@ ENV PATH="/home/rstudio/miniconda/bin:${PATH}"
 # RUN echo "source activate r-reticulate" > ~/.bashrc
 # ENV PATH="/home/app/miniconda/envs/r-reticulate/bin:${PATH}"
 
-RUN sudo R -e "setwd('/home/rstudio');renv::init();renv::restore()"
+RUN sudo R -e "setwd('/home/rstudio')"
+RUN sudo R -e "renv::init(bare = FALSE)"
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
