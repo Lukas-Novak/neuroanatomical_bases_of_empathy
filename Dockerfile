@@ -183,6 +183,7 @@ ENV RENV_PATHS_LIBRARY renv/library
 
 RUN sudo R -e "setwd('/home/rstudio')"
 RUN sudo R -e "renv::init(bare = FALSE)"
+RUN sudo R -e "system('yes | Rscript -e \'renv::install(\"BiocManager\", version = \"1.30.22\")\'')"
 
 COPY .Rprofile /home/rstudio/
 
