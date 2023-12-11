@@ -148,7 +148,6 @@ RUN sudo cd /home/rstudio/ sudo -u rstudio Rscript -e "install.packages('renv', 
 
 # Copy renv.lock
 COPY renv.lock /home/rstudio/
-COPY .Rprofile /home/rstudio/
 # COPY environment.yml /home/app/environment.yml
 
 # Change ownership of copied files
@@ -184,6 +183,8 @@ ENV RENV_PATHS_LIBRARY renv/library
 
 RUN sudo R -e "setwd('/home/rstudio')"
 RUN sudo R -e "renv::init(bare = FALSE)"
+
+COPY .Rprofile /home/rstudio/
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
