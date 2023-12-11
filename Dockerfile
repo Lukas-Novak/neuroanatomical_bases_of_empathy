@@ -183,9 +183,9 @@ ENV RENV_PATHS_LIBRARY renv/library
 
 RUN sudo R -e "setwd('/home/rstudio')"
 RUN sudo R -e "renv::init(bare = FALSE)"
+# if there is need to set condition on whether BiocManager is already installed, it is possible to use this: renv:::renv_bioconductor_init()
+# https://github.com/rstudio/renv/issues/1300
 RUN sudo R -e "system('yes | Rscript -e \'renv::install(\"BiocManager\", version = \"1.30.22\")\'')"
-
-COPY .Rprofile /home/rstudio/
 
 # Copy the current directory contents into the container at /home/app
 COPY . /home/rstudio/
