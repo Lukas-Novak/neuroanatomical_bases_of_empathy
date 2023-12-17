@@ -54,20 +54,20 @@ editor_options:
 The processing pipeline is depicted in the README file
 
 ```{r setup}
-if (length(list.files("~/.local/share/r-miniconda")) > 5) {
-  renv::restore(prompt = FALSE)
-  print("Miniconda seems to be installed")
-  reticulate::use_virtualenv("r-reticulate")
-  print("using r-reticulate as a virtual environment")
-} else {
-# Settings for the first run:
-  renv::restore(prompt = FALSE)
-  print("Miniconda does not seemt to be installed. Installing....")
-  reticulate::install_miniconda()
-  reticulate::install_python(version = '3.10')
-  reticulate::virtualenv_create()
-  reticulate::conda_create(envname = "r-reticulate")
-  }
+# if (length(list.files("~/.local/share/r-miniconda")) > 5) {
+#   renv::restore(prompt = FALSE)
+#   print("Miniconda seems to be installed")
+#   reticulate::use_virtualenv("r-reticulate")
+#   print("using r-reticulate as a virtual environment")
+# } else {
+# # Settings for the first run:
+#   renv::restore(prompt = FALSE)
+#   print("Miniconda does not seemt to be installed. Installing....")
+#   reticulate::install_miniconda()
+#   reticulate::install_python(version = '3.10')
+#   reticulate::virtualenv_create()
+#   reticulate::conda_create(envname = "r-reticulate")
+#   }
 
 ```
 
@@ -195,6 +195,18 @@ excel.dat=openxlsx::read.xlsx(xlsxFile = path_to_data) %>%
   mutate(Kod.fMRI1 = str_replace(Kod.fMRI1, " ", "" )) %>% 
   mutate(Kod.fMRI.2 = str_replace(Kod.fMRI.2, " ", "" ))
 
+# Cleaning the code from information that would allow to identify respondents
+excel.dat = excel.dat %>% 
+  select(c("Datum.fMRI",
+           "code",
+           "Kod.fMRI1",
+            "Kod.fMRI.2"
+           ))
+
+excel.dat %>% openxlsx::write.xlsx("./Data/Behavioral_data/raw_data/excel.dat.xlsx")
+
+excel.dat = openxlsx::read.xlsx("./Data/Behavioral_data/raw_data/excel.dat.xlsx")
+
 # 115 codes detected from online survey - however there are missing values so there is need to exclude them:
 
 # there are 24 missing codes, thus after their exclusion 91 codes remained 
@@ -266,6 +278,19 @@ fmri.std=read.csv(file = path_to_data) %>% as_tibble() %>%
       speeder == TRUE ~ 'SPEEDER',
       TRUE ~ 'FINISHED'))
 
+# Cleaning from info that would allow to identiry respondents
+fmri.std = fmri.std %>%
+  select(
+    starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+                       "narodnost","questionnaire_started","questionnaire_finished","duration"))
+    )
+
+
+fmri.std %>% openxlsx::write.xlsx("./Data/Behavioral_data/raw_data/fmri.std.xlsx")
+
+fmri.std = openxlsx::read.xlsx("./Data/Behavioral_data/raw_data/fmri.std.xlsx")
+
+
 # dotaznik_spiritualita_a_zdravi___oxytocin
 SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
@@ -292,56 +317,67 @@ oxy.std=read.csv(file = path_to_data) %>% as_tibble() %>%
       speeder == TRUE ~ 'SPEEDER',
       TRUE ~ 'FINISHED'))
 
-# dotaznik_spiritualita_a_zdravi___pokracovani
-SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
 
-path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___pokracovani.csv", sep = "") #setting path
-sp.hlth.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
-      select(code, question_name, value) %>%
-    distinct(code, question_name, .keep_all = TRUE) %>%
-    pivot_wider(id_cols = code, names_from = question_name, values_from = value) %>%
-    mutate(
-    questionnaire_started = as.Date(questionnaire_started),
-    questionnaire_finished = na_if(questionnaire_finished, ""),
-    questionnaire_finished = as.Date(questionnaire_finished),
-    duration = as.numeric(questionnaire_duration)/60,
-    year.month.birth = as.Date(paste0(year_of_birth,"-",month_of_birth,"-01")),
-    age = as.period(interval(start = year.month.birth, end =questionnaire_finished))$year,
-    source = "sp.hlth.std"
-  ) %>%
-  mutate(
-    speeder = case_when(
-      duration <= SPEEDER_LIMIT ~ TRUE,
-      TRUE ~ FALSE
-    ),
-    status = case_when(
-      is.na(duration) ~ 'UNFINISHED',
-      speeder == TRUE ~ 'SPEEDER',
-      TRUE ~ 'FINISHED'))
-# dotaznik_spiritualita_a_zdravi___uvod
-SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
+oxy.std = oxy.std %>% 
+  select(starts_with(c("sex","age","education","marital_status","faith","church","code","TEQ","status","source",
+                       "narodnost","questionnaire_started","questionnaire_finished","duration")))
 
-path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___uvod.csv", sep = "") #setting path
-intro.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
-      select(code, question_name, value) %>%
-    distinct(code, question_name, .keep_all = TRUE) %>%
-    pivot_wider(id_cols = code, names_from = question_name, values_from = value) %>%
-    mutate(
-    questionnaire_started = as.Date(questionnaire_started),
-    questionnaire_finished = na_if(questionnaire_finished, ""),
-    questionnaire_finished = as.Date(questionnaire_finished),
-    duration = as.numeric(questionnaire_duration)/60,
-    source = "intro.std"
-  ) %>%
-  mutate(
-    speeder = case_when(
-      duration <= SPEEDER_LIMIT ~ TRUE,
-      TRUE ~ FALSE
-    ),
-    status = case_when(
-      is.na(duration) ~ 'UNFINISHED',
-      speeder == TRUE ~ 'SPEEDER',
-      TRUE ~ 'FINISHED'))
+
+oxy.std %>% openxlsx::write.xlsx("./Data/Behavioral_data/raw_data/oxy.std.xlsx")
+
+oxy.std = openxlsx::read.xlsx("./Data/Behavioral_data/raw_data/oxy.std.xlsx")
+
+
+# # dotaznik_spiritualita_a_zdravi___pokracovani
+# SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
+# 
+# path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___pokracovani.csv", sep = "") #setting path
+# sp.hlth.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
+#       select(code, question_name, value) %>%
+#     distinct(code, question_name, .keep_all = TRUE) %>%
+#     pivot_wider(id_cols = code, names_from = question_name, values_from = value) %>%
+#     mutate(
+#     questionnaire_started = as.Date(questionnaire_started),
+#     questionnaire_finished = na_if(questionnaire_finished, ""),
+#     questionnaire_finished = as.Date(questionnaire_finished),
+#     duration = as.numeric(questionnaire_duration)/60,
+#     year.month.birth = as.Date(paste0(year_of_birth,"-",month_of_birth,"-01")),
+#     age = as.period(interval(start = year.month.birth, end =questionnaire_finished))$year,
+#     source = "sp.hlth.std"
+#   ) %>%
+#   mutate(
+#     speeder = case_when(
+#       duration <= SPEEDER_LIMIT ~ TRUE,
+#       TRUE ~ FALSE
+#     ),
+#     status = case_when(
+#       is.na(duration) ~ 'UNFINISHED',
+#       speeder == TRUE ~ 'SPEEDER',
+#       TRUE ~ 'FINISHED'))
+# # dotaznik_spiritualita_a_zdravi___uvod
+# SPEEDER_LIMIT <- 3 # it is usually handy to name magic constants
+
+# path_to_data <- paste(getwd(),"/Data//Behavioral_data/dotaznik_spiritualita_a_zdravi___uvod.csv", sep = "") #setting path
+# intro.std=read.csv(file = path_to_data) %>% as_tibble() %>% 
+#       select(code, question_name, value) %>%
+#     distinct(code, question_name, .keep_all = TRUE) %>%
+#     pivot_wider(id_cols = code, names_from = question_name, values_from = value) %>%
+#     mutate(
+#     questionnaire_started = as.Date(questionnaire_started),
+#     questionnaire_finished = na_if(questionnaire_finished, ""),
+#     questionnaire_finished = as.Date(questionnaire_finished),
+#     duration = as.numeric(questionnaire_duration)/60,
+#     source = "intro.std"
+#   ) %>%
+#   mutate(
+#     speeder = case_when(
+#       duration <= SPEEDER_LIMIT ~ TRUE,
+#       TRUE ~ FALSE
+#     ),
+#     status = case_when(
+#       is.na(duration) ~ 'UNFINISHED',
+#       speeder == TRUE ~ 'SPEEDER',
+#       TRUE ~ 'FINISHED'))
 #_______________________________________________________________________________________
 ```
 
@@ -499,7 +535,7 @@ code.to.filer = pre.sc.data.to.MRI_no_out %>%
 # 3993B, 4000B, 3995B, 4045B; 
 #.....................................................................
 #---------------------------------------------------------------------------------------------------[]
-# These two codes were excluded because of low qiality images as detected in quality check  script !!!
+# These two codes were excluded because of low quality images as detected in quality check  script !!!
 #.....................................................................
 # 3429B, 3175B
 #.....................................................................
@@ -1984,7 +2020,7 @@ cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 
 ```{r selecting_number_of_components_by_BIC, include=FALSE}
 pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>% 
-  select(-c("Gender", "age", "Education", "Family_status", "Religiosity", 
+  select(!ends_with(c("Gender", "age", "Education", "Family_status", "Religiosity", 
 "church", "code", "TEQ_1", "TEQ_2", "TEQ_3", "TEQ_4", "TEQ_5", 
 "TEQ_6", "TEQ_7", "TEQ_8", "TEQ_9", "TEQ_10", "TEQ_11", "TEQ_12", 
 "TEQ_13", "TEQ_14", "TEQ_15", "TEQ_16", "status", "source", "Nationality", 
@@ -1993,7 +2029,7 @@ pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>
 "jedli.před.hormony?", "Zkumavky", "Inf.souhl", "Rozhovor.po.fMRI", 
 "Foto.emocí", "Odměna.dohodou", "Domluvit.stipendium", "rnuf", 
 "Kontakt.přes", "Telefon", "E-mail", "Kod.fMRI1", "Kod.fMRI.2", 
-"Pozn."))
+"Pozn.")))
 
 # Define the column patterns to iterate over
 column_patterns <- c("depth", "gyrification", "thickness")
