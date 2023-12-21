@@ -12,7 +12,9 @@
 !Matlab_scripts/
 !MRI_results/
 !R_scripts/
+!Supplementary_materials/
 !renv.lock
+!README.md
 !.gitignore
 # These two files (!.local/; !.pyenv) should be commented especially on Windows machines. On these machines
 # there are probles with lower and upper case letters and the volumes are not functioning well. Thus, it is not

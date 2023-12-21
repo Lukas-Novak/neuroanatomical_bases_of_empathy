@@ -2586,7 +2586,7 @@ print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
 
 
 ```{r exportingCondaPackages}
-conda_export(envname = "r-reticulate")
+conda_export(envname = "structEmp")
 ```
 
 
