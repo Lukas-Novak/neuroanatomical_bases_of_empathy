@@ -1,4 +1,4 @@
-name: r-reticulate
+name: structEmp
 channels:
   - conda-forge
   - defaults
@@ -7,6 +7,7 @@ dependencies:
   - _openmp_mutex=4.5=2_gnu
   - bzip2=1.0.8=hd590300_5
   - ca-certificates=2023.11.17=hbcca054_0
+  - importlib_resources=6.1.1=pyhd8ed1ab_0
   - ld_impl_linux-64=2.40=h41732ed_0
   - libblas=3.9.0=20_linux64_openblas
   - libcblas=3.9.0=20_linux64_openblas
@@ -23,15 +24,23 @@ dependencies:
   - libuuid=2.38.1=h0b41bf4_0
   - libzlib=1.2.13=hd590300_5
   - ncurses=6.4=h59595ed_2
+  - nibabel=5.2.0=pyha770c72_0
   - numpy=1.26.2=py39h474f0d3_0
   - openssl=3.2.0=hd590300_1
+  - packaging=23.2=pyhd8ed1ab_0
+  - pandas=2.1.4=py39hddac248_0
   - pip=23.3.2=pyhd8ed1ab_0
   - python=3.9.18=h0755675_0_cpython
+  - python-dateutil=2.8.2=pyhd8ed1ab_0
+  - python-tzdata=2023.3=pyhd8ed1ab_0
   - python_abi=3.9=4_cp39
+  - pytz=2023.3.post1=pyhd8ed1ab_0
   - readline=8.2=h8228510_1
   - setuptools=68.2.2=pyhd8ed1ab_0
+  - six=1.16.0=pyh6c4a22f_0
   - tk=8.6.13=noxft_h4845f30_101
   - tzdata=2023c=h71feb2d_0
   - wheel=0.42.0=pyhd8ed1ab_0
   - xz=5.2.6=h166bdaf_0
-prefix: /home/rstudio/.local/share/r-miniconda/envs/r-reticulate
+  - zipp=3.17.0=pyhd8ed1ab_0
+prefix: /home/rstudio/.local/share/r-miniconda/envs/structEmp
