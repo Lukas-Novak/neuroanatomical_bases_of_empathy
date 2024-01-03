@@ -1934,7 +1934,7 @@ In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alp
 ```{r socio_demographic_testing, include=FALSE}
 source("./R_scripts/mult.g.comp.R")
 soc_dem_tab = mult.g.comp(outcome.var = c("TEQ"),
-                              groups = c("Gender","Religiosity","Education","Family_status"),short_results = FALSE,
+                              groups = c("Gender","Education","Family_status"),short_results = FALSE,
                               df = pre.sc.data.to.MRI_no_out_cleaned)
 ```
 
