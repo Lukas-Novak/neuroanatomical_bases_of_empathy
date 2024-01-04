@@ -1186,7 +1186,7 @@ ITT_tab_model_results_left_insula = model_results_left_insula %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Model fit of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 1: Model fit of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1300,7 +1300,7 @@ ITT_tab_nlm_insula_left = model_results_nlm_insula_left %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 2: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 2: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1472,7 +1472,7 @@ ITT_model_results_right_insula = model_results_right_insula %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 3: Results of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 3: Results of multiple regression analysis using non-linear terms for prediction degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1586,7 +1586,7 @@ ITT_model_results_nlm_insula_right = model_results_nlm_insula_right %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 4: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 4: Model fit of non-linear mixed effect model predicting degree of empathy based on cortical thickness in right insula", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1768,7 +1768,7 @@ ITT_model_results_acc_left= model_results_acc_left %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 5: Results of multiple linear regression predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 5: Results of multiple linear regression predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -1891,7 +1891,7 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 6: Results of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 6: Results of non-linear mixed effect model predicting degree of empathy based on cortical thickness in left ACC", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -2001,7 +2001,7 @@ ITT_tab_cor_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables"
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary table 1: Correlation table depicting associations between empathy, cortical thickness of surface neural areas and age", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 1: Correlation table depicting associations between empathy, cortical thickness of surface neural areas and age", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
   flextable::width(width = 1.5) %>%
@@ -2122,7 +2122,7 @@ bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
     geom_point() +
     geom_line() +
     facet_wrap(~ Pattern, scales = "free_y") +
-    labs(title = "Supplementary Figure 1: BIC values for PLS Models Across cortical measures",
+    labs(title = "Supplementary Figure 1: BIC values for SPLS Models Across cortical measures",
          x = "Number of PLS Components",
          y = "BIC value") +
     theme_minimal()
