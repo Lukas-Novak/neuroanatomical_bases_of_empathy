@@ -1956,6 +1956,8 @@ apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of participa
 <!-- Correlation table -->
 
 ```{r correlation table, include=FALSE}
+# Then, we performed a correlation analysis between ROIs, empathy and age using the Pearson correlation coefficient
+
 variab.cor.data=pre.sc.data.to.MRI_no_out_cleaned %>% 
   rename(
     Left_insula = l17Networks_LH_DefaultB_PFCv_7_thickness,
@@ -1981,7 +1983,7 @@ iter.cor.teq.fin.data$apa = iter.cor.teq.fin.data$apa %>%
   as.data.frame(row.names = row.nam.cor.tab)
 ```
 
-```{r suplementary_material_1_carating, include=FALSE}
+```{r suplementary_correlation_table_carating, include=FALSE}
 op_section <- prop_section(type = "continuous")
 close_section <- prop_section(
     page_size = page_size(orient = "landscape", width = 15, height = 15),
@@ -2013,7 +2015,7 @@ if (dir.exists("Supplementary_materials") == FALSE) {
 
 # save to word
 flextable::save_as_docx(ITT_tab_cor_tab,
-                        path = "Supplementary_materials/Supplementary_Material_2.docx", pr_section = sect_properties)
+                        path = "Supplementary_materials/Correlation_table.docx", pr_section = sect_properties)
 ```
 
 ## Regions of Interest analysis: association between cortical thickness and empathy
@@ -2537,7 +2539,7 @@ if (num_plots_loadings_coef > 2) {
   
 ![Figure x: Sandardised regression coeffitients from the PLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
 
-```{r printing_tables_into_supplementary_material_1, include=FALSE}
+```{r printing_tables_into_supplementary_material_2, include=FALSE}
 portrait_section_prop <- prop_section(page_size = page_size(orient = "portrait"))
 landscape_section_prop <- prop_section(page_size = page_size(orient = "landscape", width = 17, height = 17))
 
@@ -2580,7 +2582,7 @@ doc <- doc %>%
 doc <- body_set_default_section(doc, portrait_section_prop)
 
 # Save the document
-print(doc, target = "Supplementary_materials/Supplementary_Material_1.docx")
+print(doc, target = "Supplementary_materials/Supplementary_Material_2.docx")
 
 ```
 
