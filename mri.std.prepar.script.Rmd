@@ -2488,7 +2488,7 @@ plot_with_comp_loadings[[pattern]] <-  ggplot(comp_loadings_to_plot, aes(x = ANA
   theme(plot.margin = unit(c(1,1,1,1), "cm"),
         legend.position = "none") +  # Adjust margins if necessary and remove legend
   #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
-  labs(title = paste("Loadings in", pattern),
+  labs(title = paste("Supplementary Figure", [["pattern"]] ,": component loadings in", pattern),
        x = "Neural Area",
        y = "Coefficient") +
   scale_fill_identity()
