@@ -600,7 +600,7 @@ TEQ.rel.total.1 <- ufs::scaleStructure(
 ```
 
 ```{python quality_control_of_mages, eval=FALSE, include=FALSE}
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import subprocess
 import os
@@ -741,7 +741,7 @@ xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx(".
 # Code help for working in matlab
 
 ```{python exporting teq_age_and, include=FALSE}
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import os
 import pandas as pd
@@ -786,14 +786,16 @@ for col in vars_to_extract:
     
 
 exit
-exit
+
+
+
 ```
 
 # This code aimed to extract anatomical images from zip files
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import os
 import zipfile
@@ -1000,7 +1002,7 @@ df_python =pre.sc.data.to.MRI_no_out_cleaned
 ```{python non_linear_realtionships_L_AI, eval=FALSE, include=FALSE}
 # Due to a bug in a code, there is need to "manually" save the plot using this code (run a chunk function) but after there is need to turn it off. Otherwise knitting process will hrow an error. The description of the bug is depicted here: https://github.com/rstudio/rstudio/issues/13840
 
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -2184,6 +2186,8 @@ for(pattern in column_patterns) {
                                      keepX = splsda_model$choice.keepX,
   )
   
+  final_spls_model %>% saveRDS("~/trained_SPLS_model.Rds")
+  
   # Predicting with the final model
   predicted_values <- predict(final_spls_model, newdata = dplyr::select(dat, -TEQ))
   
@@ -2245,7 +2249,7 @@ pls_sparse_plots$depth
 ```
 
 ```{python saving_intensities_from_XML_file, include=FALSE}
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import xml.etree.ElementTree as ET  # Import the ElementTree module for XML parsing
 import csv  # Import the csv module for CSV file operations
@@ -2287,7 +2291,7 @@ exit
 ```
 
 ```{python Saving_MNI_coordinates_with_intensities, include=FALSE}
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import nibabel as nib
 import numpy as np
@@ -2486,11 +2490,16 @@ plot_with_comp_loadings[[pattern]] <-  ggplot(comp_loadings_to_plot, aes(x = ANA
   coord_flip() +  # To make the bars horizontal
   theme_minimal() +
   theme(plot.margin = unit(c(1,1,1,1), "cm"),
-        legend.position = "none") +  # Adjust margins if necessary and remove legend
+        legend.position = "none",
+        axis.text.x = element_text(size = rel(0.6)),  # Reduce x axis text size by one unit
+        axis.text.y = element_text(size = rel(0.6)),
+        axis.title.x = element_text(size = rel(0.6)),  # Reduce x axis label size by one unit
+        axis.title.y = element_text(size = rel(0.6)))+  # Reduce y axis label size by one unit
   #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
-  labs(title = paste("Supplementary Figure", [["pattern"]] ,": component loadings in", pattern),
+  labs(title = paste("Supplementary Figure", match(pattern, column_patterns)+1 ,": component loadings in", pattern),
        x = "Neural Area",
-       y = "Coefficient") +
+       y = "Component loadings") +
+  theme(plot.title = element_text(size = 6, hjust = 0)) +  # Adjust title font size to 6
   scale_fill_identity()
   
 }
@@ -2574,8 +2583,8 @@ doc <- doc %>%
   body_add_flextable(value = overall_models_performance_merged_tibble_flextable, align = "center") %>%
   body_end_block_section(value = block_section(portrait_section_prop)) %>%
   body_add_img(src = "./Supplementary_materials/Figures/bic_plot.svg", height = 6.5, width = 6) %>%
+  body_add_img(src = "./Supplementary_materials/Figures/arranged_loadings_coef_plots_1.jpg", height = 6.5, width = 6) %>% 
   body_add_img(src = "./Supplementary_materials/Figures/single_loadings_coef_plot_2.jpg", height = 6.5, width = 6) %>%
-  body_add_img(src = "./Supplementary_materials/Figures/arranged_loadings_coef_plots_1.jpg", height = 6.5, width = 6) %>%
   body_end_block_section(value = block_section(portrait_section_prop))
 
 
@@ -2589,11 +2598,12 @@ print(doc, target = "Supplementary_materials/Supplementary_Material_2.docx")
 
 ```{r exportingCondaPackages}
 conda_export(envname = "structEmp")
+
+rmarkdown::render(input = "~/README.md", output_format = "all", output_file = "~/Supplementary_materials/Supplementary_material_1")
 ```
 
-
 ```{python convertion_to_ipynbn_notebook,eval=FALSE, include=FALSE}
-#reticulate::repl_python()
+ #reticulate::repl_python()
 
 import nbformat as nbf
 from nbformat.v4 import new_notebook, new_markdown_cell, new_code_cell

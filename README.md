@@ -1,8 +1,26 @@
 # Supplementary material 1
 
-## Preparation of neuroimaging data and processing 
+## Table of Contents
+1. [Reproducibility](#reproducibility)
+2. [Preparation of neuroimaging data and processing](#preparation-of-neuroimaging-data-and-processing)
+3. [Regions of Interest Analysis (ROI) - detailed description of the process](#regions-of-interest-analysis-roi---detailed-description-of-the-process)
+4. [Labeling neural regions in Exploratory Analyses](#labeling-neural-regions-in-exploratory-analyses)
 
-This study combines R code with Matlab code in the one processing pipeline. These steps needed for reprodude the study results are as follows:
+# Reproducibility
+
+If you want to reproduce the study results using aggregated MRI data, you need to follow these steps:
+
+1. Download the entire directory of the project from the OSF [project website](https://doi.org/10.17605/OSF.IO/5ZC47).
+
+2. Download and install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+3. Open the terminal in the project directory on your local machine and type `docker compose up --build`. After the Docker image is built, open the following [link](http://127.0.0.1:8584/).
+
+4. After the RStudio server opens, all you need to do is open the following Rmd script: [mri_std_prepar_script.Rmd](mri.std.prepar.script.Rmd) and press the `knit` button. After that, you will get the output in `docx` format containing the results of all the main analyses of the study.
+
+# Preparation of neuroimaging data and processing 
+
+This study combines R code with Matlab code in a single processing pipeline. Thus, if you want to reproduce the presented study results from scratch (i.e., using raw MRI data, which is not necessary to fully reproduce the study reults), the following steps are needed.
 
 1. Download `MRI_data` folder from google drive and unzip them in [Data](Data) directiry. Than the following steps needs to be conducted: 
   

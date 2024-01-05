@@ -3,7 +3,7 @@ services:
   rstudio:
     build: .
     ports:
-      - 127.0.0.1:8583:8787
+      - 127.0.0.1:8584:8787
     volumes:
       - ./mri.std.prepar.script.Rmd:/home/rstudio/mri.std.prepar.script.Rmd
       - ./Atlases:/home/rstudio/Atlases

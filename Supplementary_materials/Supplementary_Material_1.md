@@ -1,1 +1,0 @@
-Supplementary material 1 is represeted by [RADME.md](../README.md) file
