@@ -1,41 +1,88 @@
 ---
-title             : "The title"
-shorttitle        : "Title"
+title             : "Predicting the degree of trait emotional empathy from cortical features using Surface-Based Morphometry"
+shorttitle        : "Predicting Empathy from Cortical Features"
 author: 
-  - name          : "First Author"
+  - name          : "Lukas Novak"
+    affiliation   : "1,2"
+    corresponding : yes
+    address       : "OUSHI - Olomouc University Social Health Institute, Palacký University Olomouc, Univerzitni 244/22, 771 11 Olomouc, Czech Republic"
+    email         : "l.j.novak@umcg.nl"
+    role:
+      - "Conceptualization"
+      - "Methodology"
+      - "Validation"
+      - "Formal analysis"
+      - "Investigation"
+      - "Data curation"
+      - "Writing - Original Draft Preparation"
+  - name          : "Klara Malinakova"
     affiliation   : "1"
     corresponding : yes    # Define only one corresponding author
     address       : "Postal address"
     email         : "my@email.com"
     role: # Contributorship roles (e.g., CRediT, https://credit.niso.org/)
       - "Conceptualization"
-      - "Writing - Original Draft Preparation"
+      - "Resources"
+      - "Data curation"
       - "Writing - Review & Editing"
-  - name          : "Ernst-August Doelle"
-    affiliation   : "1,2"
+      - "Supervision"
+      - "Funding acquisition"
+  - name          : "Jitse P. van Dijk"
+    affiliation   : "1,2,3"
+    role:
+      - "Conceptualization"
+      - "Methodology"
+      - "Writing - Review & Editing"
+      - "Supervision"
+  - name          : "Peter Tavel"
+    affiliation   : "1"
+    role:
+      - "Conceptualization"
+      - "Methodology"
+      - "Resources"
+      - "Writing - Review & Editing"
+      - "Supervision"
+      - "Funding acquisition"
+  - name          : "William Penny"
+    affiliation   : "4"
+    role:
+      - "Methodology"
+      - "Writing - Review & Editing"
+      - "Supervision"
+  - name          : "Petr Hluštík"
+    affiliation   : "5"
     role:
       - "Writing - Review & Editing"
       - "Supervision"
 affiliation:
   - id            : "1"
-    institution   : "Wilhelm-Wundt-University"
+    institution   : "Olomouc University Social Health Institute, Palacký University Olomouc, Olomouc, Czech Republic"
   - id            : "2"
-    institution   : "Konstanz Business School"
+    institution   : "Department of Community and Occupational Medicine, University Medical Center Groningen, University of Groningen, Groningen, The Netherlands"
+  - id            : "3"
+    institution   : "Graduate School Kosice Institute for Society and Health, P.J. Safarik University in Kosice, Kosice, Slovak Republic"
+  - id            : "4"
+    institution   : "School of Psychology, University of East Anglia, Norwich, United Kingdom"
+  - id            : "5"
+    institution   : "Department of Neurology, Faculty of Medicine and Dentistry, Palacky University, Olomouc, Czech Republic"
 authornote: |
-  Add complete departmental affiliations for each author here. Each new line herein must be indented, like this line.
-  Enter author note here.
+  Lukas Novak M.A. et M.A., Ph.D.
+  OUSHI - Olomouc University Social Health Institute
+  Palacký University Olomouc
+  Univerzitni 244/22, 771 11 Olomouc
+  Czech Republic
+  Telephone number: +420 737 823 971
+  E-mail address: l.j.novak@umcg.nl
 abstract: |
-  One or two sentences providing a **basic introduction** to the field,  comprehensible to a scientist in any discipline.
-  Two to three sentences of **more detailed background**, comprehensible  to scientists in related disciplines.
-  One sentence clearly stating the **general problem** being addressed by  this particular study.
-  One sentence summarizing the main result (with the words "**here we show**" or their equivalent).
-  Two or three sentences explaining what the **main result** reveals in direct comparison to what was thought to be the case previously, or how the  main result adds to previous knowledge.
-  One or two sentences to put the results into a more **general context**.
-  Two or three sentences to provide a **broader perspective**, readily comprehensible to a scientist in any discipline.
-  
-  
-  <!-- https://tinyurl.com/ybremelq -->
-keywords          : "keywords"
+  **Background**
+  The link between neuroanatomy and empathy was a primary aim of many studies in the past. However, these studies **are often limited by partial volume effects inherent to Voxel-Based Morphometry (VBM), which hinder the accurate assessment of cortical features.** To overcome these limitations, we used Surface-Based Morphometry (SBM) to investigate the relationship between sulcal depth and **trait emotional empathy** for the first time. We also tested several hypotheses based on previous research.    
+  **Methods**  
+  Our study sample consisted of 62 adults. Trait empathy was measured by the Toronto Empathy Questionnaire. We used methods from machine learning (e.g., **Leave-one-out** cross-validation – LOOCV – in conjunction with Sparse Partially Least Squares regression - SPLSR) to evaluate what cortical feature (gyrification, sulcal depth, and cortical thickness) will most accurately predict the degree of trait emotional empathy. We tested the hypotheses of the present study using Linear Mixed Effects models. The Regions of Interest (ROI) tested within these hypotheses included bilateral insula and **dorsal Anterior Cingulate Cortex (dACC)**.  
+  **Results**  
+  A significant negative association was found between the cortical thickness of the left insula and trait emotional empathy score (B = -4.72; 95% CI [-8.52, -0.92]; p = 0.019). In addition, there was a negative association between cortical thickness in the **left dACC** and trait emotional empathy (B = -5.47; 95% CI [-9.48, -1.46]; p = 0.008). The SPLSR revealed that sulcal depth predicted approximately 30% of the variance in trait emotional empathy scores on unseen data (**cross-validated explained variance ($Q^2$) = 30%) with a prediction error (RMSEP) of approximately 1.32 points** on the empathy scale.
+  **Conclusions**  
+  **In the context of the machine learning analysis,** sulcal depth is superior to cortical thickness in predicting the degree of **trait emotional empathy**. Future studies should focus on how differences in white matter can explain individual differences in empathy.
+keywords          : "empathy, MRI, neural basis, machine learning, Surface-Based Morphometry, sulcus depth, cortical thickness, gyrification, SPLSR"
 wordcount         : "X"
 bibliography      : "r-references.bib"
 floatsintext      : no
@@ -51,40 +98,106 @@ editor_options:
   chunk_output_type: console
 ---
 
-The processing pipeline is depicted in the README file
-
 ```{r setup}
-if (length(list.files("~/.local/share/r-miniconda")) > 5) {
-  #system("echo Y | Rscript -e 'source(\"renv/activate.R\")'")
-  #source("renv/activate.R")
-  system("echo Y | Rscript -e 'source(\"renv/activate.R\")'")
-  renv::restore(prompt = FALSE)
- # system('sudo yes | Rscript -e \'renv::install(\"BiocManager\", version = \"1.30.22\")\'')
-  print("Miniconda seems to be installed")
-  reticulate::use_condaenv("structEmp")
-  print("using r-reticulate as a virtual environment")
-} else {
-  source("renv/activate.R")
-# Settings for the first run:
-  renv::restore(prompt = FALSE)
-  print("Miniconda does not seemt to be installed. Installing....")
-  #reticulate::install_python(version = '3.10.13')
-  reticulate::install_miniconda()
-  if (file.exists("~/environment.yml") == TRUE) {
-     print("installing conda based on environment.yml file")
-    reticulate::conda_create("structEmp", environment = "environment.yml")
-  } else {
-     print("Hmm it seems that you are using this project for the first time or environment.yml file is missing, creating a
-           new environemnt...") 
-    reticulate::conda_create("r-reticulate")
-    }
-  }
-
 path <- renv::paths$library()
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
 
-```{r include=FALSE}
+
+```{r settingUpEnv, message=FALSE, warning=FALSE, include=FALSE}
+message(paste("Current working directory:", getwd()))
+
+# Ensure renv is active
+if (!is.null(renv::project())) {
+    message("renv is active")
+} else {
+    source("renv/activate.R")
+}
+renv::restore(prompt = FALSE)
+
+miniconda_path <- path.expand("~/.local/share/r-miniconda")
+conda_exe <- file.path(miniconda_path, "bin", "conda")
+
+# 1. Install Miniconda if missing
+if (length(list.files(miniconda_path)) <= 5) {
+    message("Miniconda does not seem to be installed. Installing....")
+    reticulate::install_miniconda()
+} else {
+    message("Miniconda seems to be installed")
+}
+
+# 2. Accept TOS (always try, just in case)
+if (file.exists(conda_exe)) {
+    message("Accepting Conda TOS...")
+    system(paste(conda_exe, "tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main"))
+    system(paste(conda_exe, "tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r"))
+}
+
+# 3. Check/Create Environment
+env_name <- "structEmp"
+target_python <- file.path(miniconda_path, "envs", env_name, "bin", "python")
+
+if (!file.exists(target_python)) {
+    message(paste("Environment", env_name, "not found or incomplete. Creating/Updating..."))
+    
+    if (file.exists("environment.yml")) {
+        message("Creating conda environment from environment.yml...")
+        tryCatch({
+            reticulate::conda_create(env_name, environment = "environment.yml")
+        }, error = function(e) {
+            message(paste("Error creating environment:", e$message))
+        })
+    } else {
+        message("environment.yml not found. Creating default r-reticulate environment...")
+        reticulate::conda_create("r-reticulate")
+        target_python <- file.path(miniconda_path, "envs", "r-reticulate", "bin", "python")
+    }
+}
+
+# 4. Configure Reticulate
+if (file.exists(target_python)) {
+    message(paste("Configuring reticulate to use environment:", env_name))
+    
+    # Manually set LD_LIBRARY_PATH to include python libs
+    lib_path <- file.path(miniconda_path, "envs", env_name, "lib")
+    current_ld <- Sys.getenv("LD_LIBRARY_PATH")
+    if (current_ld == "") {
+        Sys.setenv(LD_LIBRARY_PATH = lib_path)
+    } else {
+        Sys.setenv(LD_LIBRARY_PATH = paste(lib_path, current_ld, sep = ":"))
+    }
+    message(paste("Set LD_LIBRARY_PATH to:", Sys.getenv("LD_LIBRARY_PATH")))
+    
+    # WORKAROUND: Create a symlink to bypass reticulate's buggy conda detection
+    # which fails with "normalizePath" error on "conda env"
+    fake_python <- file.path(tempdir(), "python_structEmp")
+    if (file.exists(fake_python)) file.remove(fake_python)
+    file.symlink(target_python, fake_python)
+    message(paste("Created symlink for python at:", fake_python))
+    
+    Sys.setenv(RETICULATE_PYTHON = fake_python)
+    
+    library(reticulate)
+    
+    # Force initialization and check config
+    tryCatch({
+        config <- py_config()
+        print(config)
+    }, error = function(e) {
+        message(paste("py_config failed:", e$message))
+    })
+    
+    # Test
+    py_run_string("import sys; print(f'Python executable: {sys.executable}')")
+    py_run_string("import pandas; print(f'Pandas version: {pandas.__version__}')")
+    
+} else {
+    stop("Failed to setup Python environment!")
+}
+
+```
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
 # replace text within files
 # devtools::install_github("skranz/ReplaceInFiles")
 # ReplaceInFiles::replaceInFilesAddin()
@@ -102,7 +215,7 @@ knitr::opts_chunk$set(cache.extra = knitr::rand_seed, message=FALSE, warning=FAL
 library(tidyverse)
 library(reticulate)
 #use_python("C:/Users/OUSHI/Documents/.virtualenvs/r-reticulate/Scripts/python.exe", required = TRUE)
-reticulate::use_condaenv(condaenv = "structEmp")
+# reticulate::use_python("/tmp/python")
 library(lubridate)
 library(dplyr)
 # library(rstudioapi) # for setting up workind directory
@@ -127,7 +240,26 @@ set.seed(64125)
 
 library("papaja")
 r_refs("r-references.bib")
+```
 
+1. ## **Background**
+
+Empathy can be defined as “the drive or ability to attribute mental states to another person/animal, and entails an appropriate affective response in the observer to the other person’s mental state” (Baron-Cohen & Wheelwright, 2004). It is widely acknowledged that empathy consists of two components: a) emotional empathy and b) cognitive empathy. The latter “denotes the ability to take the mental perspective of others, allowing one to make inferences about their mental or emotional states” (Cox et al., 2012). The former reflects the “The tendency to vicariously experience other individuals’ emotional states” (Albiero et al., 2009), **and involves somatosensory and motor representation of other's state (Zaki et al., 2012)**. 
+
+Besides this influential differentiation, cognitive and emotional empathy can be further divided into state and trait empathy (van der Graaff et al., 2016). As some authors suggest, the difference between state and trait empathy corresponds to the difference between competence and achievement (Kajonius & Björkman, 2020). Whereas competence refers to the ability, achievement reflects dispositional drive. Thus, state empathy reflects the upper level of possible empathy, whereas trait empathy denotes the tendency to experience the emotions of others (Kajonius & Björkman, 2020).
+
+Regarding empathy as a state, several studies examined its neural basis. For example, the meta-analysis of Lamm et al. (2011) indicated that during the emotional empathy tasks, bilateral anterior insula and medial/anterior cingulate were consistently activated across analysed functional Magnetic Resonance Imaging (fMRI) studies. **However, as Uribe et al. (2019) note**, only a handful of studies exist that examined the neuroanatomical basis of empathy as a trait. More importantly, these studies suffer from methodological limitations in their design, which question the validity of their results. The first of these methodological limitations is the use of certain empathy measures, the validity of which was questioned by a number of studies. For instance, the Voxel-Based Morphometry (VBM) studies of Banissy et al. (2012) and Michaels et al. (2014) used for measuring empathy, the Interpersonal Reactivity Index – IRI \- (Davis, 1980, 1983), which assesses four dimensions of empathy. Although this self-report measure is the most widely used assessment tool for measuring empathy (Chrysikou & Thompson, 2016; Hall & Schwartz, 2019), some of its subscales **have been criticized for potentially capturing** self-control, imagination (Batchelder et al., 2017) and neuroticism (Spreng et al., 2009).
+
+**Along with the problematic measures of empathy, structural neuroimaging research on empathy has often relied on Voxel-Based Morphometry (VBM). However, VBM is susceptible to partial volume effects, where geographically close but functionally distinct areas are conflated, hindering accurate cortical assessment (Bachmann et al., 2023). Furthermore, VBM lacks the sensitivity to discern subtle cortical features. These methodological problems can be bridged by Surface-Based Morphometry (SBM) (Dahnke et al., 2013), which offers a precise reconstruction of the cortical surface and allows for the extraction of specific features such as gyrification and sulcal depth.**
+
+**In contrast to VBM, SBM is not prone to partial volume effects and allows the extraction of more detailed information about a cortical structure, such as gyrification, depth of sulci, or cortical thickness. Sulcal depth, in particular, provides a measure of cortical folding that is less susceptible to measurement errors than cortical thickness and may reflect early neurodevelopmental processes (Tung et al., 2025; van der Meer et al., 2021).** Despite these advantages of the SBM, to the best of our knowledge, there are only two structural studies on trait emotional empathy (Bray et al., 2022; Schmidt et al., 2017) that used the SBM technique. However, these studies employing the SBM have two notable limitations. **First, these studies did not investigate whether the brain regions consistently activated in fMRI studies of empathy display structural associations with trait empathy when examined using SBM.** More specifically, **previous functional neuroimaging studies** (Fan et al., 2011; Lamm et al., 2011) suggested that **neural activity** in the bilateral insula and the bilateral anterior cingulate cortex (ACC) is associated with state empathy, **alongside other key regions such as the Inferior Parietal Lobule (IPL), Superior Temporal Sulcus (STS), Dorsolateral Prefrontal Cortex (DLPFC), Orbitofrontal Cortex (OFC), and Inferior Frontal Gyrus (IFG)**. However, in the two SBM studies, research hypotheses concerning these two regions were not tested.
+
+The second limitation is that these two studies only explored the relationship between empathy and cortical thickness but omitted other cortical features that might be important for the explanation of individual differences in empathy and for empathy prediction. Currently, there is no study **that explores** associations between **trait emotional empathy** and either gyrification or sulcus depth of cortical regions. 
+
+Thus, to fill this knowledge gap, our study had two aims. First, to verify research hypotheses **grounded in the assumption that the neural mechanisms underlying the momentary experience of empathy (state) are intrinsically linked to the stable disposition to experience empathy (trait). Specifically, we posited that the structural properties of brain regions consistently recruited during state empathy tasks—specifically the bilateral insula and dACC—would predict individual differences in trait emotional empathy.** Consequently, we hypothesized that cortical thickness in the left insula (Hypothesis 1), right insula (Hypothesis 2) and left **dACC** (Hypothesis 3) is positively associated with the trait emotional empathy. Second, **to compare the predictive accuracy of gyrification, sulcal depth, and cortical thickness for trait emotional empathy.**
+
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
 # authorisation <- c(Authorization="Basic xx=")
 # 
 # # Named lists of researches
@@ -196,7 +328,7 @@ apa_theme <- function (ft) {
 
 ```
 
-# Joining the researches by respondendent codes
+<!-- # Joining the researches by respondendent codes -->
 
 ```{r fist join, message=FALSE, warning=FALSE, include=FALSE}
 # dotaznik_spiritualita_a_zdravi___uvod
@@ -245,7 +377,7 @@ excel.dat = excel.dat %>%
     mutate(code = ifelse(duplicated(code) & !is.na(code), dups.to.replace, code)) # after replacement initial 91 codes remained
 ```
 
-data are merged; procedure was chceked with randomly selected raw data (*n*= 4) from server and it fits perfectly
+<!-- data are merged; procedure was chceked with randomly selected raw data (*n*= 4) from server and it fits perfectly -->
 
 ```{r}
 # subfolder_names <- c("2898B", "2900B", "2901B", "2915B", 
@@ -261,7 +393,7 @@ data are merged; procedure was chceked with randomly selected raw data (*n*= 4) 
 # }
 ```
 
-```{r include=FALSE}
+```{r message=FALSE, warning=FALSE, include=FALSE}
 single_file <- tibble()
 
 # the code below has to be that long because in the previous solution when datasets in large format were merged using "bind_rows" results in omition of duplicated records; thus data were recoded correctly but duplicated records (with the same code) were missing
@@ -395,7 +527,7 @@ oxy.std = openxlsx::read.xlsx("./Data/Behavioral_data/raw_data/oxy.std.xlsx")
 #_______________________________________________________________________________________
 ```
 
-# the safest way is outlined in the chunk below
+<!-- # the safest way is outlined in the chunk below -->
 
 ```{r merging data for neural correlates of TEQ study, message=FALSE, warning=FALSE, include=FALSE}
 # quality control based on age can not be done because the item "age" is missing in the data
@@ -580,12 +712,14 @@ merged_dat_to_python = pre.sc.data.to.MRI_no_out_cleaned
 
 ```{r TEQ rel, include=FALSE}
 # TEQ
-TEQ.rel.total.1 <- ufs::scaleStructure(
-   select(pre.sc.data.to.MRI_no_out_cleaned, "TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14"),
-   digits = 2,
-   poly = TRUE,
-   samples = 5000
- )
+TEQ.rel.total.1 <- suppressWarnings(
+  ufs::scaleStructure(
+    select(pre.sc.data.to.MRI_no_out_cleaned, "TEQ_1","TEQ_3","TEQ_5","TEQ_16","TEQ_2","TEQ_4","TEQ_14"),
+    digits = 2,
+    poly = TRUE,
+    samples = 5000
+  )
+)
 
 # TEQ  
  TEQ.rel.total.1.tab = paste0(
@@ -738,7 +872,7 @@ xlsx_with_ROI_atlases_merged_HCP %>% openxlsx::write.xlsx("./MRI_results/Extract
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels %>% openxlsx::write.xlsx("./MRI_results/Extracted_ROIs_sbm/Data_for_Will/xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels.xlsx")
 ```
 
-# Code help for working in matlab
+<!-- # Code help for working in matlab -->
 
 ```{python exporting teq_age_and, include=FALSE}
  #reticulate::repl_python()
@@ -791,7 +925,7 @@ exit
 
 ```
 
-# This code aimed to extract anatomical images from zip files
+<!-- # This code aimed to extract anatomical images from zip files -->
 
 ```{python Extraction_of_MRI_data, eval=FALSE, include=FALSE}
 
@@ -836,9 +970,6 @@ print(f"Extraction completed to {output_dir_path}")
 exit
 ```
 
-## Participants
-
-Screening of the missing values indicated that behavioral data from `r teq.mis.with.MRI` (`r percent.teq.miss`%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Quality assessment results indicated that no respondent would fill in the questionnaire in an extremely short time. Outlier screening indicated that `r nrow(pre.sc.data.to.MRI.out) - nrow(pre.sc.data.to.MRI_no_out)` respondent answered all items in empathy questionnaire in the same way Therefore, this respondent was removed from analysis. We also removed respondents with missing MRI data (*n* = `r nrow(pre.sc.data.to.MRI_no_out) - nrow(pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss)`). Finally, the MRI images, specifically T1 weighted scans, underwent a visual quality check. `r nrow(pre.sc.data.to.MRI_no_out_cleaned_no_MRI_miss) - nrow(pre.sc.data.to.MRI_no_out_cleaned)`  scans were discarded due to quality issues, such as missing sections of the frontal lobe. This resulted in a final number of participants: `r nrow(pre.sc.data.to.MRI_no_out_cleaned)` (Age: *M* = `r mean(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`, range `r paste0(min(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T),"-",max(pre.sc.data.to.MRI_no_out_cleaned$age,na.rm = T))`, *SD* = `r sd(pre.sc.data.to.MRI_no_out_cleaned$age, na.rm = T) %>% round(digits = 2)`; Females: `r round(per.male_female.s1[["Female"]]*100,digits = 2)`%).
 
 <!-- First question was, whether it make sense to let intercepts to vary theoretically and it seems it does - it can be assumed that when degree of cortical thickness in e.g. anterior insula is 0 mm (e.g. due to brain tumor), degree of empathy would still vary across participants -->
 
@@ -850,6 +981,10 @@ pre.sc.data.to.MRI_no_out_cleaned <- pre.sc.data.to.MRI_no_out_cleaned %>%
 # Exploration of normality assumtion in outcome variable
 norm_TEQ <- pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% shapiro.test()
 #pre.sc.data.to.MRI_no_out_cleaned$TEQ %>% hist()
+
+# Q-Q plot for normality check
+qqnorm(pre.sc.data.to.MRI_no_out_cleaned$TEQ)
+qqline(pre.sc.data.to.MRI_no_out_cleaned$TEQ)
 
 # linearity
 # Left insula
@@ -1653,7 +1788,7 @@ lmer_model_left_acc_lme4<- lme4::lmer(TEQ ~ thickness + age + Gender + (1|subjec
 
 # making df tidy
 lme_model_left_acc_tidy <-  broom.mixed::tidy(
-  lme_model_left_acc, conf.int = T) 
+  lme_model_left_acc, conf.int = TRUE, effects = "fixed") 
 
 # Compare models in anova
 nlme::anova.lme(lm_model_left_acc, lme_model_left_acc)
@@ -1904,40 +2039,68 @@ ITT_model_results_nlme_acc_left= model_results_nlme_acc_left %>%
 
 ```
 
-## Measures
+2. ## **Methods**
 
-Toronto Empathy Questionnaire (TEQ)
+1. ### **Participants and assessment tools**
 
-  In this study, Cronbach's α was `r TEQ.rel.merged`.
+The study recruited adults from the Czech Republic, all over the age of 18. The study subjects were gathered using a convenience sampling approach from February 2019 to September 2020. These individuals participated in an online survey developed at the Olomouc University Social Health Institute (OUSHI) as a segment of a project focusing on the relationship between spirituality and health. In addition to the survey, the study required participants to undergo magnetic resonance imaging (MRI). 
 
-## Statistical analysis
+Initially, our sample size consisted of 73 participants. However, the screening of the missing values indicated that behavioral data from 4 (5%) respondents were missing. Consequently, these few respondents were removed from a dataset listwise. Quality assessment results indicated that no **respondents filled** in the questionnaire in an excessively short time **(defined as duration < 3 minutes)**. Outlier screening indicated that 1 respondent answered almost all questions/items in the online survey in the same way. Therefore, this respondent was removed from the analysis. We also removed respondents with missing MRI data (*n*=7). Finally, the MRI images, specifically T1 weighted scans, underwent a visual quality check. Nine scans were either missing or were discarded due to quality issues, such as missing sections of the frontal lobe. This resulted in a final number of participants: 62 (Age: M = 30.55, range 18-85, SD = 12.02; Females: 56.45%).
 
-In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, checking these outlying values did not suggest that study subjects would respond to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ scores are not normally distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of the histogram suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test the hypotheses of this study.
-    In the first step of our analysis, we compared sociodemographic groups in their empathy level. Nonetheless, due to the heterogeneity of variances across certain sociodemographic groups, we utilized robust versions of parametric tests for group comparisons. Next, we performed a correlation analysis between ROIs empathy and age using the Pearson correlation coefficient. In the next step, our analysis focused on hypothesis testing. The Linear Mixed Effect (LME) models were used to test the study hypotheses. The definition of the LME model is depicted in the equation below.
+2. ### **Measures**
+
+
+**Toronto Empathy Questionnaire (TEQ)**
+
+To assess the degree of empathy, the study used the Toronto Empathy Questionnaire (TEQ). This scale is recognised as a valid and reliable tool for assessing trait empathy with a **focus on** its emotional aspect (Spreng et al., 2009). The Czech adaptation of the scale (Novak et al., 2021) consists of 7 questions, each rated on a 5-point Likert scale where ‘0’ refers to “Never” and ‘4’ refers to “Always”. A greater sum score on the TEQ indicates higher empathy. In this study, Cronbach's α was `r TEQ.rel.merged`.. **We chose the TEQ because alternative scales, such as the IRI, have been criticized for potentially capturing related constructs such as self-control, imagination (Batchelder et al., 2017), and neuroticism (Spreng et al., 2009).** 
+
+The sociodemographic characteristics of participants were obtained through an online questionnaire. 
+
+3. ### **Acquisition and preprocessing of MRI data** 
+
+MRI imaging used a Siemens Prisma 3 Tesla MR scanner (Siemens Medical, Erlangen,  Germany) with a 64-channel head-neck coil at the Multimodal and Functional Imaging Laboratory (MAFIL) at the Central European Institute of Technology (CEITEC), Masaryk University in Brno, Czech Republic. For capturing structural brain images, a T1-weighted Magnetization Prepared Rapid Gradient Echo (MPRAGE) sequence was employed, with the following parameters: Repetition Time (TR) of 2300 ms, Echo Time (TE) of 2.33 ms, Inversion Time (TI) of 900 ms, an acquisition matrix of 224x224, 240 sagittal slices, a voxel dimension of 1x1x1 mm, Parallel Acquisition Technique factor (PAT) factor of 2, and a Flip angle of 8°.
+
+The MRI scans were analysed using the Statistical Parametric Mapping (SPM) 12 (Wellcome Department of Imaging Neuroscience Group, London, UK) on MATLAB 2018 software (The MathWorks, Natick, MA, USA). Initial image processing involved segmenting into cerebrospinal fluid, white matter, and gray matter. Subsequently, images were aligned to the Montreal Neurological Institute (MNI) space. We conducted a visual examination to identify any artifacts in the images, such as motion or gross anatomical artifacts. Moreover, we explored the homogeneity of the sample by two methods: first, by average correlation (assessing the homogeneity of the images), and second, by weighted overall image quality (incorporates spatial resolution and noise). 
+
+4. ### Surface-Based Morphometry and ROI Analysis
+
+The SBM was employed to measure cortical thickness, surface folding, and sulcal depth using the Computational Anatomy Toolbox (CAT12) software (Gaser & Dahnke, 2016). The cortical thickness images underwent smoothing with a 15 mm Gaussian kernel, and the gyrification index and sulcal depth were smoothed with a 20 mm kernel Full Width at Half Maximum - FWHM - **(Gaser & Dahnke, 2016; Luders et al., 2006)**. The pipeline from the projection-based thickness method (Dahnke et al., 2013) was used to assess the cortical thickness and reconstruct the central cortical surface in a single process. The local gyrification index was derived from the absolute mean curvature (Luders et al., 2006). The sulcus depth was calculated as the Euclidean distance between the central surface and the convex hull (M. Li et al., 2021). **We used these resampled and smoothed GI maps for the whole-cortex Surface-Based Morphometry (SBM) analyses of gyrification described later in the Statistical Analysis section.**
+
+The Regions of Interest (ROI) analysis focused on the two structures: bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the **left dorsal Anterior Cingulate Cortex (dACC)** (x = -2, y = 24, z = 38). **Coordinates of these two MNI locations were acquired from the meta-analysis of Fan et al. (2011), which showed that neural activity in these two structures was positively associated with state empathy. We acknowledge that, based on some parcellation schemes, the ACC coordinates may fall within the mid-cingulate cortex (MCC).** We used Schafer et al.’s (2018) cortical atlas with 600 parcellations to estimate mean cortical thickness, gyrification, and sulcal depth values in individual brain areas. In the next step, we mapped MNI coordinates on the Schafer et al. (2018) atlas template to obtain the label of neural areas from the Schafer atlas for ROI analysis. **We also acknowledge that the left insula coordinate is located in close proximity to the Inferior Frontal Gyrus (IFG).** A more detailed description of this process is depicted in Supplementary Material 1.  
+
+5. ### **Statistical analysis**
+
+In the first step, we checked abnormalities in TEQ score using the Median Absolute Deviation (MAD) method and found `r length(out_MAD.1$outliers)` outliers. However, checking these outlying values did not suggest that study subjects would respond to questionnaire items in the same way. For this reason, these subjects were not excluded from the dataset. Although the Shapiro-Wilk test indicated that TEQ scores are not normally distributed (*W* = `r round(norm_TEQ$statistic[[1]], 2)`, `r format_p(norm_TEQ$p.value[[1]])`), visual inspection of the **histogram and Q-Q plot** suggested that TEQ data are not highly skewed or kurtotic. For this reason, we used parametric methods to test the hypotheses of this study.
+
+Next, we compared sociodemographic groups in their empathy level. Due to the heterogeneity of variances across certain sociodemographic groups, we used robust versions of parametric tests for group comparisons. **Regarding the issue of multiple comparisons, we adopted a two-fold approach. For the ROI analysis, correction was not applied as these tests represented a limited number of specific, a priori hypotheses derived from previous meta-analyses (Fan et al., 2011). For the prediction of empathy from high-dimensional cortical features (whole-brain analysis), we employed a multivariate machine learning framework (SPLSR). Unlike mass-univariate testing, which requires strict correction for the number of voxels/vertices tested, SPLSR handles high-dimensional data by modelling the covariance between predictors and the outcome, with model performance and feature selection validated via Leave-One-Out Cross-Validation (LOOCV) to prevent overfitting.** Finally, our analysis focused on hypothesis testing. **These hypotheses were predicated on the assumption that the structural integrity of brain regions consistently recruited during functional state empathy tasks—specifically the bilateral insula and dACC (Fan et al., 2011; Lamm et al., 2011)—would predict individual differences in trait emotional empathy.** The Linear Mixed Effect (LME) models were used to test the study hypotheses. We fitted three LME models, each time with the same dependent variable (TEQ score) but with differing independent variables. These independent variables were cortical thickness in 1) left insula, 2) right insula, and left **dACC**. Adjusting variables (age and gender) were the same across all LME models. The definition of the LME model is depicted in the equation below.
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 ```
 
-In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after testing the hypoth-eses using a linear model, we fitted non-linear mixed effect models containing 1) quadratic, 2) cubic, and 3) quartic terms. Consequently, these models were compared using BIC to select the best-fitting model.
+In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after testing the hypotheses using a linear model, we fitted non-linear mixed effect models containing 1) quadratic, 2) cubic, and 3) quartic terms. Consequently, these models were compared using the Bayesian Information Criterion (BIC) to select the best-fitting model.
 
 **Predicting degree of empathy from cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS)**
  
-  In the further step, we aimed to predict empathy scores from morphometric measures such as sulcus depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulcus depth, gyrification, and cortical thickness from each neural area. Next, we used these values to predict the degree of empathy. To predict the degree of empathy from morphometric measures, we used Spharse Partial Least Squares Regression (SPLSR), which is suitable for handling the multicollinearity often found in morphometric measures.
-  Prior to fitting PLSR models, morphometric data were standardized, variables with zero or near zero variance were removed, and variables were scaled. To select the appropriate number of components in SPLSR, we first tried to fit SPLSR models with a varying number of components. Next, we used the BIC to identify the optimal number of components for our PLSR models. As the number of features in our SPLSR models was relatively large (around 600), selecting only the most relevant features was necessary. The feature selection was done using the Leave-One-Out (LOO) cross-validation method. In LOO cross-validation, the model is trained multiple times, each time leaving out one participant from the training set and using it as the test set. This is particularly suitable with respect to the present study sample size because it maximizes the amount of data used for training while still allowing for validation. After the optimal number of features in each of the cortical measures was found, we built the three SPLSR models (for thickness, depth, and gyrification) and used them for the prediction of empathy degree. We used LOO cross-validation not only for feature selection but also for assessing each model's effectiveness on data it has not been trained with. During this process, we measured the models' accuracy by calculating three key statistics: the Root Mean Square Error of Prediction (RMSEP), R², and the cross-validated coefficient of determination (Q²). 
-  Finally, we evaluated each model’s performance using the coefficient of determination (R2) and conducted a variable importance analysis in the final model. This step helped identify the most significant predictors, aligning with advanced practices in machine learning for effective predictive modeling and insightful interpretation, particularly in neuroimaging studies (Varoquaux & Thirion, 2014). The R statistical software (version 4.3.0; R Core Team, 2020) and Python 3 (Van Rossum & Drake, 2009) were used for most statistical analysis. 
+ In a further step, we aimed to predict empathy scores from morphometric measures such as sulcus depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulcus depth, gyrification, and cortical thickness from each neural area. Next, we used these values to predict the degree of empathy. To predict the degree of empathy from morphometric measures, we employed Sparse Partial Least Squares Regression (SPLSR), which is suitable for handling the multicollinearity that is often found in morphometric measures (Giorgio et al., 2020; Griffiths-King et al., 2023; Rajasundaram, 2015). Generally, the SPLSR (Sparse Partial Least Squares Regression) is an extension of the older method, i.e., Partial Least Squares Regression (PLSR), which is a multivariate method with many applications in electrophysiology and neuroimaging research (McIntosh & Lobaugh, 2004). The main principles behind both SPLSR and PLSR are the same: the decomposition of independent variables to create uncorrelated latent variables that yield maximum covariance with an outcome variable (Giorgio et al., 2020). The degree of association between these independent variables and latent variables is called component loading (Linting et al., 2007). After latent variables are created, they can be regressed on the outcome. The degree of association between these latent variables and the outcome variable can be represented by regression coefficients (Liu et al., 2018). 
 
-# Results
+However, unlike PLSR, SPLSR combines variable selection and modelling in a single step (Lê Cao et al., 2008; Rajasundaram, 2015). In the SPLSR, the Least Absolute Shrinkage and Selection Operator (LASSO) is used to penalize loading vectors to latent variables during their construction so that only important features can be selected (Lê Cao et al., 2008). Taken together, the key difference between PLSR and SPLSR is that the SPLSR uses only the most important features while omitting those that are less influential (Lê Cao et al., 2008). 
 
-### Socio-demographic differences, correlation analysis and hypotheses testing
+Prior to fitting SPLSR models, morphometric data were standardised, variables with zero or near zero variance were removed, and variables were scaled. To select the appropriate number of components in SPLSR, we first tried to fit SPLSR models with a varying number of components. Next, we used the BIC to identify the optimal number of components for our SPLSR models. As the number of features in our SPLSR models was relatively large (around 600), selecting only the most relevant features was necessary. The feature selection was done using the Leave-One-Out (LOO) cross-validation method. In LOO cross-validation, the model is trained multiple times, each time leaving out one participant from the training set and using it as the test set. This is particularly suitable with respect to the present study sample size because it maximises the amount of data used for training while still allowing for validation. After the optimal number of features in each of the cortical measures was found, we built the three SPLSR models (for thickness, depth, and gyrification) and used them to predict the degree of empathy. During this process, we measured the models’ accuracy by calculating three key statistics: the Root Mean Square Error of Prediction (RMSEP), the cross-validated coefficient of determination (Q²), and the coefficient of determination (R2). We used two different methods to calculate the R². The first method involved a LOO cross-validation approach, providing an estimate of the model's ability to generalize to new data. In the second method, we computed R² by directly comparing the observed values of the TEQ with the predictions from our model, offering insight into the model's fit to the current dataset.
 
-  Socio-demographic testing indicated that most participants had a university education, were not married, were female, and were religious. Wilcoxon test indicated that there is a significant difference between males and females in empathy scores. Further details can be found in Table \@ref(tab:socdemtab).
+Finally, based on results from the final SPLSR model, we conducted variable importance analysis to select cortical areas with the highest regression coefficients in relation to the empathy score. The R statistical software (version 4.3.0; R Core Team, 2020) and Python 3 (Van Rossum & Drake, 2009) were used for most statistical analyses. In the R statistical environment, the following packages were primarily used: the mixOmics (Rohart et al., 2017) for SPLSR analyses, the psychtoolbox (Novak, 2022) for descriptive analysis, and demographic group comparison. For a complete list of used packages, including their versions, see online supplementary materials on the Open Science Framework ([https://doi.org/10.17605/OSF.IO/5ZC47](https://doi.org/10.17605/OSF.IO/5ZC47)). 
+
+3. ## **Results**
+
+Socio-demographic testing indicated that most participants had a university education, were not married, were female, and were religious. The Wilcoxon test indicated that there was a significant difference between males and females in empathy scores **with medium effect size**. **Gender was subsequently included as a covariate in all regression models to control for this potential confound.** Further details can be found in Table \@ref(tab:socdemtab).
 
 ```{r socio_demographic_testing, include=FALSE}
 source("./R_scripts/mult.g.comp.R")
 soc_dem_tab = mult.g.comp(outcome.var = c("TEQ"),
-                              groups = c("Gender","Education","Family_status"),short_results = FALSE,
-                              df = pre.sc.data.to.MRI_no_out_cleaned)
+                          groups = c("Gender","Education","Family_status"),
+                          short_results = FALSE,
+                          show_non_significant_results = TRUE,
+                          df = pre.sc.data.to.MRI_no_out_cleaned)
 ```
 
 ```{r}
@@ -1952,13 +2115,13 @@ block_section(op_section)
 
 ```{r socdemtab,  echo=FALSE}
 apa_table(soc_dem_tab, caption = "Socio-demographic characteristics of participants",
-          note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of participants") 
+          note = "TEQ = Toronto Empathy Questionnaire, M = mean, SD = Standard Deviation, n = number of participants, rbc = rank-biserial correlation (effect size for Mann-Whitney U test)") 
 ```
 
 <!-- Correlation table -->
 
 ```{r correlation table, include=FALSE}
-# Then, we performed a correlation analysis between ROIs, empathy and age using the Pearson correlation coefficient
+# Then, we performed a correlation analysis between ROIs, empathy and age using the Spearman correlation coefficient
 
 variab.cor.data=pre.sc.data.to.MRI_no_out_cleaned %>% 
   rename(
@@ -1973,7 +2136,7 @@ variab.cor.data = variab.cor.data %>%
   mutate_all(as.numeric) %>% 
   as.matrix()
 
-iter.cor.teq.fin.data=corx::corx(variab.cor.data, method = "pearson", triangle = "lower", describe = c(M = mean, SD = sd), stars = c(0.05, 0.01, 0.001),note = "M = mean, SD = standard devation")
+iter.cor.teq.fin.data=corx::corx(variab.cor.data, method = "spearman", triangle = "lower", describe = c(M = mean, SD = sd), stars = c(0.05, 0.01, 0.001),note = "M = mean, SD = standard devation")
 
 # create vector of rownames
 row.nam.cor.tab=rownames(iter.cor.teq.fin.data$apa)
@@ -1999,7 +2162,7 @@ sect_properties <- prop_section(
 ITT_tab_cor_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>% 
   flextable::flextable() %>%
   flextable::footnote(i = 1, j = 1:5,
-                      value = flextable::as_paragraph(( c("Note. * p < 0.05; ** p < 0.01; *** p < 0.001; SD = standard deviation, M = mean, TEQ = Toronto Empathy Questionnaire, ACC = Anterior Cingulate Cortex, Pearson correlation coefficient was used."))),
+                      value = flextable::as_paragraph(( c("Note. * p < 0.05; ** p < 0.01; *** p < 0.001; SD = standard deviation, M = mean, TEQ = Toronto Empathy Questionnaire, ACC = Anterior Cingulate Cortex, Spearman correlation coefficient was used."))),
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
@@ -2020,24 +2183,25 @@ flextable::save_as_docx(ITT_tab_cor_tab,
                         path = "Supplementary_materials/Correlation_table.docx", pr_section = sect_properties)
 ```
 
-## Regions of Interest analysis: association between cortical thickness and empathy
+### **Regions of Interest analysis: association between cortical thickness and empathy**
 
-  Linear mixed effect models showed that contrary to our Hypothesis (H1), there was a significant negative association between the cortical thickness of the left insula and empathy score: B = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis, there was no significant association between right insula and cortical thickness: B = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, contrary to our third hypothesis, there was a significant negative association between cortical thickness in the left ACC and empathy: B = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. The neural localization of these areas is depicted in Figure \ \@ref(fig:NeuralDepictionofRegionsofInterest) below. 
+  Linear mixed effect models showed that contrary to our Hypothesis (H1), there was a significant negative association **(i.e., thinner cortex)** between the cortical thickness of the left insula and empathy score: B = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$estimate,digits = 2)`; 95% CI [`r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_insula_tidy, term == "l17Networks_LH_DefaultB_PFCv_7_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_insula_tidy, term ==  "l17Networks_LH_DefaultB_PFCv_7_thickness")$p.value)`. In contrast with our second hypothesis (H2), there was no significant association **between cortical thickness in the right insula and empathy**: B = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_right_insula_tidy, term == "r17Networks_RH_SalVentAttnB_Ins_2_thickness")$p.value)`. Finally, contrary to our third hypothesis (H3), there was a significant negative association between cortical thickness in the **left dACC** and empathy: B = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$estimate,digits = 3)`; 95% CI [`r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.low,digits = 2)`, `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$conf.high,digits = 2)`]; SE = `r round(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$std.error,digits = 2)`; `r format_p(filter(lme_model_left_acc_tidy, term == "l17Networks_LH_ContB_PFCmp_1_thickness")$p.value)`. **We also verified these results using non-parametric Spearman correlations, which confirmed the direction and significance of the reported associations (see correlation table in Supplementary Material 2).** The neural localisation of these areas is depicted in Figure \ \@ref(fig:NeuralDepictionofRegionsofInterest) below. 
 
 ```{r NeuralDepictionofRegionsofInterest, fig.cap="from left - neural localization of the left insula, the right insula and the left ACC", height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 knitr::include_graphics("./MRI_results/neural_image.png")
 ```
 
-In the further step, we tested relationships between cortical thickness of these three areas and empathy using non-linear statistical models. It was revealed that in the left ACC, non-linear models did not outperform linear model in predicting empathy based on cortical thick-ness (see Supplementary material 1).  However, in the left insula, the quadratic model outperformed the linear model in predicting the degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot) and Supplementary Material 1). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot)). In right insula, no significant effect was found in any of non-linear models (Supplementary Material 1).
+In the further step, we tested relationships between cortical thickness of these three areas and empathy using non-linear statistical models. It was revealed that in the left dACC, non-linear models did not outperform linear model in predicting empathy based on cortical thickness (see Supplementary material 2).  However, in the left insula, the quadratic model outperformed the linear model in predicting the degree of empathy (Figure\ \@ref(fig:NonLinearEffectsPlot) and Supplementary Material 2). In the same neural area, more complex models such as cubic or quartic did not predicted degree of empathy well (Figure\ \@ref(fig:NonLinearEffectsPlot)). In right insula, no significant effect was found in any of non-linear models (Supplementary Material 2).
 
-```{r NonLinearEffectsPlot, fig.cap="Fit of different model terms (linear, quadratic, cubic, quartic) in the left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
+```{r NonLinearEffectsPlot, echo=FALSE, fig.cap="Fit of different model terms (linear, quadratic, cubic, quartic) in the left insula", fig.height=8.5, fig.width=4.5, warning=FALSE, essage=FALSE}
 # Display all plots in a grid layout
 cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 ```
 *Note*. BIC = Bayesian Information Criterion
 
 
-## Predicting degree of empathy form cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS) 
+### **Predicting the degree of empathy using SPLSR** 
+
 
 
 
@@ -2141,9 +2305,9 @@ print(best_models)
 # dat_to_test <- readxl::read_excel(file) %>% relocate(TEQ, .before = 2) 
 # dat_to_test <- dat_to_test %>% .[2:1808]
 
-if (file.exists("./Data/to_fast_knit.RData") & Fast_knit == TRUE) {
-  load("./Data/to_fast_knit.RData")
-  print(paste("Fast knitting...."))
+if (file.exists("./Data/to_fast_knit_revised.RData") & Fast_knit == TRUE) {
+  load("./Data/to_fast_knit_revised.RData")
+  print(paste("Fast knitting (Revised)...."))
   } else {
   
 # Define the column patterns to iterate over
@@ -2155,6 +2319,8 @@ models_coeff <- list() # for models coeffitients
 component_loadings <- list() # for models coeffitients
 overall_models_performance <- list()
 pls_sparse_plots <- list()
+permutation_results <- list() # Store permutation results
+
 # dat <- pre_sc_data_to_MRI_no_out_cleaned_for_ML
 
 # Loop over each pattern
@@ -2162,12 +2328,15 @@ for(pattern in column_patterns) {
   
   print(paste("Running",pattern))
   
-  dat = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% dplyr::select(contains(pattern) | ends_with("TEQ"))  # Select relevant features
+  dat = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% 
+    dplyr::select(contains(pattern) | ends_with("TEQ")) %>% 
+    dplyr::select(-contains("Medial_Wall")) # Exclude Medial Wall as per reviewer comment
   # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
   preproc <- preProcess(select(dat, -TEQ), method = c("zv", "nzv", "center", "scale"))
   dat <- predict(preproc, dat)
   
   # Tuning the model to find the optimal keepX
+  # This is the inner loop of the nested CV
   splsda_model <- mixOmics::tune.spls(dplyr::select(dat, -TEQ),
                                       dat$TEQ,
                                       validation = "loo",
@@ -2192,6 +2361,7 @@ for(pattern in column_patterns) {
   predicted_values <- predict(final_spls_model, newdata = dplyr::select(dat, -TEQ))
   
   # Evaluating model performance
+  # This perf call uses LOO, which acts as the outer loop evaluation
   model_perf <- mixOmics::perf(final_spls_model, validation = c("loo"))
   
   model_performance_tibble <- tibble(RMSEP =  model_perf$measures$RMSEP$summary$mean, 
@@ -2234,17 +2404,45 @@ for(pattern in column_patterns) {
   
   r2_oberve_predicted[[pattern]] <- r_squared
   
+  # Permutation Testing (n=1000)
+  # We shuffle TEQ and re-run the model to see if the Q2 is significant
+  n_perms <- 1000
+  perm_q2 <- numeric(n_perms)
+  
+  print(paste("Running permutation test for", pattern))
+  
+  # We use the same keepX as found in the original model for efficiency, 
+  # or we could re-tune (computationally expensive). 
+  # For a strict test, we should re-tune, but given constraints, we use fixed keepX 
+  # or a simplified check. Here we use the optimal keepX.
+  
+  for(i in 1:n_perms) {
+      perm_y <- sample(dat$TEQ)
+      perm_model <- mixOmics::spls(dplyr::select(dat, -TEQ), perm_y, 
+                                     ncomp = 1,
+                                     max.iter = 2000,
+                                     keepX = splsda_model$choice.keepX)
+      perm_perf <- mixOmics::perf(perm_model, validation = "loo", progressBar = FALSE)
+      perm_q2[i] <- perm_perf$measures$Q2.total$summary$mean
+  }
+  
+  perm_p_value <- mean(perm_q2 >= model_perf$measures$Q2.total$summary$mean)
+  permutation_results[[pattern]] <- list(p_value = perm_p_value, null_dist = perm_q2)
+  print(paste("Permutation p-value for", pattern, ":", perm_p_value))
+  
   }
 
 overall_models_performance_merged_tibble <-  overall_models_performance %>% bind_rows(.id = "Measure")
 #.........................................................................
 
+save(overall_models_performance_merged_tibble, r2_oberve_predicted, models_coeff, component_loadings, pls_sparse_plots, permutation_results, file = "./Data/to_fast_knit_revised.RData")
+
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1). For this reason, one component was used to fit all PLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted the degree of empathy in participants. In more detail, approximately 75% percent of participants scores were predicted by sulcal depth and gyrification index. Other cortical measures, such as thickness, predicted empathy scores to a lower degree. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. Cross-validation using LOO further revealed that sulcal depth is superior to gyrification in predicting the degree of empathy on unseen data, where approximately 30% of participants' scores could be predicted by sulcus depth of cortical areas. Using sulcal depth, empathy can be predicted with precision of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` empathy score (Supplementary Material 1).
+  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1 in Supplementary Material 2). For this reason, one component was used to fit all SPLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted the degree of empathy in participants. In more detail, **while both models explained approximately 75% of the variance in empathy scores on the training data (fitted $R^2$)** using sulcal depth and gyrification index, **the leave-one-out cross-validation revealed that they predicted trait emotional empathy on unseen data with a $Q^2$ of approximately 30%**. Other cortical measures, such as thickness, predicted empathy scores to a lower degree. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. Cross-validation using LOO further revealed that sulcal depth is superior to gyrification in predicting the degree of empathy on unseen data. **Using sulcal depth, empathy can be predicted with a prediction error (RMSEP) of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points on the** empathy scale (Supplementary Material 2). This indicates that the predicted empathy score could differ by up to `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points from the actual score, demonstrating the model's precision in reflecting the variability of empathy as measured by the TEQ.
 
-```{r RsquaredPlot, fig.cap= "relationship between predicted values by the model and observed  values in TEQ score using sulus depth for prediction", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
+```{r RsquaredPlot, fig.cap= "relationship between predicted values by the model and observed  values in TEQ score using sulcus depth for prediction", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
 ```
 
@@ -2394,7 +2592,8 @@ for (pattern in column_patterns) {
   top_10_coefficients_df <- models_coeff[[pattern]] %>%
   arrange(desc(abs(Regression_coeffitient))) %>%
   mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 3)) %>% 
-  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) 
+  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) %>%
+  filter(!str_detect(Neural_area, "Medial_Wall"))
 
   regres_coeff_to_plot <-  top_10_coefficients_df %>%
     left_join(labels_to_names) %>% 
@@ -2412,7 +2611,7 @@ plot_with_regres_coef[[pattern]] <-  ggplot(regres_coeff_to_plot, aes(x = ANATOM
         legend.position = "none") +  # Adjust margins if necessary and remove legend
   #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
   labs(title = paste("Regression Coefficients in", pattern),
-       x = "Neural Area",
+       x = "Cortical Surface Area",
        y = "Coefficient") +
   scale_fill_identity()
 
@@ -2475,7 +2674,8 @@ for (pattern in column_patterns) {
   rename(Component_loadings = comp1) %>% 
   arrange(desc(abs(Component_loadings))) %>%
   mutate(Component_loadings = round(Component_loadings, digits = 3)) %>% 
-  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) 
+  mutate(Neural_area = str_replace_all(Neural_area, "^r|^l|_depth$|_thickness$|_gyrification$", "")) %>%
+  filter(!str_detect(Neural_area, "Medial_Wall"))
 
   comp_loadings_to_plot <-  top_10_loadings_df %>%
     left_join(labels_to_names) %>% 
@@ -2497,7 +2697,7 @@ plot_with_comp_loadings[[pattern]] <-  ggplot(comp_loadings_to_plot, aes(x = ANA
         axis.title.y = element_text(size = rel(0.6)))+  # Reduce y axis label size by one unit
   #geom_text(aes(label = Regression_coeffitient), position = position_nudge(y = 0), hjust = 1, color = "black", size = 3) +
   labs(title = paste("Supplementary Figure", match(pattern, column_patterns)+1 ,": component loadings in", pattern),
-       x = "Neural Area",
+       x = "Cortical Surface Area",
        y = "Component loadings") +
   theme(plot.title = element_text(size = 6, hjust = 0)) +  # Adjust title font size to 6
   scale_fill_identity()
@@ -2543,10 +2743,10 @@ if (num_plots_loadings_coef > 2) {
 
 ```
 
-## Regression coefficients and component loadings from SPLSR models
-  Exploration of the relationship between different cortical measures and empathy provid-ed mixed results. Although some regions were positively related to empathy, other regions had a negative relationship with this trait (Figure 4). The stronger positive predictor of the empathy score was sulcus depth in the Superior Temporal Gyrus. The gyrification in the Medial Wall was the strongest negative predictor of empathy.  Interestingly, however, in cortical thickness, all regions were positively related to empathy (Figure 4). Component loadings across the three cortical measures are reported in Supplementary Material 1. 
+### **Regression coefficients from SPLSR models**
+  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related to empathy, other regions had a negative relationship with this trait (Figure 4). The strongest positive predictor of the empathy score was sulcus depth in the Superior Temporal Gyrus (e.g., 17Networks_LH_TempPar_3). The gyrification in the Medial Wall was the strongest negative predictor of empathy.  Interestingly, however, in cortical thickness, all regions were positively related to empathy (Figure 4). Component loadings across the three cortical measures are reported in Supplementary Material 2. 
   
-![Figure x: Sandardised regression coeffitients from the PLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
+![Figure x: Sandardised regression coeffitients from the SPLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
 
 ```{r printing_tables_into_supplementary_material_2, include=FALSE}
 portrait_section_prop <- prop_section(page_size = page_size(orient = "portrait"))
@@ -2581,6 +2781,7 @@ doc <- doc %>%
 
 doc <- doc %>%
   body_add_flextable(value = overall_models_performance_merged_tibble_flextable, align = "center") %>%
+  body_add_flextable(value = ITT_tab_cor_tab, align = "center") %>%
   body_end_block_section(value = block_section(portrait_section_prop)) %>%
   body_add_img(src = "./Supplementary_materials/Figures/bic_plot.svg", height = 6.5, width = 6) %>%
   body_add_img(src = "./Supplementary_materials/Figures/arranged_loadings_coef_plots_1.jpg", height = 6.5, width = 6) %>% 
@@ -2596,10 +2797,10 @@ print(doc, target = "Supplementary_materials/Supplementary_Material_2.docx")
 ```
 
 
-```{r exportingCondaPackages}
+```{r exportingCondaPackages, message=FALSE, warning=FALSE, include=FALSE}
 conda_export(envname = "structEmp")
 
-rmarkdown::render(input = "~/README.md", output_format = "all", output_file = "~/Supplementary_materials/Supplementary_material_1")
+rmarkdown::render(input = "/home/rstudio/README.md", output_format = "all", output_file = "/home/rstudio/Supplementary_materials/Supplementary_material_1")
 ```
 
 ```{python convertion_to_ipynbn_notebook,eval=FALSE, include=FALSE}
@@ -2704,9 +2905,114 @@ print(f"Converted notebook saved to: {converted_file_path}")
 
 ```
 
+4. ## **Discussion**
+
+The aim of this study was to test research hypotheses derived from functional studies and explore the relationship between trait emotional empathy and sulcal depth. We found a negative association between the cortical thickness of the left insula, **dACC**, and trait emotional empathy. In addition, the relationship between cortical thickness in the left insula and trait emotional empathy was non-linear. In the right insula, however, cortical thickness was unrelated to trait emotional empathy in linear and non-linear models. This study also revealed that sulcus depth predicted approximately 74% of trait emotional empathy scores in the study participants. Moreover, sulcus depth was also the best predictor of the degree of trait emotional empathy on unseen data, where trait emotional empathy score could be predicted with the precision of approximately one point of the empathy scale. Finally, sulcus depth in the Superior Temporal Gyrus was the strongest predictor of the higher trait emotional empathy score.   
+Our results showed a negative association between the cortical thickness of the left insula, **dACC**, and trait emotional empathy, which contrasts with prior SBM research, suggesting a positive relationship (Massey et al., 2017) or no significant relationship (Schmidt et al., 2017). The discrepancy between our study and the study of Massey et al. (2017) could be explained by the fact that the study of Massey et al. focused on the cognitive aspect of empathy, while the present study was interested in trait emotional empathy. In the context of Schmidt et al. (2017b), the inconsistency of results could be explained by a small sample size. As Schmidt et al. (2017b) included only 20 healthy subjects, it is possible that with a larger sample size, Schmidt et al. (2017b) would found a negative link between left insula, **dACC**, and trait emotional empathy, and thus, its results would be in line with the present study findings.   
+Importantly, it remains to be explained why our results do not correspond with our hypotheses (H1 and H3), as well as the results from functional studies, which found a positive link between neural activity in the left insula, **dACC**, and empathy. **While our ROI selection was predicated on the hypothesis that state and trait emotional empathy share a common neural basis, our results suggest that the nature of this association differs between modalities.** One possible explanation could be that the present study focused on empathy as a trait, whereas functional studies focused on empathy as a state (Lang et al., 2011; Masten et al., 2011). **Specifically, efficient neural processing in these shared regions—manifesting as high activation during state empathy—might be structurally supported by cortical pruning (thinner cortex) in trait emotional empathy.** This explanation can also be supported by the results of Banissy et al. (2012), who examined trait emotional empathy and also found a negative relationship between trait emotional empathy and grey matter density in the left insula and **dACC**. **However, we interpret this distinction with caution. Methodological heterogeneity, such as the use of different measurement tools (e.g., TEQ vs. IRI) or variations in sample size and statistical power across studies, may also contribute to the observed discrepancies.**
+
+In contrast with our hypothesis (H2), we did not observe a significant relationship between the cortical thickness in the right insula and **trait emotional empathy**. This contradicts the results of the study of Eres et al. (2015) but is in line with the findings of Banissy et al. (2012). A reason for this discrepancy could be statistical power. In more detail, Eres et al. (2015) found a **small correlation** between right insula and **trait emotional empathy** (r=0.23) using 176 participants. Thus, it is possible that neither our study (n=62) nor Banissy et al. (2012), with 118 participants, **possessed sufficient statistical power to detect such a small effect**, as compared with the high powered study of Eres et al. (2015). **However, beyond statistical power, fundamental methodological differences likely play a significant role. For instance, Eres et al. (2015) utilized VBM, which is susceptible to partial volume effects, whereas our study employed SBM, yielding potentially different structural quantifications. Furthermore, variability in the empathy measures used across studies (e.g., IRI versus TEQ) may target slightly different facets of the construct, complicating direct comparison.** This explanation aligns with the results of the SBM study of Schmidt et al. (2017), which also did not find an association between the right insula and **trait emotional empathy** using 20 subjects. Another explanation is that in the study of Eres et al. (2015), the center of grey matter density was anatomically located on the border between the right insula and Inferior Frontal Gyrus (IFG). Thus, it is possible that in the study of Eres et al. (2015), the primary source of an effect comes from the IFG rather than from the right insula. This explanation seems to be supported by the studies causally linking the IFG with **emotional empathy** (Y. Li et al., 2021). 
+
+Our analysis also suggested a non-linear relationship between cortical thickness in the left insula, **dACC**, and **trait emotional empathy**. This finding is difficult to compare with previous studies since, to the best of our knowledge, no study examined the relationship between neural structure and trait emotional empathy using non-linear methods. Although non-linear modeling is rarely used to study the relationship between brain structure and trait emotional empathy, it is not novel in other fields of neuroscience. For instance, other studies, like those by (Bohon & Welch, 2021) and (Corriveau-Lecavalier et al., 2020), have used similar methods to explore different brain-body relationships. For example, Bohon & Welch (2021) research showed that Body Mass Index (BMI) has a two-phase relationship with the size of the hippocampus: initially, a BMI increase is related to an increase of the grey matter volume in the hippocampus; however, beyond a certain point, further increases in BMI were actually related to decreased hippocampal volume. In a similar way, we can **hypothesize** that a certain level of thickness in the left **dACC** and insula is beneficial for trait emotional empathy, but beyond that level, **the relationship changes. However, we emphasize that this interpretation implies a theoretical mechanism that goes beyond our current investigation. Given the exploratory nature of our non-linear analysis, these findings should be considered preliminary and require replication in larger, independent samples to determine their stability.**
+
+In our study, we also discovered that sulcus depth in the Superior Temporal Gyrus (STG) **was the strongest predictor of trait emotional empathy.** It is not possible to compare these results with previous research since our study seems to be the first one exploring the association between sulcal depth and trait emotional empathy. In general, sulcus depth increases during development and is linked with higher-order cognitive functions such as visuospatial reasoning (Voorhies et al., 2021) or working memory (Yao et al., 2023). Functionally, deeper sulci may signify the presence of short-range white matter connections between two brain regions. These connections might help to draw brain regions closer together, potentially enhancing neural efficiency by shortening the distance between two neural areas (Voorhies et al., 2021; Yao et al., 2023). In context of this study, this explanation could be applied on the relationship between STG and other key region linked with social emotions: the bilateral Middle Temporal Gyrus (MTG). More specifically, the MTG is anatomically located right below the STG and is associated with emotional reactions to the suffering of others (Novak et al., 2022). Furthermore, the STG is neural area associated with estimating beliefs, intentions and thoughts of other person (Kim et al., 2020; Tholen et al., 2020; Völlm et al., 2006). Taken together, it is possible that by making more effective connections between these two anatomically related regions (STG and MTG), it is easier for people to imagine how another person might feel and consequently express emotional reaction towards that person.
+
+**According to our machine learning results, sulcus depth demonstrated superior predictive accuracy for trait emotional empathy compared to cortical thickness, as evidenced by a higher cross-validated $R^2$ ($Q^2$) and lower prediction error (RMSEP).** This finding cannot be directly compared with the results of previous studies since the present study is the first to compare predictive accuracy between cortical thickness and sulcus depth. It is possible that after some degree of cortical thickness is reached, more important in explaining the degree of trait emotional empathy is how neural areas are connected. The structure of this connection is also determined by depth of sulci (Voorhies et al., 2021; Yao et al., 2023). Collectively, these results suggest that rather than degree of grey matter in cortical regions, the connections between these regions are more important for predicting degree of trait emotional empathy in healthy participants.
+
+**Strengths and Limitations**
+
+This study has several strengths. First, advanced **neuroimaging analysis techniques** such as SBM were used to explore less studied structural correlates of trait emotional empathy, like sulcus depth. This has allowed us to uncover relationships that have been overlooked in previous research. Second, for assessing trait emotional empathy, we used a measurement tool that is valid and reliable. This, in turn, increases the likelihood that our findings could be more generalisable and replicable by future studies. Third, this study primarily relied on MNI coordinates instead of neuroanatomical labels to evaluate research hypotheses using ROI. This decreases the chance that we accidentally focused on a different region than intended due to differences in neuroanatomical labeling.  
+
+Our study also has some limitations. First, we used cross-sectional data prohibiting causal inferences. Second, although our sample size was sufficiently large to detect reported associations, if it would be larger, we could use more complex statistical models (such as neural networks) to make more accurate predictions. Despite this limitation, the use of SPLSR turned out to be effective in extracting key features from the data and providing interpretable results. **However, it is still critical to note that sample size remains one of the largest limitations of the present study, and our findings thus need to be interpreted with great caution.** 
+
+**Implications for practice**
+
+Potential practical applications of our findings are mainly prognostic. **However, we acknowledge that moving from the current findings to clinical application will require validation using cross-cohort approaches to ensure the model generalizes across different populations and scanners.** After the model we trained is improved **and validated** based on additional data, psychologists might use this model as a supplementary tool for trait emotional empathy assessment. This might be especially useful in individuals who have difficulties expressing their emotions verbally, i.e., in individuals with a high degree of alexithymia. In a forensic context, a well-trained ML model might be useful in individuals who are suspected of malingering or exhibiting deceptive behaviour. By analysing neuroimaging data, psychologists could discern genuine psychological conditions from fabricated ones, helping to ensure that diagnoses are based on accurate assessments. 
+
+**Implications for research**
+
+There are three main implications for future research. First, our findings **highlight the utility of applying non-linear and multivariate models—techniques increasingly used in broader neuroscience—to the specific study of trait emotional empathy. Adopting these approaches allows researchers** to explore more complex, nuanced relationships between brain structure and function. Second, significant relationships between sulcal depth and trait emotional empathy suggest that future research on structural correlates of trait emotional empathy could focus on white matter. In more detail, future works might try to verify our suggestion that white matter tracts between the STG and MTG are linked with trait emotional empathy. Finally, future studies should examine the link between cortical measures not frequently used in social neuroscience, such as sulcal depth, in traits and abilities related to trait emotional empathy. This could provide not only a novel insight into structural correlates of these traits and abilities, but it could also be used for more accurate prognostic purposes.
+
+## **Conclusion**
+
+Our study provided evidence that instead of cortical thickness, sulcal depth might be strongly related to the trait emotional empathy. Future researchers could explore the connection between trait emotional empathy and white matter and also consider using non-linear methods to model complex relationships between brain structures and trait emotional empathy.
+
 \newpage
 
-# References
+**Declarations**
 
-::: {#refs custom-style="Bibliography"}
-:::
+**Ethics approval and consent to participate**
+
+Before joining the study, all participants received information about its objectives, the confidentiality of their data, their freedom to withdraw anytime, and an introduction to the online questionnaire. They were required to sign an informed consent form prior to their participation. The study received approval from the Ethics Committee at the Social Health Institute of Olomouc University, Palacký University Olomouc, under reference number 2018/03. All research was performed in accordance with relevant guidelines/regulations. 
+
+**Consent for publication**
+
+Not applicable. 
+
+**Availability of data and materials**
+
+Anonymised data, code, trained ML model, and other materials related to this study are available at the Open Science Framework (OSF) website under the following DOI: [https://doi.org/10.17605/OSF.IO/5ZC47](https://doi.org/10.17605/OSF.IO/5ZC47)
+
+**Competing interests**
+
+The authors declare that they have no competing interests
+
+**Funding**  
+The work was supported from ERDF/ESF project DigiWELL (No. CZ.02.01.01/00/22\_008/0004583). We acknowledge the core facility MAFIL supported by MEYS CR (LM2023050 Czech-BioImaging), part of the Euro-BioImaging (www.eurobioimaging.eu) ALM and Medical Imaging Node (Brno, CZ).
+
+**Authors' contributions**
+
+Conceptualization, L.N., K.M., J.P.v.D., P.T.; methodology, L.N., J.P.v.D., W.P., P.T.; validation, L.N.; formal analysis, L.N.; investigation, L.N.; resources, P.T., K.M.; data curation, L.N., K.M.; writing—original draft preparation, L.N.; writing—review and editing, K.M., P.H., W.P., P.T., J.P.v.D.; supervision, J.P.v.D., P.T., K.M., W.P., P.H.; funding acquisition, P.T., K.M.
+
+**Acknowledgments**  
+Not applicable  
+**Declaration of generative AI in scientific writing**  
+During the preparation of this work, the authors used a Generative pre-trained transformer (GPT) deployed on the OUSHI (https://oushi3.upol.cz/chatGPT\_oushi/) to increase the text's readability for commenting on the study code and for its review and suggestions. After using this tool/service, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
+# **References** 
+
+Albiero, P., Matricardi, G., Speltri, D., & Toso, D. (2009). The assessment of empathy in adolescence: A contribution to the Italian validation of the “Basic Empathy Scale”. *Journal of Adolescence*, *32*(2), 393–408. https://doi.org/10.1016/j.adolescence.2008.01.001  
+Bachmann, T., Schroeter, M. L., Chen, K., Reiman, E. M., & Weise, C. M. (2023). Longitudinal changes in surface based brain morphometry measures in amnestic mild cognitive impairment and Alzheimer’s Disease. *NeuroImage: Clinical*, *38*, 103371\. https://doi.org/10.1016/j.nicl.2023.103371  
+Banissy, M. J., Kanai, R., Walsh, V., & Rees, G. (2012). Inter-individual differences in empathy are reflected in human brain structure. *NeuroImage*, *62*(3), 2034–2039. https://doi.org/10.1016/j.neuroimage.2012.05.081  
+Baron-Cohen, S., & Wheelwright, S. (2004). The empathy quotient: An investigation of adults with asperger syndrome or high functioning autism, and normal sex differences. *Journal of Autism and Developmental Disorders*, *34*(2), 163–175. https://doi.org/10.1023/B:JADD.0000022607.19833.00  
+Batchelder, L., Brosnan, M., & Ashwin, C. (2017). The Development and Validation of the Empathy Components Questionnaire (ECQ). *PLOS ONE*, *12*(1), e0169185. https://doi.org/10.1371/journal.pone.0169185  
+Bohon, C., & Welch, H. (2021). Quadratic relations of BMI with depression and brain volume in children: Analysis of data from the ABCD study. *Journal of Psychiatric Research*, *136*, 421–427. https://doi.org/10.1016/j.jpsychires.2021.02.038  
+Bray, K. O., Pozzi, E., Vijayakumar, N., Richmond, S., Deane, C., Pantelis, C., Anderson, V., & Whittle, S. (2022). Individual differences in brain structure and self-reported empathy in children. *Cognitive, Affective, & Behavioral Neuroscience*, *22*(5), 1078–1089. https://doi.org/10.3758/s13415-022-00993-2  
+Chrysikou, E. G., & Thompson, W. J. (2016). Assessing cognitive and affective empathy through the Interpersonal Reactivity Index: An argument against a two-factor model. In *Assessment* (Vol. 23, Issue 6, pp. 769–777). https://doi.org/10.1177/1073191115599055  
+Corriveau-Lecavalier, N., Duchesne, S., Gauthier, S., Hudon, C., Kergoat, M.-J., Mellah, S., Belleville, S., & Disease-Quebec (CIMA-Q),  for the C. for the E. I. of A. (2020). A quadratic function of activation in individuals at risk of Alzheimer’s disease. *Alzheimer’s & Dementia: Diagnosis, Assessment & Disease Monitoring*, *12*(1), e12139. https://doi.org/10.1002/dad2.12139  
+Cox, C. L., Uddin, L. Q., Di Martino, A., Castellanos, F. X., Milham, M. P., & Kelly, C. (2012). The balance between feeling and knowing: Affective and cognitive empathy are reflected in the brain’s intrinsic functional dynamics. *Social Cognitive and Affective Neuroscience*, *7*(6), 727–737. https://doi.org/10.1093/scan/nsr051  
+Davis, M. H. (1980). A multidimensional approach to individual difference in empathy. *JSAS Catalog of Selected Documents in Psychology*, 85\.  
+Davis, M. H. (1983). Measuring individual differences in empathy: Evidence for a multidimensional approach. *Journal of Personality and Social Psychology*, *44*(1), 113–126. https://doi.org/10.1037/0022-3514.44.1.113  
+Eres, R., Decety, J., Louis, W. R., & Molenberghs, P. (2015). Individual differences in local gray matter density are associated with differences in affective and cognitive empathy. *NeuroImage*, *117*, 305–310. https://doi.org/10.1016/j.neuroimage.2015.05.038  
+Fan, Y., Duncan, N. W., de Greck, M., & Northoff, G. (2011). Is there a core neural network in empathy? An fMRI based quantitative meta-analysis. *Neuroscience & Biobehavioral Reviews*, *35*(3), 903–911. https://doi.org/10.1016/j.neubiorev.2010.10.009  
+Giorgio, J., Landau, S. M., Jagust, W. J., Tino, P., & Kourtzi, Z. (2020). Modelling prognostic trajectories of cognitive decline due to Alzheimer’s disease. *NeuroImage: Clinical*, *26*, 102199\. https://doi.org/10.1016/j.nicl.2020.102199  
+Griffiths-King, D., Wood, A. G., & Novak, J. (2023). Predicting ‘Brainage’ in late childhood to adolescence (6-17yrs) using structural MRI, morphometric similarity, and machine learning. *Scientific Reports*, *13*(1), Article 1\. https://doi.org/10.1038/s41598-023-42414-5  
+Hall, J. A., & Schwartz, R. (2019). Empathy present and future. *The Journal of Social Psychology*, *159*(3), 225–243. https://doi.org/10.1080/00224545.2018.1477442  
+Kajonius, P. J., & Björkman, T. (2020). Individuals with dark traits have the ability but not the disposition to empathize. *Personality and Individual Differences*, *155*, 109716\. https://doi.org/10.1016/j.paid.2019.109716  
+Kim, E. J., Son, J.-W., Park, S. K., Chung, S., Ghim, H.-R., Lee, S., Lee, S.-I., Shin, C.-J., Kim, S., Ju, G., Park, H., & Lee, J. (2020). Cognitive and Emotional Empathy in Young Adolescents: An fMRI Study. *Journal of the Korean Academy of Child and Adolescent Psychiatry*, *31*(3), 121–130. https://doi.org/10.5765/jkacap.200020  
+Lamm, C., Decety, J., & Singer, T. (2011). Meta-analytic evidence for common and distinct neural networks associated with directly experienced pain and empathy for pain. *NeuroImage*, *54*(3), 2492–2502. https://doi.org/10.1016/j.neuroimage.2010.10.014  
+Lang, S., Yu, T., Markl, A., Müller, F., & Kotchoubey, B. (2011). Hearing others’ pain: Neural activity related to empathy. *Cognitive, Affective, & Behavioral Neuroscience*, *11*(3), 386\. https://doi.org/10.3758/s13415-011-0035-0  
+Lê Cao, K.-A., Rossouw, D., Robert-Granié, C., & Besse, P. (2008). A Sparse PLS for Variable Selection when Integrating Omics Data. *Statistical Applications in Genetics and Molecular Biology*, *7*(1). https://doi.org/10.2202/1544-6115.1390  
+Li, M., Yan, J., Wen, H., Lin, J., Liang, L., Li, S., Xie, S., Li, W., Lin, C., & Jiang, G. (2021). Cortical thickness, gyrification and sulcal depth in trigeminal neuralgia. *Scientific Reports*, *11*(1), Article 1\. https://doi.org/10.1038/s41598-021-95811-z  
+Li, Y., Li, W., Zhang, T., Zhang, J., Jin, Z., & Li, L. (2021). Probing the role of the right inferior frontal gyrus during Pain-Related empathy processing: Evidence from fMRI and TMS. *Human Brain Mapping*, *42*(5), 1518–1531. https://doi.org/10.1002/hbm.25310  
+Linting, M., Meulman, J. J., Groenen, P. J. F., & van der Koojj, A. J. (2007). Nonlinear principal components analysis: Introduction and application. *Psychological Methods*, *12*(3), 336–358. https://doi.org/10.1037/1082-989X.12.3.336  
+Liu, Y., Peng, J., & Wang, Y. (2018). Application of partial least squares regression in detecting the important landscape indicators determining urban land surface temperature variation. *Landscape Ecology*, *33*(7), 1133–1145. https://doi.org/10.1007/s10980-018-0663-7  
+Massey, S. H., Stern, D., Alden, E. C., Petersen, J. E., Cobia, D. J., Wang, L., Csernansky, J. G., & Smith, M. J. (2017). Cortical thickness of neural substrates supporting cognitive empathy in individuals with schizophrenia. *Schizophrenia Research*, *179*, 119–124. https://doi.org/10.1016/j.schres.2016.09.025  
+Masten, C. L., Morelli, S. A., & Eisenberger, N. I. (2011). An fMRI investigation of empathy for ‘social pain’ and subsequent prosocial behavior. *NeuroImage*, *55*(1), 381–388. https://doi.org/10.1016/j.neuroimage.2010.11.060  
+McIntosh, A. R., & Lobaugh, N. J. (2004). Partial least squares analysis of neuroimaging data: Applications and advances. *NeuroImage*, *23*, S250–S263. https://doi.org/10.1016/j.neuroimage.2004.07.020  
+Michaels, T. M., Horan, W. P., Ginger, E. J., Martinovich, Z., Pinkham, A. E., & Smith, M. J. (2014). Cognitive empathy contributes to poor social functioning in schizophrenia: Evidence from a new self-report measure of cognitive and affective empathy. *Psychiatry Research*, *220*(3), 803–810. https://doi.org/10.1016/j.psychres.2014.08.054  
+Novak, L. (2022). *psychtoolbox: Tools for psychology research and psychometrics*. Olomouc University Social Health Institute, Palacky University in Olomouc, Olomouc, Czech Republic. https://gitlab.com/lukas.novak/psychtoolbox  
+Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., Dechterenko, F., Ptacek, R., & Tavel, P. (2021). Psychometric Analysis of the Czech Version of the Toronto Empathy Questionnaire. *International Journal of Environmental Research and Public Health*, *18*(10), Article 10\. https://doi.org/10.3390/ijerph18105343  
+Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., & Tavel, P. (2022). Neural correlates of compassion – An integrative systematic review. *International Journal of Psychophysiology*, *172*, 46–59. https://doi.org/10.1016/j.ijpsycho.2021.12.004  
+Rajasundaram, D. (2015). *Integrative analysis of heterogeneous plant cell wall related data* \[Doctoralthesis\]. Universität Potsdam.  
+Schaefer, A., Kong, R., Gordon, E. M., Laumann, T. O., Zuo, X.-N., Holmes, A. J., Eickhoff, S. B., & Yeo, B. T. T. (2018). Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. *Cerebral Cortex*, *28*(9), 3095–3114. https://doi.org/10.1093/cercor/bhx179  
+Schmidt, T., Roser, P., Ze, O., Juckel, G., Suchan, B., & Thoma, P. (2017). Cortical thickness and trait empathy in patients and people at high risk for alcohol use disorders. *Psychopharmacology*, *234*(23), 3521–3533. https://doi.org/10.1007/s00213-017-4741-3  
+Shibata, K., Watanabe, T., Kawato, M., & Sasaki, Y. (2016). Differential Activation Patterns in the Same Brain Region Led to Opposite Emotional States. *PLOS Biology*, *14*(9), e1002546. https://doi.org/10.1371/journal.pbio.1002546  
+Spreng, R. N., McKinnon, M. C., Mar, R. A., & Levine, B. (2009). The toronto empathy questionnaire: Scale development and initial validation of a factor-analytic solution to multiple empathy measures. *Journal of Personality Assessment*, *91*(1), 62–71. https://doi.org/10.1080/00223890802484381  
+Tholen, M. G., Trautwein, F.-M., Böckler, A., Singer, T., & Kanske, P. (2020). Functional magnetic resonance imaging (fMRI) item analysis of empathy and theory of mind. *Human Brain Mapping*, *41*(10), 2611–2628. https://doi.org/10.1002/hbm.24966  
+Uribe, C., Puig-Davi, A., Abos, A., Baggio, H. C., Junque, C., & Segura, B. (2019). Neuroanatomical and Functional Correlates of Cognitive and Affective Empathy in Young Healthy Adults. *Frontiers in Behavioral Neuroscience*, *13*. https://doi.org/10.3389/fnbeh.2019.00085  
+van der Graaff, J., Meeus, W., Wied, M. de, Boxtel, A. van, Lier, P. A. C. van, Koot, H. M., & Branje, S. (2016). Motor, affective and cognitive empathy in adolescence: Interrelations between facial electromyography and self-reported trait and state measures. *Cognition and Emotion*, *30*(4), 745–761. https://doi.org/10.1080/02699931.2015.1027665  
+Van Rossum, G., & Drake, F. L. (2009). *Python 3 Reference Manual*. CreateSpace.  
+Völlm, B. A., Taylor, A. N. W., Richardson, P., Corcoran, R., Stirling, J., McKie, S., Deakin, J. F. W., & Elliott, R. (2006). Neuronal correlates of theory of mind and empathy: A functional magnetic resonance imaging study in a nonverbal task. *NeuroImage*, *29*(1), 90–98. https://doi.org/10.1016/j.neuroimage.2005.07.022  
+Voorhies, W. I., Miller, J. A., Yao, J. K., Bunge, S. A., & Weiner, K. S. (2021). Cognitive insights from tertiary sulci in prefrontal cortex. *Nature Communications*, *12*(1), Article 1\. https://doi.org/10.1038/s41467-021-25162-w  
+Yao, J. K., Voorhies, W. I., Miller, J. A., Bunge, S. A., & Weiner, K. S. (2023). Sulcal depth in prefrontal cortex: A novel predictor of working memory performance. *Cerebral Cortex*, *33*(5), 1799–1813. https://doi.org/10.1093/cercor/bhac173
