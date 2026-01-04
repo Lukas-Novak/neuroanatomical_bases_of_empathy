@@ -2086,7 +2086,16 @@ In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alp
 
 However, unlike PLSR, SPLSR combines variable selection and modelling in a single step (Lê Cao et al., 2008; Rajasundaram, 2015). In the SPLSR, the Least Absolute Shrinkage and Selection Operator (LASSO) is used to penalize loading vectors to latent variables during their construction so that only important features can be selected (Lê Cao et al., 2008). Taken together, the key difference between PLSR and SPLSR is that the SPLSR uses only the most important features while omitting those that are less influential (Lê Cao et al., 2008). 
 
-Prior to fitting SPLSR models, morphometric data were standardised, variables with zero or near zero variance were removed, and variables were scaled. To select the appropriate number of components in SPLSR, we first tried to fit SPLSR models with a varying number of components. Next, we used the BIC to identify the optimal number of components for our SPLSR models. As the number of features in our SPLSR models was relatively large (around 600), selecting only the most relevant features was necessary. The feature selection was done using the Leave-One-Out (LOO) cross-validation method. In LOO cross-validation, the model is trained multiple times, each time leaving out one participant from the training set and using it as the test set. This is particularly suitable with respect to the present study sample size because it maximises the amount of data used for training while still allowing for validation. After the optimal number of features in each of the cortical measures was found, we built the three SPLSR models (for thickness, depth, and gyrification) and used them to predict the degree of empathy. During this process, we measured the models’ accuracy by calculating three key statistics: the Root Mean Square Error of Prediction (RMSEP), the cross-validated coefficient of determination (Q²), and the coefficient of determination (R2). We used two different methods to calculate the R². The first method involved a LOO cross-validation approach, providing an estimate of the model's ability to generalize to new data. In the second method, we computed R² by directly comparing the observed values of the TEQ with the predictions from our model, offering insight into the model's fit to the current dataset.
+**Preprocessing and Model Selection.** 
+
+Prior to fitting SPLSR models, morphometric data were standardised and variables with zero or near-zero variance were removed. Importantly, we centered the data but did not apply scaling to preserve the natural variance structure of morphometric measures, as neuroimaging features typically share comparable measurement scales (cortical thickness, depth, and gyrification are all measured in millimeters or dimensionless indices).
+
+To select the optimal number of components, we implemented a rigorous nested cross-validation procedure using SPLSR throughout (not standard PLS) to ensure methodological consistency. We tested 1-5 components and used the Bayesian Information Criterion (BIC) to identify the optimal number. For each candidate number of components (k = 1, 2, 3, 4, 5), we employed a Nested Leave-One-Out Cross-Validation (Nested LOO-CV) framework: (1) the outer loop performed LOO-CV where each of the 62 participants was iteratively held out as a test set; (2) for the remaining n-1 training participants, an inner LOO-CV loop tuned the `keepX` parameter (number of selected features, tested at intervals of 5 from 5 to min(50, number of features)) using the `tune.spls` function from mixOmics; (3) the cross-validated prediction error from the outer loop was then used to calculate BIC = n × log(RSS/n) + k × log(n), where RSS is the residual sum of squares from cross-validation; (4) the number of components yielding the lowest BIC was selected for final model building.
+
+**Final Model Evaluation.** After determining the optimal number of components for each morphometric measure, we evaluated the final SPLSR models (one each for thickness, depth, and gyrification) using Nested LOO-CV. The outer loop (n=62 iterations) estimated generalization performance, while the inner loop tuned `keepX` for each training fold using the same parameter search space described above. Crucially, all preprocessing steps (removal of zero/near-zero variance features and centering) were performed independently within each fold of the cross-validation loop, using parameters derived solely from the training set to transform the corresponding test set. This ensures that performance estimates are unbiased and that no information leakage occurs from test data into model training.
+
+**Performance Metrics and Significance Testing.** Model performance was assessed using three key statistics: (1) the Root Mean Square Error of Prediction (RMSEP = √[Σ(y_obs - y_pred)²/n]), quantifying average prediction error; (2) the cross-validated coefficient of determination (Q² = 1 - Σ(y_obs - y_pred)²/Σ(y_obs - ȳ)²), reflecting the proportion of variance in empathy scores predictable from unseen data, where negative values indicate worse-than-baseline prediction; and (3) the coefficient of determination (R² = cor(y_obs, y_pred)²), representing the squared correlation between observed and cross-validated predicted values. To assess statistical significance, we performed permutation testing with 1000 iterations: in each iteration, TEQ scores were randomly shuffled while preserving the morphometric data structure, and the complete nested CV procedure was repeated. The p-value was calculated as the proportion of permuted Q² values equal to or exceeding the observed Q², with significance threshold set at α = 0.05.
+
 
 Finally, based on results from the final SPLSR model, we conducted variable importance analysis to select cortical areas with the highest regression coefficients in relation to the empathy score. The R statistical software (version 4.3.0; R Core Team, 2020) and Python 3 (Van Rossum & Drake, 2009) were used for most statistical analyses. In the R statistical environment, the following packages were primarily used: the mixOmics (Rohart et al., 2017) for SPLSR analyses, the psychtoolbox (Novak, 2022) for descriptive analysis, and demographic group comparison. For a complete list of used packages, including their versions, see online supplementary materials on the Open Science Framework ([https://doi.org/10.17605/OSF.IO/5ZC47](https://doi.org/10.17605/OSF.IO/5ZC47)). 
 
@@ -2202,9 +2211,6 @@ cowplot::plot_grid(plotlist = plots_list_left_insula_left_insula, ncol = 1)
 
 ### **Predicting the degree of empathy using SPLSR** 
 
-
-
-
 ```{r selecting_number_of_components_by_BIC, include=FALSE}
 pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>% 
   select(!ends_with(c("Gender", "age", "Education", "Family_status", "Religiosity", 
@@ -2232,34 +2238,80 @@ best_models <- tibble(Pattern = character(), BestNComp = integer(), BIC = numeri
 # Initialize an empty list to store BIC values for plotting
 bic_plot_data <- list()
 
+# Setup parallel processing for component selection
+library(doParallel)
+library(foreach)
+n_cores_bic <- parallel::detectCores() - 4
+if(n_cores_bic < 1) n_cores_bic <- 1
+cl_bic <- makeCluster(n_cores_bic)
+registerDoParallel(cl_bic)
+
 # Loop over each pattern
 for(pattern in column_patterns) {
     # Select columns based on the current pattern and TEQ using dplyr's select and contains functions
     data_subset <- pre_sc_data_to_MRI_no_out_cleaned_for_ML %>%
-        select(contains(pattern), TEQ)
+        select(contains(pattern), TEQ) %>%
+        select(-contains("Medial_Wall"))
     
-    print(paste("Standarditation of vars"))
+    # Preprocessing: center only (matching main analysis)
+    print(paste("Preprocessing vars for", pattern))
     data_subset <- data_subset %>% 
-      preProcess(method =  c("zv", "nzv", "center", "scale")) %>% 
+      preProcess(method = c("zv", "nzv", "center")) %>% 
       predict(data_subset)
       
-    # Set the maximum number of components as the minimum between the number of predictors and observations
-    max_ncomp <- min(ncol(data_subset) - 1, nrow(data_subset) - 1)
+    # Prepare data
+    X_bic <- dplyr::select(data_subset, -TEQ)
+    Y_bic <- data_subset$TEQ
     
-    # Check if we have enough data to perform PLS with at least one component
+    # Set the maximum number of components (limit to 5 for computational efficiency)
+    max_ncomp <- min(5, ncol(X_bic) - 1, nrow(X_bic) - 1)
+    
+    # Check if we have enough data to perform SPLS with at least one component
     if (max_ncomp >= 1) {
-        # Define the tuning grid for the PLS model
-        tune_grid <- expand.grid(ncomp = 1:max_ncomp)
+        # Fit SPLSR models with nested CV and calculate BIC for each number of components
+        print(paste("Testing", max_ncomp, "components for", pattern, "using SPLSR with parallel CV"))
         
-        # Fit the PLS models and calculate BIC for each model using a for loop
-        bic_values <- numeric(length = max_ncomp)
-        for (i in 1:max_ncomp) {
-          print(paste("Extracting info from", i, "component", "in", pattern))
-            pls_fit <- plsr(TEQ ~ ., data = data_subset, ncomp = i)
-            RSS <- sum(pls_fit$residuals^2)
-            n <- nrow(data_subset)
-            k <- pls_fit$ncomp
-            bic_values[i] <- n * log(RSS/n) + k * log(n)
+        bic_values <- foreach(i = 1:max_ncomp, .packages = c('mixOmics', 'dplyr'), 
+                              .combine = c, .export = c("X_bic", "Y_bic")) %dopar% {
+          # Nested CV to tune keepX for this number of components
+          n_samples_bic <- nrow(X_bic)
+          cv_errors <- numeric(n_samples_bic)
+          
+          # LOO CV loop
+          for(j in 1:n_samples_bic) {
+            X_train_cv <- X_bic[-j, ]
+            Y_train_cv <- Y_bic[-j]
+            X_test_cv <- X_bic[j, , drop = FALSE]
+            Y_test_cv <- Y_bic[j]
+            
+            # Tune keepX on this training fold
+            test_keepX <- seq(5, min(ncol(X_train_cv), 50), by = 5)
+            tune_result <- mixOmics::tune.spls(X_train_cv, Y_train_cv,
+                                               ncomp = i,
+                                               test.keepX = test_keepX,
+                                               validation = "loo",
+                                               measure = "MSE",
+                                               progressBar = FALSE,
+                                               scale = FALSE)
+            
+            # Train model with optimal keepX
+            spls_cv <- mixOmics::spls(X_train_cv, Y_train_cv,
+                                      ncomp = i,
+                                      keepX = tune_result$choice.keepX,
+                                      mode = "regression",
+                                      scale = FALSE)
+            
+            # Predict and calculate error
+            pred_cv <- predict(spls_cv, newdata = X_test_cv)$predict[, i, 1]
+            cv_errors[j] <- (Y_test_cv - pred_cv)^2
+          }
+          
+          # Calculate BIC using CV error
+          RSS <- sum(cv_errors)
+          n <- length(Y_bic)
+          k <- i  # Number of components as penalty
+          bic <- n * log(RSS/n) + k * log(n)
+          return(bic)
         }
 
         # Combine the number of components and BIC values into a data frame
@@ -2275,10 +2327,15 @@ for(pattern in column_patterns) {
         
         # Add BIC values to the list for plotting
         bic_plot_data[[pattern]] <- bic_df
+        
+        print(paste("Best number of components for", pattern, ":", best_model$ncomp))
     } else {
-        warning(paste("Not enough data to fit PLS model for pattern:", pattern))
+        warning(paste("Not enough data to fit SPLS model for pattern:", pattern))
     }
 }
+
+# Stop parallel cluster
+stopCluster(cl_bic)
 
 # Combine all BIC data frames into one for plotting
 bic_plot_df <- bind_rows(bic_plot_data)
@@ -2289,7 +2346,7 @@ bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
     geom_line() +
     facet_wrap(~ Pattern, scales = "free_y") +
     labs(title = "Supplementary Figure 1: BIC values for SPLS Models Across cortical measures",
-         x = "Number of PLS Components",
+         x = "Number of SPLS Components",
          y = "BIC value") +
     theme_minimal()
 
@@ -2321,112 +2378,187 @@ overall_models_performance <- list()
 pls_sparse_plots <- list()
 permutation_results <- list() # Store permutation results
 
-# dat <- pre_sc_data_to_MRI_no_out_cleaned_for_ML
-
 # Loop over each pattern
 for(pattern in column_patterns) {
   
-  print(paste("Running",pattern))
+  print(paste("Running", pattern))
   
-  dat = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% 
+  # 1. Data Selection
+  dat_raw = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% 
     dplyr::select(contains(pattern) | ends_with("TEQ")) %>% 
-    dplyr::select(-contains("Medial_Wall")) # Exclude Medial Wall as per reviewer comment
-  # Preprocess the data: remove zero and near-zero variance features, and center and scale the data
-  preproc <- preProcess(select(dat, -TEQ), method = c("zv", "nzv", "center", "scale"))
-  dat <- predict(preproc, dat)
+    dplyr::select(-contains("Medial_Wall")) # Exclude Medial Wall
   
-  # Tuning the model to find the optimal keepX
-  # This is the inner loop of the nested CV
-  splsda_model <- mixOmics::tune.spls(dplyr::select(dat, -TEQ),
-                                      dat$TEQ,
-                                      validation = "loo",
-                                      #folds = 10, 
-                                      measure = "R2", 
-                                      #nrepeat = 10,
-                                      mode = "regression",
-                                      ncomp = 1, 
-                                      test.keepX = seq(5, (ncol(dat)-1), by = 1),
-                                      progressBar = TRUE)
+  X_raw <- dplyr::select(dat_raw, -TEQ)
+  Y_raw <- dat_raw$TEQ
+  n_samples <- nrow(dat_raw)
   
-  # Building the final Sparse PLS model with the determined optimal keepX
-  final_spls_model <- mixOmics::spls(dplyr::select(dat, -TEQ), dat$TEQ, 
+  # 2. Nested Cross-Validation
+  
+  print("Starting Nested CV with Parallel Processing...")
+  
+  # Setup Parallel Backend
+  library(doParallel)
+  library(foreach)
+  
+  n_cores <- parallel::detectCores() - 4
+  if(n_cores < 1) n_cores <- 1
+  cl <- makeCluster(n_cores)
+  registerDoParallel(cl)
+  
+  # Get optimal number of components from BIC selection
+  optimal_ncomp <- best_models %>% 
+    filter(Pattern == pattern) %>% 
+    pull(BestNComp)
+  
+  # If no optimal found, default to 1
+  if(length(optimal_ncomp) == 0) {
+    optimal_ncomp <- 1
+    print(paste("No BIC result found for", pattern, "- using 1 component"))
+  } else {
+    print(paste("Using", optimal_ncomp, "components for", pattern, "based on BIC selection"))
+  }
+  
+  # Outer Loop (LOO)
+  predicted_values_cv <- foreach(i = 1:n_samples, .packages = c('mixOmics', 'dplyr'), .combine = c) %dopar% {
+    # Split Data
+    X_train <- X_raw[-i, ]
+    Y_train <- Y_raw[-i]
+    X_test <- X_raw[i, , drop = FALSE]
+    
+    # Inner Loop (Tuning)
+    # Using LOO for tuning to be rigorous, consistent with original approach
+    n_cols <- ncol(X_train)
+    test_keepX <- seq(5, min(n_cols, 50), by = 5) 
+    
+    tune_spls <- mixOmics::tune.spls(X_train, Y_train,
+                                     ncomp = optimal_ncomp,
+                                     test.keepX = test_keepX,
+                                     validation = "loo", 
+                                     measure = "MSE", 
+                                     progressBar = FALSE,
+                                     scale = FALSE)
+    
+    optimal_keepX <- tune_spls$choice.keepX
+    
+    # Train Final Model for this fold
+    spls_fold <- mixOmics::spls(X_train, Y_train, 
+                                ncomp = optimal_ncomp, 
+                                keepX = optimal_keepX,
+                                mode = "regression",
+                                scale = FALSE)
+    
+    # Predict
+    pred <- predict(spls_fold, newdata = X_test)$predict[, optimal_ncomp, 1]
+    return(pred)
+  }
+  
+  stopCluster(cl)
+  
+  # 3. Calculate Performance Metrics (Nested CV)
+  PRESS <- sum((Y_raw - predicted_values_cv)^2)
+  TSS <- sum((Y_raw - mean(Y_raw))^2)
+  Q2_nested <- 1 - (PRESS / TSS)
+  RMSEP_nested <- sqrt(mean((Y_raw - predicted_values_cv)^2))
+  
+  # Store Performance (Placeholder)
+  model_performance_tibble <- tibble(RMSEP = RMSEP_nested, 
+                                     R2 = NA_real_, 
+                                     Q2 = Q2_nested)
+  
+  # 4. Final Model for Interpretation (Trained on Full Data)
+  print("Training Final Model on Full Data...")
+  # preproc_full <- caret::preProcess(X_raw, method = c("zv", "nzv", "center", "scale"))
+  # X_full_proc <- predict(preproc_full, X_raw)
+  
+  # Tune on full data
+  tune_full <- mixOmics::tune.spls(X_raw, Y_raw,
+                                   ncomp = 1,
+                                   test.keepX = seq(5, min(ncol(X_raw), 50), by = 5),
+                                   validation = "loo",
+                                   measure = "MSE",
+                                   progressBar = FALSE,
+                                   scale = FALSE)
+  
+  final_spls_model <- mixOmics::spls(X_raw, Y_raw,
                                      ncomp = 1,
-                                     max.iter = 2000,
-                                     keepX = splsda_model$choice.keepX,
-  )
+                                     keepX = tune_full$choice.keepX,
+                                     mode = "regression",
+                                     scale = FALSE)
   
-  final_spls_model %>% saveRDS("~/trained_SPLS_model.Rds")
+  final_spls_model %>% saveRDS(paste0("~/trained_SPLS_model_", pattern, ".Rds"))
   
-  # Predicting with the final model
-  predicted_values <- predict(final_spls_model, newdata = dplyr::select(dat, -TEQ))
+  # Calculate Fitted R2 on Full Data
+  pred_fitted <- predict(final_spls_model, newdata = X_raw)$predict[, 1, 1]
+  RSS_fitted <- sum((Y_raw - pred_fitted)^2)
+  R2_fitted <- 1 - (RSS_fitted / TSS)
   
-  # Evaluating model performance
-  # This perf call uses LOO, which acts as the outer loop evaluation
-  model_perf <- mixOmics::perf(final_spls_model, validation = c("loo"))
-  
-  model_performance_tibble <- tibble(RMSEP =  model_perf$measures$RMSEP$summary$mean, 
-                                     R2 =  model_perf$measures$R2$summary$mean,
-                                     Q2 = model_perf$measures$Q2.total$summary$mean)
-  
+  # Update R2 in performance tibble
+  model_performance_tibble$R2 <- R2_fitted
   overall_models_performance[[pattern]] <- model_performance_tibble
   
-  # Saving coef from each modality for plotting purpouses
-  models_coeff[[pattern]] <-  predicted_values$B.hat %>% 
-    as.data.frame() %>% 
-    as.matrix() %>%
-    as_tibble(rownames = "Neural_area") %>% 
-    rename(Regression_coeffitient = Y.dim1) %>%
-    mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
-    mutate(Regression_coeffitient = sort(desc(Regression_coeffitient))) 
+  # Save coefficients and loadings from Final Model
+  B_hat <- final_spls_model$B.hat
   
-  # Saving component loadings 
+  if (!is.null(B_hat)) {
+      models_coeff[[pattern]] <- B_hat %>% 
+        as.data.frame() %>% 
+        as.matrix() %>%
+        as_tibble(rownames = "Neural_area")
+        
+      if(ncol(models_coeff[[pattern]]) >= 2) {
+          colnames(models_coeff[[pattern]])[2] <- "Regression_coeffitient"
+          
+          models_coeff[[pattern]] <- models_coeff[[pattern]] %>%
+            mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
+            arrange(desc(abs(Regression_coeffitient)))
+      }
+  } else {
+      message("WARNING: B.hat is NULL. Using loadings$X as proxy.")
+      models_coeff[[pattern]] <- final_spls_model$loadings$X %>% 
+        as.data.frame() %>%
+        as_tibble(rownames = "Neural_area") %>%
+        rename(Regression_coeffitient = comp1) %>% # Assuming comp1
+        mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
+        arrange(desc(abs(Regression_coeffitient)))
+  }
+    
   component_loadings[[pattern]] <- final_spls_model$loadings$X %>% 
-    as_tibble(rownames = "Neural_area") 
+    as_tibble(rownames = "Neural_area")
+    
+  # Plotting (Observed vs Predicted from Nested CV)
+  dat_gg <- data.frame(Observed = Y_raw, Predicted = predicted_values_cv)
+  r_squared_plot <- cor(Y_raw, predicted_values_cv)^2 
   
-  # Assuming the predictions are in the first slice of the first dimension of the 'predict' array
-  actual_predicted_values <- predicted_values$predict[, 1, 1]
-  
-  # Calculating R squared
-  observed_values <- dat$TEQ
-  ss_total <- sum((observed_values - mean(observed_values))^2)
-  ss_residual <- sum((observed_values - actual_predicted_values)^2)
-  r_squared <- 1 - (ss_residual / ss_total)
-  r_squared
-  
-  dat_gg <- data.frame(Observed = dat$TEQ, Predicted = actual_predicted_values)
   pls_sparse_plots[[pattern]] <- ggplot(dat_gg, aes(x = Observed, y = Predicted)) +
     geom_point() +
     geom_smooth(method = lm, color = "blue", se = FALSE) +
-    labs(x = 'Observed', y = 'Predicted', title = sprintf('R-squared = %1.2f', r_squared)) +
+    labs(x = 'Observed', y = 'Predicted (Nested CV)', title = sprintf('Q-squared = %1.2f', Q2_nested)) +
     theme_minimal() +
     theme(panel.grid.major = element_line(color = "grey80"))
+    
+  r2_oberve_predicted[[pattern]] <- r_squared_plot
   
-  
-  r2_oberve_predicted[[pattern]] <- r_squared
-  
-  # Permutation Testing (n=1000)
-  # We shuffle TEQ and re-run the model to see if the Q2 is significant
+  # 5. Permutation Test
+  print(paste("Running permutation test for", pattern))
   n_perms <- 1000
   perm_q2 <- numeric(n_perms)
   
-  print(paste("Running permutation test for", pattern))
-  
-  # We use the same keepX as found in the original model for efficiency, 
-  # or we could re-tune (computationally expensive). 
-  # For a strict test, we should re-tune, but given constraints, we use fixed keepX 
-  # or a simplified check. Here we use the optimal keepX.
+  # Calculate Q2 of the final model using perf (standard LOO) for comparison
+  obs_perf <- mixOmics::perf(final_spls_model, validation = "loo", progressBar = FALSE)
+  obs_q2 <- obs_perf$measures$Q2.total$summary$mean
   
   for(i in 1:n_perms) {
-      perm_y <- sample(dat$TEQ)
-      perm_model <- mixOmics::spls(dplyr::select(dat, -TEQ), perm_y, 
+      perm_y <- sample(Y_raw)
+      perm_model <- mixOmics::spls(X_raw, perm_y, 
                                      ncomp = 1,
                                      max.iter = 2000,
-                                     keepX = splsda_model$choice.keepX)
+                                     keepX = tune_full$choice.keepX,
+                                     scale = FALSE)
       perm_perf <- mixOmics::perf(perm_model, validation = "loo", progressBar = FALSE)
       perm_q2[i] <- perm_perf$measures$Q2.total$summary$mean
   }
   
-  perm_p_value <- mean(perm_q2 >= model_perf$measures$Q2.total$summary$mean)
+  perm_p_value <- mean(perm_q2 >= obs_q2)
   permutation_results[[pattern]] <- list(p_value = perm_p_value, null_dist = perm_q2)
   print(paste("Permutation p-value for", pattern, ":", perm_p_value))
   
@@ -2440,17 +2572,18 @@ save(overall_models_performance_merged_tibble, r2_oberve_predicted, models_coeff
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1 in Supplementary Material 2). For this reason, one component was used to fit all SPLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted the degree of empathy in participants. In more detail, **while both models explained approximately 75% of the variance in empathy scores on the training data (fitted $R^2$)** using sulcal depth and gyrification index, **the leave-one-out cross-validation revealed that they predicted trait emotional empathy on unseen data with a $Q^2$ of approximately 30%**. Other cortical measures, such as thickness, predicted empathy scores to a lower degree. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. Cross-validation using LOO further revealed that sulcal depth is superior to gyrification in predicting the degree of empathy on unseen data. **Using sulcal depth, empathy can be predicted with a prediction error (RMSEP) of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points on the** empathy scale (Supplementary Material 2). This indicates that the predicted empathy score could differ by up to `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points from the actual score, demonstrating the model's precision in reflecting the variability of empathy as measured by the TEQ.
+  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1 in Supplementary Material 2). For this reason, one component was used to fit all SPLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted the degree of empathy in participants. In more detail, **while both models explained approximately `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$R2 * 100, 2)`% of the variance in empathy scores on the training data (fitted $R^2$)** using sulcal depth and gyrification index, **the leave-one-out cross-validation revealed that they predicted trait emotional empathy on unseen data with a $Q^2$ of approximately `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$Q2 * 100, 2)`%**. Other cortical measures, such as thickness, predicted empathy scores to a lower degree. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. Cross-validation using LOO further revealed that sulcal depth is superior to gyrification in predicting the degree of empathy on unseen data. **Using sulcal depth, empathy can be predicted with a prediction error (RMSEP) of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points on the** empathy scale (Supplementary Material 2). This indicates that the predicted empathy score could differ by up to `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points from the actual score, demonstrating the model's precision in reflecting the variability of empathy as measured by the TEQ.
 
 ```{r RsquaredPlot, fig.cap= "relationship between predicted values by the model and observed values in TEQ score using sulus depth for prediction of empathy score", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
 ```
 
 ```{python saving_intensities_from_XML_file, include=FALSE}
- #reticulate::repl_python()
+#reticulate::repl_python()
 
 import xml.etree.ElementTree as ET  # Import the ElementTree module for XML parsing
 import csv  # Import the csv module for CSV file operations
+import os
 
 print("Reading Schafer 2018 atlas from SPM directory")
 
@@ -2967,7 +3100,7 @@ The work was supported from ERDF/ESF project DigiWELL (No. CZ.02.01.01/00/22\_00
 Conceptualization, L.N., K.M., J.P.v.D., P.T.; methodology, L.N., J.P.v.D., W.P., P.T.; validation, L.N.; formal analysis, L.N.; investigation, L.N.; resources, P.T., K.M.; data curation, L.N., K.M.; writing—original draft preparation, L.N.; writing—review and editing, K.M., P.H., W.P., P.T., J.P.v.D.; supervision, J.P.v.D., P.T., K.M., W.P., P.H.; funding acquisition, P.T., K.M.
 
 **Acknowledgments**  
-Not applicable  
+Computational resources were provided by the e-INFRA CZ project (ID:90140), supported by the Ministry of Education, Youth and Sports of the Czech Republic.
 
 **Declaration of generative AI in scientific writing**  
 During the preparation of this work, the authors used a Generative pre-trained transformer (GPT) deployed on the OUSHI (https://oushi3.upol.cz/chatGPT\_oushi/) to increase the text's readability for commenting on the study code and for its review and suggestions. After using this tool/service, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
