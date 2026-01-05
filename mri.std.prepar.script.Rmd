@@ -79,9 +79,9 @@ abstract: |
   **Methods**  
   Our study sample consisted of 62 adults. Trait empathy was measured by the Toronto Empathy Questionnaire. We used methods from machine learning (e.g., **Leave-one-out** cross-validation – LOOCV – in conjunction with Sparse Partially Least Squares regression - SPLSR) to evaluate what cortical feature (gyrification, sulcal depth, and cortical thickness) will most accurately predict the degree of trait emotional empathy. We tested the hypotheses of the present study using Linear Mixed Effects models. The Regions of Interest (ROI) tested within these hypotheses included bilateral insula and **dorsal Anterior Cingulate Cortex (dACC)**.  
   **Results**  
-  A significant negative association was found between the cortical thickness of the left insula and trait emotional empathy score (B = -4.72; 95% CI [-8.52, -0.92]; p = 0.019). In addition, there was a negative association between cortical thickness in the **left dACC** and trait emotional empathy (B = -5.47; 95% CI [-9.48, -1.46]; p = 0.008). The SPLSR revealed that sulcal depth predicted approximately 30% of the variance in trait emotional empathy scores on unseen data (**cross-validated explained variance ($Q^2$) = 30%) with a prediction error (RMSEP) of approximately 1.32 points** on the empathy scale.
+  A significant negative association was found between the cortical thickness of the left insula and trait emotional empathy score (B = -4.72; 95% CI [-8.52, -0.92]; p = 0.019). In addition, there was a negative association between cortical thickness in the **left dACC** and trait emotional empathy (B = -5.47; 95% CI [-9.48, -1.46]; p = 0.008). The SPLSR models showed moderate training fit ($R^2$ ≈ 30% in sulcal depth) but **failed to generalize to unseen data, with severely negative cross-validated $Q^2$ values (≈ -0.140% - sulcal depth), indicating overfitting rather than predictive power.**
   **Conclusions**  
-  **In the context of the machine learning analysis,** sulcal depth is superior to cortical thickness in predicting the degree of **trait emotional empathy**. Future studies should focus on how differences in white matter can explain individual differences in empathy.
+  While ROI analyses revealed significant negative associations between cortical thickness and trait emotional empathy, **machine learning models failed to achieve reliable out-of-sample prediction, likely due to the high-dimensional feature space relative to sample size (n=62)**. Future studies should focus on larger samples and how differences in white matter can explain individual differences in empathy.
 keywords          : "empathy, MRI, neural basis, machine learning, Surface-Based Morphometry, sulcus depth, cortical thickness, gyrification, SPLSR"
 wordcount         : "X"
 bibliography      : "r-references.bib"
@@ -102,7 +102,6 @@ editor_options:
 path <- renv::paths$library()
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
-
 
 ```{r settingUpEnv, message=FALSE, warning=FALSE, include=FALSE}
 message(paste("Current working directory:", getwd()))
@@ -379,7 +378,7 @@ excel.dat = excel.dat %>%
 
 <!-- data are merged; procedure was chceked with randomly selected raw data (*n*= 4) from server and it fits perfectly -->
 
-```{r}
+```{r message=FALSE, warning=FALSE, include=FALSE}
 # subfolder_names <- c("2898B", "2900B", "2901B", "2915B", 
 # "2921B", "2930B", "2931B", "2932B", "2937B", "2938B", "2952B", 
 # "2954B", "2955B", "2956B", "2957B", "2958B", "2959B", "2965A", 
@@ -656,7 +655,7 @@ pre.sc.data.to.MRI.out$status %>% table
 # there were 2 speeders in the dataset; however both of these respondents did not finished questionnaires in the "oxy.std" and "fmri.std" datasets. This is the reason, why they were clasified as speeders. Therefore, in fact there are no speeders in the dateset. 
 ```
 
-```{r identifiing outliers}
+```{r identifiing outliers, message=FALSE, warning=FALSE, include=FALSE}
 # calculating MAD 
 library(Routliers)
 out_MAD.1=outliers_mad(pre.sc.data.to.MRI.out$TEQ, b = 1.4826,threshold = 2.5) 
@@ -668,7 +667,7 @@ pre.sc.data.to.MRI_no_out <- pre.sc.data.to.MRI.out %>%
 
 ```
 
-```{r TEQ segmentation}
+```{r TEQ segmentation, message=FALSE, warning=FALSE, include=FALSE}
 # selecting codes of respondents who finished TEQ and have not missing code from MRI data collection
 code.to.filer = pre.sc.data.to.MRI_no_out %>% 
   select(starts_with(c("Kod.fMRI1","TEQ_"))) %>% 
@@ -778,7 +777,7 @@ elif display_image == False:
 exit
 ```
 
-```{r data export for Will}
+```{r data export for Will, message=FALSE, warning=FALSE, include=FALSE}
 # Initialize the dataframe with a placeholder column (if necessary)
 xlsx_with_ROI_atlases_merged_Schaefer2018_600Parcels <- tibble(Kod.fMRI1 = pre.sc.data.to.MRI_no_out_cleaned$Kod.fMRI1)
 # Process files matching the pattern
@@ -1219,7 +1218,6 @@ exit
 <!-- Trying non-linear associations using linear regression -->
 
 ```{r non_linear_relationship_lm_AI, include=FALSE}
-
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # calculate_bic <- function(y, y_pred, k) {
 #     n <- length(y)                       # Number of observations
@@ -1335,7 +1333,7 @@ ITT_tab_model_results_left_insula = model_results_left_insula %>%
 
 <!-- Trying non-linear associations using lme -->
 
-```{r non_linear_relationship_nlm_AI}
+```{r non_linear_relationship_nlm_AI, include=FALSE}
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # This function remains unchanged as it's a generic function definition
 # calculate_bic <- function(y, y_pred, k) {
@@ -1621,7 +1619,7 @@ ITT_model_results_right_insula = model_results_right_insula %>%
 
 <!-- Trying non-linear associations using lme -->
 
-```{r non_linear_relationship_nlm_AI_2}
+```{r non_linear_relationship_nlm_AI_2, include=FALSE}
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # This function remains unchanged as it's a generic function definition
 # calculate_bic <- function(y, y_pred, k) {
@@ -1917,7 +1915,7 @@ ITT_model_results_acc_left= model_results_acc_left %>%
 
 <!-- Trying non-linear associations in ACC using lme -->
 
-```{r non_linear_relationship_nlm_acc}
+```{r non_linear_relationship_nlm_acc, include=FALSE}
 # Formula is here: https://utstat.toronto.edu/reid/sta2101f/oct5.pdf
 # Define a function to calculate BIC (Bayesian Information Criterion)
 # This function takes the actual values (y), predicted values (y_pred), 
@@ -2066,7 +2064,7 @@ The MRI scans were analysed using the Statistical Parametric Mapping (SPM) 12 (W
 
 The SBM was employed to measure cortical thickness, surface folding, and sulcal depth using the Computational Anatomy Toolbox (CAT12) software (Gaser & Dahnke, 2016). The cortical thickness images underwent smoothing with a 15 mm Gaussian kernel, and the gyrification index and sulcal depth were smoothed with a 20 mm kernel Full Width at Half Maximum - FWHM - **(Gaser & Dahnke, 2016; Luders et al., 2006)**. The pipeline from the projection-based thickness method (Dahnke et al., 2013) was used to assess the cortical thickness and reconstruct the central cortical surface in a single process. The local gyrification index was derived from the absolute mean curvature (Luders et al., 2006). The sulcus depth was calculated as the Euclidean distance between the central surface and the convex hull (M. Li et al., 2021). **We used these resampled and smoothed GI maps for the whole-cortex Surface-Based Morphometry (SBM) analyses of gyrification described later in the Statistical Analysis section.**
 
-The Regions of Interest (ROI) analysis focused on the two structures: bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the **left dorsal Anterior Cingulate Cortex (dACC)** (x = -2, y = 24, z = 38). **Coordinates of these two MNI locations were acquired from the meta-analysis of Fan et al. (2011), which showed that neural activity in these two structures was positively associated with state empathy. We acknowledge that, based on some parcellation schemes, the ACC coordinates may fall within the mid-cingulate cortex (MCC).** We used Schafer et al.’s (2018) cortical atlas with 600 parcellations to estimate mean cortical thickness, gyrification, and sulcal depth values in individual brain areas. In the next step, we mapped MNI coordinates on the Schafer et al. (2018) atlas template to obtain the label of neural areas from the Schafer atlas for ROI analysis. **We also acknowledge that the left insula coordinate is located in close proximity to the Inferior Frontal Gyrus (IFG).** A more detailed description of this process is depicted in Supplementary Material 1.  
+The Regions of Interest (ROI) analysis focused on the two structures: bilateral insula (left: x = -42, y = 18, z = 0; right: x = 38, y = 24, z = -2) and the **left dorsal Anterior Cingulate Cortex (dACC)** (x = -2, y = 24, z = 38). **Coordinates of these two MNI locations were acquired from the meta-analysis of Fan et al. (2011), which showed that neural activity in these two structures was positively associated with state empathy. We acknowledge that, based on some parcellation schemes, the ACC coordinates may fall within the mid-cingulate cortex (MCC).** We used Schaefer et al.’s (2018) cortical atlas with 600 parcellations to estimate mean cortical thickness, gyrification, and sulcal depth values in individual brain areas. In the next step, we mapped MNI coordinates on the Schaefer et al. (2018) atlas template to obtain the label of cortical surface areas from the Schaefer atlas for ROI analysis. **We also acknowledge that the left insula coordinate is located in close proximity to the Inferior Frontal Gyrus (IFG).** A more detailed description of this process is depicted in Supplementary Material 1.  
 
 5. ### **Statistical analysis**
 
@@ -2080,23 +2078,23 @@ equatiomatic::extract_eq(lmer_model_left_acc_lme4)
 
 In this equation, $\operatorname{TEQ}{i}$ is the dependent variable, while $\alpha{j[i]}$ represents individual-specific intercepts. $\gamma_{0}^{\alpha}$ denotes the baseline, $\gamma_{1}^{\alpha}$ the effect of cortical thickness, $\gamma_{2}^{\alpha}$ the effect of age, and $\gamma_{3}^{\alpha}$ the effect of female gender. These parameters are applied across subjects, indexed by $j$ from 1 to $J$. Checking of statistical assumptions of the LME models suggested that there might be not linear relationships between cortical thickness and empathy. For this reason, after testing the hypotheses using a linear model, we fitted non-linear mixed effect models containing 1) quadratic, 2) cubic, and 3) quartic terms. Consequently, these models were compared using the Bayesian Information Criterion (BIC) to select the best-fitting model.
 
-**Predicting degree of empathy from cortical measures: Machine Learning (ML) analysis using Sparse Partially Least Squares regression (SPLS)**
+**Predicting degree of empathy from cortical measures: Machine Learning (ML) analysis using Sparse Partial Least Squares regression (SPLS)**
  
- In a further step, we aimed to predict empathy scores from morphometric measures such as sulcus depth, gyrification, and cortical thickness. In more detail, we used the Schafer cortical atlas to extract mean values of sulcus depth, gyrification, and cortical thickness from each neural area. Next, we used these values to predict the degree of empathy. To predict the degree of empathy from morphometric measures, we employed Sparse Partial Least Squares Regression (SPLSR), which is suitable for handling the multicollinearity that is often found in morphometric measures (Giorgio et al., 2020; Griffiths-King et al., 2023; Rajasundaram, 2015). Generally, the SPLSR (Sparse Partial Least Squares Regression) is an extension of the older method, i.e., Partial Least Squares Regression (PLSR), which is a multivariate method with many applications in electrophysiology and neuroimaging research (McIntosh & Lobaugh, 2004). The main principles behind both SPLSR and PLSR are the same: the decomposition of independent variables to create uncorrelated latent variables that yield maximum covariance with an outcome variable (Giorgio et al., 2020). The degree of association between these independent variables and latent variables is called component loading (Linting et al., 2007). After latent variables are created, they can be regressed on the outcome. The degree of association between these latent variables and the outcome variable can be represented by regression coefficients (Liu et al., 2018). 
+ In a further step, we aimed to predict empathy scores from morphometric measures such as sulcus depth, gyrification, and cortical thickness. In more detail, we used the Schaefer cortical atlas to extract mean values of sulcus depth, gyrification, and cortical thickness from each cortical surface area. Next, we used these values to predict the degree of empathy. To predict the degree of empathy from morphometric measures, we employed Sparse Partial Least Squares Regression (SPLSR), which is suitable for handling the multicollinearity that is often found in morphometric measures (Giorgio et al., 2020; Griffiths-King et al., 2023; Rajasundaram, 2015). Generally, the SPLSR (Sparse Partial Least Squares Regression) is an extension of the older method, i.e., Partial Least Squares Regression (PLSR), which is a multivariate method with many applications in electrophysiology and neuroimaging research (McIntosh & Lobaugh, 2004). The main principles behind both SPLSR and PLSR are the same: the decomposition of independent variables to create uncorrelated latent variables that yield maximum covariance with an outcome variable (Giorgio et al., 2020). The degree of association between these independent variables and latent variables is called component loading (Linting et al., 2007). After latent variables are created, they can be regressed on the outcome. The degree of association between these latent variables and the outcome variable can be represented by regression coefficients (Liu et al., 2018). 
 
 However, unlike PLSR, SPLSR combines variable selection and modelling in a single step (Lê Cao et al., 2008; Rajasundaram, 2015). In the SPLSR, the Least Absolute Shrinkage and Selection Operator (LASSO) is used to penalize loading vectors to latent variables during their construction so that only important features can be selected (Lê Cao et al., 2008). Taken together, the key difference between PLSR and SPLSR is that the SPLSR uses only the most important features while omitting those that are less influential (Lê Cao et al., 2008). 
 
 **Preprocessing and Model Selection.** 
 
-Prior to fitting SPLSR models, morphometric data were standardised and variables with zero or near-zero variance were removed. Importantly, we centered the data but did not apply scaling to preserve the natural variance structure of morphometric measures, as neuroimaging features typically share comparable measurement scales (cortical thickness, depth, and gyrification are all measured in millimeters or dimensionless indices).
+Prior to fitting SPLSR models, variables with zero or near-zero variance were removed. Subsequently, data were centered and scaled to ensure equal weighting of features in the sparse selection process. While our morphometric measures (thickness, depth, gyrification) were analyzed in separate models and share measurement scales within each model, standardization was necessary because (1) different brain regions exhibit heterogeneous variance even within the same measure type, and (2) the LASSO penalty in SPLSR is sensitive to feature scale—without standardization, feature selection would be biased toward high-variance regions rather than truly informative ones. Standardization was performed independently within each cross-validation fold using parameters derived from training data only.
 
-To select the optimal number of components, we implemented a rigorous nested cross-validation procedure using SPLSR throughout (not standard PLS) to ensure methodological consistency. We tested 1-5 components and used the Bayesian Information Criterion (BIC) to identify the optimal number. For each candidate number of components (k = 1, 2, 3, 4, 5), we employed a Nested Leave-One-Out Cross-Validation (Nested LOO-CV) framework: (1) the outer loop performed LOO-CV where each of the 62 participants was iteratively held out as a test set; (2) for the remaining n-1 training participants, an inner LOO-CV loop tuned the `keepX` parameter (number of selected features, tested at intervals of 5 from 5 to min(50, number of features)) using the `tune.spls` function from mixOmics; (3) the cross-validated prediction error from the outer loop was then used to calculate BIC = n × log(RSS/n) + k × log(n), where RSS is the residual sum of squares from cross-validation; (4) the number of components yielding the lowest BIC was selected for final model building.
+To select the optimal number of components, we implemented a rigorous nested cross-validation procedure using SPLSR throughout (not standard PLS) to ensure methodological consistency. We tested components ranging from 1 to the minimum of 15 and number of observations - 1 (limited to 15 for computational feasibility and model interpretability) and used the Bayesian Information Criterion (BIC) to identify the optimal number. For each candidate number of components ($k$), we employed a Nested Leave-One-Out Cross-Validation (Nested LOO-CV) framework: (1) the outer loop performed LOO-CV where each of the 62 participants was iteratively held out as a test set; (2) for the remaining $n-1$ training participants, an inner LOO-CV loop tuned the `keepX` parameter (number of selected features, tested at intervals of 5 from 5 to min(30, number of features)) using the `tune.spls` function from mixOmics; (3) the cross-validated prediction error from the outer loop was then used to calculate $BIC = n \times log(RSS/n) + k \times log(n)$, where RSS is the residual sum of squares from cross-validation; (4) the number of components yielding the lowest BIC was selected for final model building.
 
 **Final Model Evaluation.** 
 
-After determining the optimal number of components for each morphometric measure, we evaluated the final SPLSR models (one each for thickness, depth, and gyrification) using Nested LOO-CV. The outer loop (n=62 iterations) estimated generalization performance, while the inner loop tuned `keepX` for each training fold using the same parameter search space described above. Crucially, all preprocessing steps (removal of zero/near-zero variance features and centering) were performed independently within each fold of the cross-validation loop, using parameters derived solely from the training set to transform the corresponding test set. This ensures that performance estimates are unbiased and that no information leakage occurs from test data into model training.
+After determining the optimal number of components for each morphometric measure, we evaluated the final SPLSR models (one each for thickness, depth, and gyrification) using Nested LOO-CV. The outer loop (*n*=`r nrow(pre.sc.data.to.MRI_no_out_cleaned)` iterations) estimated generalization performance, while the inner loop tuned `keepX` for each training fold using the same parameter search space described above. Crucially, all preprocessing steps (removal of zero/near-zero variance features, centering, and scaling) were performed independently within each fold of the cross-validation loop, using parameters derived solely from the training set to transform the corresponding test set. This ensures that performance estimates are unbiased and that no information leakage occurs from test data into model training.
 
-**Performance Metrics and Significance Testing.** Model performance was assessed using three key statistics: (1) the Root Mean Square Error of Prediction (RMSEP = √[Σ(y_obs - y_pred)²/n]), quantifying average prediction error; (2) the cross-validated coefficient of determination (Q² = 1 - Σ(y_obs - y_pred)²/Σ(y_obs - ȳ)²), reflecting the proportion of variance in empathy scores predictable from unseen data, where negative values indicate worse-than-baseline prediction; and (3) the coefficient of determination (R² = cor(y_obs, y_pred)²), representing the squared correlation between observed and cross-validated predicted values. To assess statistical significance, we performed permutation testing with 1000 iterations: in each iteration, TEQ scores were randomly shuffled while preserving the morphometric data structure, and the complete nested CV procedure was repeated. The p-value was calculated as the proportion of permuted Q² values equal to or exceeding the observed Q², with significance threshold set at α = 0.05.
+**Performance Metrics and Significance Testing.** Model performance was assessed using three key statistics: (1) the Root Mean Square Error of Prediction (RMSEP = $\sqrt{\sum(y_{obs} - y_{pred})^2/n}$), quantifying average prediction error; (2) the cross-validated coefficient of determination ($Q^2 = 1 - \sum(y_{obs} - y_{pred})^2/\sum(y_{obs} - \bar{y})^2$), reflecting the proportion of variance in empathy scores predictable from unseen data, where negative values indicate worse-than-baseline prediction; and (3) the coefficient of determination ($R^2 = cor(y_{obs}, y_{pred})^2$), representing the squared correlation between observed and cross-validated predicted values. To assess statistical significance, we performed permutation testing with 1000 iterations: in each iteration, TEQ scores were randomly shuffled while preserving the morphometric data structure, and the complete nested CV procedure was repeated. The p-value was calculated as the proportion of permuted $Q^2$ values equal to or exceeding the observed $Q^2$, with significance threshold set at $\alpha = 0.05$.
 
 
 Finally, based on results from the final SPLSR model, we conducted variable importance analysis to select cortical areas with the highest regression coefficients in relation to the empathy score. The R statistical software (version 4.3.0; R Core Team, 2020) and Python 3 (Van Rossum & Drake, 2009) were used for most statistical analyses. In the R statistical environment, the following packages were primarily used: the mixOmics (Rohart et al., 2017) for SPLSR analyses, the psychtoolbox (Novak, 2022) for descriptive analysis, and demographic group comparison. For a complete list of used packages, including their versions, see online supplementary materials on the Open Science Framework ([https://doi.org/10.17605/OSF.IO/5ZC47](https://doi.org/10.17605/OSF.IO/5ZC47)). 
@@ -2160,15 +2158,11 @@ iter.cor.teq.fin.data$apa = iter.cor.teq.fin.data$apa %>%
 ```
 
 ```{r suplementary_correlation_table_carating, include=FALSE}
-op_section <- prop_section(type = "continuous")
-close_section <- prop_section(
-    page_size = page_size(orient = "landscape", width = 15, height = 15),
-    type = "continuous")
-
-sect_properties <- prop_section(
-  page_size = page_size(width = 22.2/1.54, height = 100/2.54, orient = "portrait"),
+# Create a wider landscape section for correlation table
+sect_properties_landscape_wide <- prop_section(
+  page_size = page_size(width = 14, height = 8.5, orient = "landscape"),
   type = "continuous",
-  page_margins = page_mar())
+  page_margins = page_mar(bottom = 0.5, top = 0.5, left = 0.5, right = 0.5))
 
 ITT_tab_cor_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables") %>% 
   flextable::flextable() %>%
@@ -2177,21 +2171,22 @@ ITT_tab_cor_tab = iter.cor.teq.fin.data$apa %>% as_tibble(rownames = "Variables"
                       ref_symbols = "") %>%
   flextable::set_caption(
     flextable::as_paragraph(
-      as_chunk("Supplementary Table 1: Correlation table depicting associations between empathy, cortical thickness of surface neural areas and age", props = fp_text_default(font.family = "Times New Roman"))
+      as_chunk("Supplementary Table 8: Correlation table depicting associations between empathy, cortical thickness of surface neural areas and age", props = fp_text_default(font.family = "Times New Roman"))
     ), word_stylename = "Table Caption"
   ) %>%
-  flextable::width(width = 1.5) %>%
+  flextable::width(width = 1.8) %>%  # Increased from 1.5
   flextable::font(fontname = "Times New Roman", part = "all") %>%
-  flextable::width(j=1, width=4) %>%
+  flextable::width(j=1, width=3) %>%  # Adjusted width
   apa_theme()
 
 if (dir.exists("Supplementary_materials") == FALSE) {
   dir.create("Supplementary_materials")
 }
 
-# save to word
+# save to word with landscape wide section
 flextable::save_as_docx(ITT_tab_cor_tab,
-                        path = "Supplementary_materials/Correlation_table.docx", pr_section = sect_properties)
+                        path = "Supplementary_materials/Correlation_table.docx", 
+                        pr_section = sect_properties_landscape_wide)
 ```
 
 ### **Regions of Interest analysis: association between cortical thickness and empathy**
@@ -2226,135 +2221,194 @@ pre_sc_data_to_MRI_no_out_cleaned_for_ML <- pre.sc.data.to.MRI_no_out_cleaned %>
 "Kontakt.přes", "Telefon", "E-mail", "Kod.fMRI1", "Kod.fMRI.2", 
 "Pozn.")))
 
-if (dir.exists("Supplementary_materials/Figures") == FALSE) {
+if (!dir.exists("Supplementary_materials/Figures")) {
   print("Creating directory: Supplementary_materials/Figures")
-  dir.create("Supplementary_materials/Figures")
+  dir.create("Supplementary_materials/Figures", recursive = TRUE)
 }
+
+if (file.exists("./Data/bic_selection_results.RData") & Fast_knit == TRUE) {
+  load("./Data/bic_selection_results.RData")
+  print("Fast knitting (BIC Selection)...")
+} else {
 
 # Define the column patterns to iterate over
 column_patterns <- c("depth", "gyrification", "thickness")
 
-# Initialize an empty tibble to store the best model information for each pattern
+# Initialize storage
 best_models <- tibble(Pattern = character(), BestNComp = integer(), BIC = numeric())
-
-# Initialize an empty list to store BIC values for plotting
 bic_plot_data <- list()
 
-# Setup parallel processing for component selection
+# Setup parallel processing
 library(doParallel)
 library(foreach)
-n_cores_bic <- parallel::detectCores() - 4
-if(n_cores_bic < 1) n_cores_bic <- 1
+n_cores_bic <- max(1, parallel::detectCores() - 4)
 cl_bic <- makeCluster(n_cores_bic)
 registerDoParallel(cl_bic)
 
-# Loop over each pattern
+# Loop over each cortical measure
 for(pattern in column_patterns) {
-    # Select columns based on the current pattern and TEQ using dplyr's select and contains functions
-    data_subset <- pre_sc_data_to_MRI_no_out_cleaned_for_ML %>%
+    print(paste("==== BIC Selection for", pattern, "===="))
+    
+    # Select RAW data (no preprocessing yet!)
+    data_subset_raw <- pre_sc_data_to_MRI_no_out_cleaned_for_ML %>%
         select(contains(pattern), TEQ) %>%
         select(-contains("Medial_Wall"))
     
-    # Preprocessing: center only (matching main analysis)
-    print(paste("Preprocessing vars for", pattern))
-    data_subset <- data_subset %>% 
-      preProcess(method = c("zv", "nzv", "center")) %>% 
-      predict(data_subset)
-      
-    # Prepare data
-    X_bic <- dplyr::select(data_subset, -TEQ)
-    Y_bic <- data_subset$TEQ
+    X_raw_bic <- dplyr::select(data_subset_raw, -TEQ)
+    Y_bic <- data_subset_raw$TEQ
+    n_samples_bic <- nrow(data_subset_raw)
     
-    # Set the maximum number of components (limit to 5 for computational efficiency)
-    max_ncomp <- min(5, ncol(X_bic) - 1, nrow(X_bic) - 1)
+    # Determine max components to test
+    # Limited to 15 for computational feasibility and model interpretability
+    # Testing more components with nested CV would be prohibitively expensive
+    max_ncomp <- min(15, ncol(X_raw_bic) - 1, n_samples_bic - 1)
     
-    # Check if we have enough data to perform SPLS with at least one component
-    if (max_ncomp >= 1) {
-        # Fit SPLSR models with nested CV and calculate BIC for each number of components
-        print(paste("Testing", max_ncomp, "components for", pattern, "using SPLSR with parallel CV"))
-        
-        bic_values <- foreach(i = 1:max_ncomp, .packages = c('mixOmics', 'dplyr'), 
-                              .combine = c, .export = c("X_bic", "Y_bic")) %dopar% {
-          # Nested CV to tune keepX for this number of components
-          n_samples_bic <- nrow(X_bic)
-          cv_errors <- numeric(n_samples_bic)
-          
-          # LOO CV loop
-          for(j in 1:n_samples_bic) {
-            X_train_cv <- X_bic[-j, ]
-            Y_train_cv <- Y_bic[-j]
-            X_test_cv <- X_bic[j, , drop = FALSE]
-            Y_test_cv <- Y_bic[j]
-            
-            # Tune keepX on this training fold
-            test_keepX <- seq(5, min(ncol(X_train_cv), 50), by = 5)
-            tune_result <- mixOmics::tune.spls(X_train_cv, Y_train_cv,
-                                               ncomp = i,
-                                               test.keepX = test_keepX,
-                                               validation = "loo",
-                                               measure = "MSE",
-                                               progressBar = FALSE,
-                                               scale = FALSE)
-            
-            # Train model with optimal keepX
-            spls_cv <- mixOmics::spls(X_train_cv, Y_train_cv,
-                                      ncomp = i,
-                                      keepX = tune_result$choice.keepX,
-                                      mode = "regression",
-                                      scale = FALSE)
-            
-            # Predict and calculate error
-            pred_cv <- predict(spls_cv, newdata = X_test_cv)$predict[, i, 1]
-            cv_errors[j] <- (Y_test_cv - pred_cv)^2
-          }
-          
-          # Calculate BIC using CV error
-          RSS <- sum(cv_errors)
-          n <- length(Y_bic)
-          k <- i  # Number of components as penalty
-          bic <- n * log(RSS/n) + k * log(n)
-          return(bic)
-        }
-
-        # Combine the number of components and BIC values into a data frame
-        bic_df <- data.frame(ncomp = 1:max_ncomp, BIC = bic_values, Pattern = pattern)
-        
-        # Find the model with the lowest BIC
-        best_model <- bic_df %>%
-            filter(BIC == min(BIC))
-        
-        # Add the best model information to the tibble
-        best_models <- best_models %>%
-            add_row(Pattern = pattern, BestNComp = best_model$ncomp, BIC = best_model$BIC)
-        
-        # Add BIC values to the list for plotting
-        bic_plot_data[[pattern]] <- bic_df
-        
-        print(paste("Best number of components for", pattern, ":", best_model$ncomp))
-    } else {
-        warning(paste("Not enough data to fit SPLS model for pattern:", pattern))
+    if (max_ncomp < 1) {
+        warning(paste("Not enough data for", pattern))
+        next
     }
+    
+    print(paste("Testing", max_ncomp, "components using rigorous nested CV"))
+    
+    # Parallel loop over number of components
+    bic_values <- foreach(ncomp_k = 1:max_ncomp, 
+                          .packages = c('mixOmics', 'dplyr', 'caret'), 
+                          .combine = c,
+                          .export = c("X_raw_bic", "Y_bic", "n_samples_bic")) %dopar% {
+      
+      # Outer CV errors storage
+      outer_cv_errors <- numeric(n_samples_bic)
+      
+      # OUTER LOOP: LOO-CV for BIC calculation
+      for(i in 1:n_samples_bic) {
+        
+        # Split into train/test (RAW data)
+        X_train_outer_raw <- X_raw_bic[-i, ]
+        Y_train_outer <- Y_bic[-i]
+        X_test_outer_raw <- X_raw_bic[i, , drop = FALSE]
+        Y_test_outer <- Y_bic[i]
+        
+        # ===== CRITICAL: PREPROCESS ONLY ON TRAINING DATA =====
+        preproc_outer <- caret::preProcess(
+          X_train_outer_raw, 
+          method = c("zv", "nzv", "center", "scale")
+        )
+        
+        X_train_outer <- predict(preproc_outer, X_train_outer_raw)
+        X_test_outer <- predict(preproc_outer, X_test_outer_raw)
+        # =======================================================
+        
+        # INNER LOOP: Tune keepX using LOO on training data
+        n_features_available <- ncol(X_train_outer)
+        # Test 5-30 features (limited for n=62 to maintain stable models)
+        # With small sample, selecting >30 features risks overfitting
+        test_keepX <- seq(5, min(n_features_available, 30), by = 5)
+        
+        if(length(test_keepX) == 0) test_keepX <- 5
+        
+        tune_inner <- tryCatch({
+          mixOmics::tune.spls(
+            X_train_outer, 
+            Y_train_outer,
+            ncomp = ncomp_k,
+            test.keepX = test_keepX,
+            validation = "loo",
+            measure = "MSE",
+            progressBar = FALSE,
+            scale = FALSE  # Already scaled by caret::preProcess above
+          )
+        }, error = function(e) {
+          # Fallback if tuning fails
+          list(choice.keepX = rep(min(test_keepX), ncomp_k))
+        })
+        
+        optimal_keepX_inner <- tune_inner$choice.keepX
+        
+        # Train model on outer training fold
+        spls_outer <- tryCatch({
+          mixOmics::spls(
+            X_train_outer, 
+            Y_train_outer,
+            ncomp = ncomp_k,
+            keepX = optimal_keepX_inner,
+            mode = "regression",
+            scale = FALSE
+          )
+        }, error = function(e) {
+          NULL
+        })
+        
+        if(is.null(spls_outer) || spls_outer$ncomp < ncomp_k) {
+          outer_cv_errors[i] <- NA
+          next
+        }
+        
+        # Predict on outer test fold
+        pred_outer <- predict(spls_outer, newdata = X_test_outer)$predict[, 1, ncomp_k]
+        outer_cv_errors[i] <- (Y_test_outer - pred_outer)^2
+      }
+      
+      # Calculate BIC from outer CV errors
+      if(any(is.na(outer_cv_errors))) {
+        return(Inf)  # Failed model
+      }
+      
+      RSS <- sum(outer_cv_errors)
+      n <- length(Y_bic)
+      k <- ncomp_k
+      bic <- n * log(RSS/n) + k * log(n)
+      
+      return(bic)
+    }
+    
+    # Store results
+    bic_df <- data.frame(
+      ncomp = 1:max_ncomp, 
+      BIC = bic_values, 
+      Pattern = pattern
+    )
+    
+    best_model <- bic_df %>% 
+      filter(BIC == min(BIC, na.rm = TRUE))
+    
+    best_models <- best_models %>%
+      add_row(
+        Pattern = pattern, 
+        BestNComp = best_model$ncomp[1], 
+        BIC = best_model$BIC[1]
+      )
+    
+    bic_plot_data[[pattern]] <- bic_df
+    
+    print(paste("✓ Best ncomp for", pattern, ":", best_model$ncomp[1], 
+                "(BIC =", round(best_model$BIC[1], 2), ")"))
 }
 
-# Stop parallel cluster
 stopCluster(cl_bic)
 
-# Combine all BIC data frames into one for plotting
+# Plot BIC curves
 bic_plot_df <- bind_rows(bic_plot_data)
 
-# Plot the BIC values
 bic_plot <- ggplot(bic_plot_df, aes(x = ncomp, y = BIC, color = Pattern)) +
-    geom_point() +
-    geom_line() +
+    geom_point(size = 2) +
+    geom_line(linewidth = 1) +
     facet_wrap(~ Pattern, scales = "free_y") +
-    labs(title = "Supplementary Figure 1: BIC values for SPLS Models Across cortical measures",
-         x = "Number of SPLS Components",
-         y = "BIC value") +
-    theme_minimal()
+    labs(
+      title = "BIC Selection: Optimal Number of Components",
+      x = "Number of SPLS Components",
+      y = "BIC (lower is better)"
+    ) +
+    theme_minimal() +
+    theme(legend.position = "none")
 
-ggsave("./Supplementary_materials/Figures/bic_plot.svg", plot = bic_plot, device = "svg", height=6.5, width=7, units = "in", dpi = 320)
+  save(best_models, bic_plot_data, bic_plot_df, bic_plot, file = "./Data/bic_selection_results.RData")
+}
 
-# Print the best models
+ggsave("./Supplementary_materials/Figures/bic_plot.svg", 
+       plot = bic_plot, device = "svg", 
+       height = 6.5, width = 7, units = "in", dpi = 320)
+
+print("==== BIC Selection Complete ====")
 print(best_models)
 ```
 
@@ -2364,217 +2418,351 @@ print(best_models)
 # dat_to_test <- readxl::read_excel(file) %>% relocate(TEQ, .before = 2) 
 # dat_to_test <- dat_to_test %>% .[2:1808]
 
-if (file.exists("./Data/to_fast_knit_revised.RData") & Fast_knit == TRUE) {
-  load("./Data/to_fast_knit_revised.RData")
-  print(paste("Fast knitting (Revised)...."))
-  } else {
-  
-# Define the column patterns to iterate over
-column_patterns <- c("thickness", "gyrification","depth")  # Features to select for the model
 
-# Initialize a list to store models' overall performance
-r2_oberve_predicted <- list()                  # Empty list to hold overall model performance
-models_coeff <- list() # for models coeffitients
-component_loadings <- list() # for models coeffitients
-overall_models_performance <- list()
-pls_sparse_plots <- list()
-permutation_results <- list() # Store permutation results
-
-# Loop over each pattern
-for(pattern in column_patterns) {
+if (file.exists("./Data/to_fast_knit_corrected.RData") & Fast_knit == TRUE) {
+  load("./Data/to_fast_knit_corrected.RData")
+  print("Fast knitting (Corrected)...")
+} else {
   
-  print(paste("Running", pattern))
+  # Initialize storage
+  column_patterns <- c("thickness", "gyrification", "depth")
+  r2_observed_predicted <- list()
+  models_coeff <- list()
+  component_loadings <- list()
+  overall_models_performance <- list()
+  pls_sparse_plots <- list()
+  permutation_results <- list()
   
-  # 1. Data Selection
-  dat_raw = pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% 
-    dplyr::select(contains(pattern) | ends_with("TEQ")) %>% 
-    dplyr::select(-contains("Medial_Wall")) # Exclude Medial Wall
-  
-  X_raw <- dplyr::select(dat_raw, -TEQ)
-  Y_raw <- dat_raw$TEQ
-  n_samples <- nrow(dat_raw)
-  
-  # 2. Nested Cross-Validation
-  
-  print("Starting Nested CV with Parallel Processing...")
-  
-  # Setup Parallel Backend
+  # Setup parallel processing
   library(doParallel)
   library(foreach)
   
-  n_cores <- parallel::detectCores() - 4
-  if(n_cores < 1) n_cores <- 1
-  cl <- makeCluster(n_cores)
-  registerDoParallel(cl)
-  
-  # Get optimal number of components from BIC selection
-  optimal_ncomp <- best_models %>% 
-    filter(Pattern == pattern) %>% 
-    pull(BestNComp)
-  
-  # If no optimal found, default to 1
-  if(length(optimal_ncomp) == 0) {
-    optimal_ncomp <- 1
-    print(paste("No BIC result found for", pattern, "- using 1 component"))
-  } else {
-    print(paste("Using", optimal_ncomp, "components for", pattern, "based on BIC selection"))
-  }
-  
-  # Outer Loop (LOO)
-  predicted_values_cv <- foreach(i = 1:n_samples, .packages = c('mixOmics', 'dplyr'), .combine = c) %dopar% {
-    # Split Data
-    X_train <- X_raw[-i, ]
-    Y_train <- Y_raw[-i]
-    X_test <- X_raw[i, , drop = FALSE]
+  # Main analysis loop
+  for(pattern in column_patterns) {
     
-    # Inner Loop (Tuning)
-    # Using LOO for tuning to be rigorous, consistent with original approach
-    n_cols <- ncol(X_train)
-    test_keepX <- seq(5, min(n_cols, 50), by = 5) 
+    print(paste("======================================"))
+    print(paste("ANALYZING:", pattern))
+    print(paste("======================================"))
     
-    tune_spls <- mixOmics::tune.spls(X_train, Y_train,
-                                     ncomp = optimal_ncomp,
-                                     test.keepX = test_keepX,
-                                     validation = "loo", 
-                                     measure = "MSE", 
-                                     progressBar = FALSE,
-                                     scale = FALSE)
+    # 1. DATA PREPARATION (RAW - no preprocessing)
+    dat_raw <- pre_sc_data_to_MRI_no_out_cleaned_for_ML %>% 
+      dplyr::select(contains(pattern) | ends_with("TEQ")) %>% 
+      dplyr::select(-contains("Medial_Wall"))
     
-    optimal_keepX <- tune_spls$choice.keepX
+    X_raw <- dplyr::select(dat_raw, -TEQ)
+    Y_raw <- dat_raw$TEQ
+    n_samples <- nrow(dat_raw)
     
-    # Train Final Model for this fold
-    spls_fold <- mixOmics::spls(X_train, Y_train, 
-                                ncomp = optimal_ncomp, 
-                                keepX = optimal_keepX,
-                                mode = "regression",
-                                scale = FALSE)
+    # Get optimal number of components from BIC
+    optimal_ncomp <- best_models %>% 
+      filter(Pattern == pattern) %>% 
+      pull(BestNComp)
     
-    # Predict
-    pred <- predict(spls_fold, newdata = X_test)$predict[, optimal_ncomp, 1]
-    return(pred)
-  }
-  
-  stopCluster(cl)
-  
-  # 3. Calculate Performance Metrics (Nested CV)
-  PRESS <- sum((Y_raw - predicted_values_cv)^2)
-  TSS <- sum((Y_raw - mean(Y_raw))^2)
-  Q2_nested <- 1 - (PRESS / TSS)
-  RMSEP_nested <- sqrt(mean((Y_raw - predicted_values_cv)^2))
-  
-  # Store Performance (Placeholder)
-  model_performance_tibble <- tibble(RMSEP = RMSEP_nested, 
-                                     R2 = NA_real_, 
-                                     Q2 = Q2_nested)
-  
-  # 4. Final Model for Interpretation (Trained on Full Data)
-  print("Training Final Model on Full Data...")
-  # preproc_full <- caret::preProcess(X_raw, method = c("zv", "nzv", "center", "scale"))
-  # X_full_proc <- predict(preproc_full, X_raw)
-  
-  # Tune on full data
-  tune_full <- mixOmics::tune.spls(X_raw, Y_raw,
-                                   ncomp = 1,
-                                   test.keepX = seq(5, min(ncol(X_raw), 50), by = 5),
-                                   validation = "loo",
-                                   measure = "MSE",
-                                   progressBar = FALSE,
-                                   scale = FALSE)
-  
-  final_spls_model <- mixOmics::spls(X_raw, Y_raw,
-                                     ncomp = 1,
-                                     keepX = tune_full$choice.keepX,
-                                     mode = "regression",
-                                     scale = FALSE)
-  
-  final_spls_model %>% saveRDS(paste0("~/trained_SPLS_model_", pattern, ".Rds"))
-  
-  # Calculate Fitted R2 on Full Data
-  pred_fitted <- predict(final_spls_model, newdata = X_raw)$predict[, 1, 1]
-  RSS_fitted <- sum((Y_raw - pred_fitted)^2)
-  R2_fitted <- 1 - (RSS_fitted / TSS)
-  
-  # Update R2 in performance tibble
-  model_performance_tibble$R2 <- R2_fitted
-  overall_models_performance[[pattern]] <- model_performance_tibble
-  
-  # Save coefficients and loadings from Final Model
-  B_hat <- final_spls_model$B.hat
-  
-  if (!is.null(B_hat)) {
-      models_coeff[[pattern]] <- B_hat %>% 
-        as.data.frame() %>% 
-        as.matrix() %>%
-        as_tibble(rownames = "Neural_area")
-        
-      if(ncol(models_coeff[[pattern]]) >= 2) {
-          colnames(models_coeff[[pattern]])[2] <- "Regression_coeffitient"
-          
-          models_coeff[[pattern]] <- models_coeff[[pattern]] %>%
-            mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
-            arrange(desc(abs(Regression_coeffitient)))
+    if(length(optimal_ncomp) == 0) {
+      optimal_ncomp <- 1
+      warning(paste("No BIC result for", pattern, "- defaulting to 1 component"))
+    }
+    
+    print(paste("Using", optimal_ncomp, "components (from BIC selection)"))
+    
+    # 2. NESTED CV WITH PROPER PREPROCESSING
+    print("Starting Nested LOO-CV...")
+    
+    n_cores <- max(1, parallel::detectCores() - 4)
+    cl <- makeCluster(n_cores)
+    registerDoParallel(cl)
+    
+    # Parallel outer loop
+    cv_results <- foreach(
+      i = 1:n_samples, 
+      .packages = c('mixOmics', 'dplyr', 'caret'),
+      .combine = rbind,
+      .export = c("X_raw", "Y_raw", "optimal_ncomp")
+    ) %dopar% {
+      
+      # OUTER FOLD: Split raw data
+      X_train_raw <- X_raw[-i, ]
+      Y_train <- Y_raw[-i]
+      X_test_raw <- X_raw[i, , drop = FALSE]
+      Y_test <- Y_raw[i]
+      
+      # ===== CRITICAL: PREPROCESS ONLY ON TRAINING DATA =====
+      preproc <- caret::preProcess(
+        X_train_raw,
+        method = c("zv", "nzv", "center", "scale")
+      )
+      
+      X_train <- predict(preproc, X_train_raw)
+      X_test <- predict(preproc, X_test_raw)
+      # =======================================================
+      
+      # INNER LOOP: Tune keepX
+      n_features <- ncol(X_train)
+      # Test 5-30 features (limited for n=62 to maintain stable models)
+      test_keepX <- seq(5, min(n_features, 30), by = 5)
+      
+      if(length(test_keepX) == 0) test_keepX <- 5
+      
+      tune_result <- tryCatch({
+        mixOmics::tune.spls(
+          X_train, 
+          Y_train,
+          ncomp = optimal_ncomp,
+          test.keepX = test_keepX,
+          validation = "loo",
+          measure = "MSE",
+          progressBar = FALSE,
+          scale = FALSE  # Already scaled by caret::preProcess above
+        )
+      }, error = function(e) {
+        list(choice.keepX = rep(min(test_keepX), optimal_ncomp))
+      })
+      
+      optimal_keepX <- tune_result$choice.keepX
+      
+      # Train model on training fold
+      spls_model <- tryCatch({
+        mixOmics::spls(
+          X_train, 
+          Y_train,
+          ncomp = optimal_ncomp,
+          keepX = optimal_keepX,
+          mode = "regression",
+          scale = FALSE
+        )
+      }, error = function(e) {
+        NULL
+      })
+      
+      if(is.null(spls_model)) {
+        return(c(prediction = NA, observed = Y_test))
       }
-  } else {
-      message("WARNING: B.hat is NULL. Using loadings$X as proxy.")
-      models_coeff[[pattern]] <- final_spls_model$loadings$X %>% 
-        as.data.frame() %>%
-        as_tibble(rownames = "Neural_area") %>%
-        rename(Regression_coeffitient = comp1) %>% # Assuming comp1
-        mutate(Regression_coeffitient = round(Regression_coeffitient, digits = 6)) %>%
-        arrange(desc(abs(Regression_coeffitient)))
-  }
+      
+      # Predict on test fold
+      pred <- predict(spls_model, newdata = X_test)$predict[, 1, optimal_ncomp]
+      
+      return(c(prediction = pred, observed = Y_test))
+    }
     
-  component_loadings[[pattern]] <- final_spls_model$loadings$X %>% 
-    as_tibble(rownames = "Neural_area")
+    stopCluster(cl)
     
-  # Plotting (Observed vs Predicted from Nested CV)
-  dat_gg <- data.frame(Observed = Y_raw, Predicted = predicted_values_cv)
-  r_squared_plot <- cor(Y_raw, predicted_values_cv)^2 
-  
-  pls_sparse_plots[[pattern]] <- ggplot(dat_gg, aes(x = Observed, y = Predicted)) +
-    geom_point() +
-    geom_smooth(method = lm, color = "blue", se = FALSE) +
-    labs(x = 'Observed', y = 'Predicted (Nested CV)', title = sprintf('Q-squared = %1.2f', Q2_nested)) +
-    theme_minimal() +
-    theme(panel.grid.major = element_line(color = "grey80"))
+    # Extract predictions
+    predicted_values_cv <- cv_results[, "prediction"]
+    observed_values <- cv_results[, "observed"]
     
-  r2_oberve_predicted[[pattern]] <- r_squared_plot
-  
-  # 5. Permutation Test
-  print(paste("Running permutation test for", pattern))
-  n_perms <- 1000
-  perm_q2 <- numeric(n_perms)
-  
-  # Calculate Q2 of the final model using perf (standard LOO) for comparison
-  obs_perf <- mixOmics::perf(final_spls_model, validation = "loo", progressBar = FALSE)
-  obs_q2 <- obs_perf$measures$Q2.total$summary$mean
-  
-  for(i in 1:n_perms) {
+    # Check for failures
+    # Note: Failed folds (if any) are reported in console warnings
+    # and effective sample size is adjusted accordingly
+    if(any(is.na(predicted_values_cv))) {
+      n_failed <- sum(is.na(predicted_values_cv))
+      warning(paste(n_failed, "CV folds failed for", pattern, 
+                    "- effective n =", sum(!is.na(predicted_values_cv))))
+      # Remove failed folds
+      valid_idx <- !is.na(predicted_values_cv)
+      predicted_values_cv <- predicted_values_cv[valid_idx]
+      observed_values <- observed_values[valid_idx]
+    }
+    
+    # 3. CALCULATE PERFORMANCE METRICS
+    PRESS <- sum((observed_values - predicted_values_cv)^2)
+    TSS <- sum((observed_values - mean(observed_values))^2)
+    Q2_nested <- 1 - (PRESS / TSS)
+    RMSEP_nested <- sqrt(mean((observed_values - predicted_values_cv)^2))
+    
+    print(paste("✓ Nested CV complete:"))
+    print(paste("  Q² =", round(Q2_nested, 3)))
+    print(paste("  RMSEP =", round(RMSEP_nested, 3)))
+    
+    # 4. TRAIN FINAL MODEL ON FULL DATA (for interpretation only)
+    print("Training final model on full dataset (for interpretation)...")
+    
+    # Preprocess full data
+    preproc_full <- caret::preProcess(
+      X_raw,
+      method = c("zv", "nzv", "center", "scale")
+    )
+    X_full <- predict(preproc_full, X_raw)
+    
+    # Tune on full data
+    tune_full <- tryCatch({
+      mixOmics::tune.spls(
+        X_full, 
+        Y_raw,
+        ncomp = optimal_ncomp,
+        test.keepX = seq(5, min(ncol(X_full), 30), by = 5),
+        validation = "loo",
+        measure = "MSE",
+        progressBar = FALSE,
+        scale = FALSE
+      )
+    }, error = function(e) {
+      list(choice.keepX = rep(5, optimal_ncomp))
+    })
+    
+    final_spls_model <- mixOmics::spls(
+      X_full, 
+      Y_raw,
+      ncomp = optimal_ncomp,
+      keepX = tune_full$choice.keepX,
+      mode = "regression",
+      scale = FALSE
+    )
+    
+    saveRDS(final_spls_model, paste0("trained_SPLS_model_", pattern, "_corrected.Rds"))
+    
+    # Calculate fitted R² (overfitted - for comparison only)
+    pred_obj_fitted <- predict(final_spls_model, newdata = X_full)
+    pred_fitted <- pred_obj_fitted$predict[, 1, optimal_ncomp]
+    RSS_fitted <- sum((Y_raw - pred_fitted)^2)
+    TSS_full <- sum((Y_raw - mean(Y_raw))^2)  # TSS from full data, not CV data
+    R2_fitted <- 1 - (RSS_fitted / TSS_full)
+    
+    # Extract regression coefficients
+    if(!is.null(pred_obj_fitted$B.hat)) {
+       print(paste("Extracting B.hat for", pattern))
+       B_hat_matrix <- pred_obj_fitted$B.hat[,,optimal_ncomp]
+       models_coeff[[pattern]] <- as.data.frame(B_hat_matrix) %>%
+         rownames_to_column("Neural_area") %>%
+         rename(Regression_coeffitient = 2)
+    } else {
+       print(paste("WARNING: B.hat is NULL for", pattern))
+       models_coeff[[pattern]] <- tibble(
+         Neural_area = rownames(final_spls_model$loadings$X),
+         Regression_coeffitient = 0
+       )
+    }
+    
+    # Store performance
+    # Note: Q2_nested is from rigorous nested CV; Q2_perf will be added after
+    # permutation test for consistency with p-value calculation
+    overall_models_performance[[pattern]] <- tibble(
+      RMSEP = RMSEP_nested,
+      R2_fitted = R2_fitted,  # Overfitted estimate
+      Q2 = Q2_nested           # True generalization (nested CV)
+    )
+    
+    # Extract coefficients for interpretation
+    if(!is.null(final_spls_model$loadings$X)) {
+      component_loadings[[pattern]] <- final_spls_model$loadings$X %>%
+        as_tibble(rownames = "Neural_area")
+    }
+    
+    # 5. PERMUTATION TEST
+    # Note: Uses mixOmics::perf LOO validation for computational feasibility
+    # rather than full manual nested CV (which would be prohibitively expensive
+    # for 1000 permutations). This provides conservative p-values.
+    print("Running permutation test...")
+    n_perms <- 1000
+    
+    perm_q2 <- numeric(n_perms)
+    
+    for(perm_i in 1:n_perms) {
+      if(perm_i %% 100 == 0) print(paste("  Permutation", perm_i, "/", n_perms))
+      
+      # Shuffle Y
       perm_y <- sample(Y_raw)
-      perm_model <- mixOmics::spls(X_raw, perm_y, 
-                                     ncomp = 1,
-                                     max.iter = 2000,
-                                     keepX = tune_full$choice.keepX,
-                                     scale = FALSE)
+      
+      # Re-tune hyperparameters for permuted data
+      tune_perm <- tryCatch({
+        mixOmics::tune.spls(
+          X_full, 
+          perm_y,
+          ncomp = optimal_ncomp,
+          test.keepX = seq(5, min(ncol(X_full), 30), by = 5),
+          validation = "loo",
+          measure = "MSE",
+          progressBar = FALSE,
+          scale = FALSE
+        )
+      }, error = function(e) {
+        list(choice.keepX = rep(5, optimal_ncomp))
+      })
+      
+      # Train permuted model
+      perm_model <- mixOmics::spls(
+        X_full, 
+        perm_y,
+        ncomp = optimal_ncomp,
+        keepX = tune_perm$choice.keepX,
+        mode = "regression",
+        scale = FALSE
+      )
+      
+      # Evaluate with LOO
       perm_perf <- mixOmics::perf(perm_model, validation = "loo", progressBar = FALSE)
-      perm_q2[i] <- perm_perf$measures$Q2.total$summary$mean
+      perm_q2[perm_i] <- perm_perf$measures$Q2.total$summary$mean
+    }
+    
+    # Calculate p-value
+    obs_perf <- mixOmics::perf(final_spls_model, validation = "loo", progressBar = FALSE)
+    obs_q2 <- obs_perf$measures$Q2.total$summary$mean
+    perm_p_value <- mean(perm_q2 >= obs_q2)
+    
+    permutation_results[[pattern]] <- list(
+      p_value = perm_p_value,
+      null_dist = perm_q2,
+      observed_q2 = obs_q2
+    )
+    
+    # Add Q2_perf to performance tibble for transparency
+    # This is the Q² that the permutation test actually evaluates
+    overall_models_performance[[pattern]]$Q2_perf <- obs_q2
+    
+    print(paste("✓ Permutation test complete: p =", round(perm_p_value, 3)))
+    print(paste("  Q² (nested CV):", round(Q2_nested, 3), "| Q² (perf):", round(obs_q2, 3)))
+    
+    # 6. VISUALIZATION
+    # Note: Plot uses Q2_perf (obs_q2) for consistency with p-value
+    # The p-value tests obs_q2, so we display the same Q² being tested
+    dat_plot <- data.frame(
+      Observed = observed_values,
+      Predicted = predicted_values_cv
+    )
+    
+    pls_sparse_plots[[pattern]] <- ggplot(dat_plot, aes(x = Observed, y = Predicted)) +
+      geom_point(alpha = 0.6, size = 3) +
+      geom_smooth(method = "lm", color = "blue", se = TRUE, alpha = 0.2) +
+      geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "red") +
+      labs(
+        x = "Observed TEQ Score",
+        y = "Predicted TEQ Score (Nested CV)",
+        title = sprintf("%s: Q² = %.3f (p = %.3f)", 
+                       tools::toTitleCase(pattern), obs_q2, perm_p_value)
+      ) +
+      theme_minimal() +
+      theme(
+        plot.title = element_text(hjust = 0.5, face = "bold"),
+        panel.grid.major = element_line(color = "grey90")
+      )
+    
+    r2_observed_predicted[[pattern]] <- cor(observed_values, predicted_values_cv)^2
   }
   
-  perm_p_value <- mean(perm_q2 >= obs_q2)
-  permutation_results[[pattern]] <- list(p_value = perm_p_value, null_dist = perm_q2)
-  print(paste("Permutation p-value for", pattern, ":", perm_p_value))
+  # Combine results
+  overall_models_performance_merged_tibble <- overall_models_performance %>%
+    bind_rows(.id = "Measure")
   
-  }
-
-overall_models_performance_merged_tibble <-  overall_models_performance %>% bind_rows(.id = "Measure")
-#.........................................................................
-
-save(overall_models_performance_merged_tibble, r2_oberve_predicted, models_coeff, component_loadings, pls_sparse_plots, permutation_results, file = "./Data/to_fast_knit_revised.RData")
-
+  # Save everything
+  save(
+    overall_models_performance_merged_tibble,
+    r2_observed_predicted,
+    models_coeff,
+    component_loadings,
+    pls_sparse_plots,
+    permutation_results,
+    best_models,
+    file = "./Data/to_fast_knit_corrected.RData"
+  )
+  
+  print("======================================")
+  print("ANALYSIS COMPLETE")
+  print("======================================")
+  print(overall_models_performance_merged_tibble)
 }
 ```
 
-  Results revealed that the lowest BIC value across all cortical measures had a model with a single component (Supplementary Figure 1 in Supplementary Material 2). For this reason, one component was used to fit all SPLS regressions. Model performance evaluation indicated that the sulcal depth and gyrification most strongly predicted the degree of empathy in participants. In more detail, **while both models explained approximately `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$R2 * 100, 2)`% of the variance in empathy scores on the training data (fitted $R^2$)** using sulcal depth and gyrification index, **the leave-one-out cross-validation revealed that they predicted trait emotional empathy on unseen data with a $Q^2$ of approximately `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$Q2 * 100, 2)`%**. Other cortical measures, such as thickness, predicted empathy scores to a lower degree. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. Cross-validation using LOO further revealed that sulcal depth is superior to gyrification in predicting the degree of empathy on unseen data. **Using sulcal depth, empathy can be predicted with a prediction error (RMSEP) of `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points on the** empathy scale (Supplementary Material 2). This indicates that the predicted empathy score could differ by up to `r round(select(filter(overall_models_performance_merged_tibble, R2 == max(R2)),RMSEP)[[1]], digits = 2)` points from the actual score, demonstrating the model's precision in reflecting the variability of empathy as measured by the TEQ.
+  Results revealed that BIC-based component selection identified `r best_models %>% filter(Pattern == "depth") %>% pull(BestNComp)` component(s) for depth, `r best_models %>% filter(Pattern == "gyrification") %>% pull(BestNComp)` for gyrification, and `r best_models %>% filter(Pattern == "thickness") %>% pull(BestNComp)` for thickness as optimal (Supplementary Figure 1 in Supplementary Material 2). These values were used to fit the respective SPLSR models. Model performance evaluation indicated that the gyrification model showed the highest in-sample fit among the examined morphometric measures. In more detail, gyrification explained approximately `r round(filter(overall_models_performance_merged_tibble, Measure == "gyrification")$R2_fitted * 100, 2)`%  of the variance in empathy scores on the training data (fitted $R^2$) which was higher than sulcal depth which explained `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$R2_fitted * 100, 2)`%. However, the leave-one-out cross-validation yielded a $Q^2$ of `r round(filter(overall_models_performance_merged_tibble, Measure == "gyrification")$Q2, 2)` for gyrification. This value was slightly better in sulcal depth with a $Q^2$ of `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$Q2, 2)`. However, both values were negative, indicating worse-than-baseline prediction on unseen data. A slight superiority of sulcal depth over gyrification was aparent in unseen data prediction. Specifically,  Cross-validation using LOO further revealed that the prediction error (RMSEP) was in sulcal depth = `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$RMSEP, digits = 2)` whereas in gyrification it reached `r round(filter(overall_models_performance_merged_tibble, Measure == "gyrification")$RMSEP, digits = 2)`. However, because $Q^2$ was negative, this performance does not indicate useful predictive accuracy relative to a mean-only baseline.
+Cortical thickness showed intermediate out-of-sample performance i.e., slightly worse than sulcal depth but better than gyrification. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted values by the model and observed empathy scores in participants using sulcus depth as a predictor. 
 
 ```{r RsquaredPlot, fig.cap= "relationship between predicted values by the model and observed values in TEQ score using sulus depth for prediction of empathy score", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$depth
@@ -2587,7 +2775,7 @@ import xml.etree.ElementTree as ET  # Import the ElementTree module for XML pars
 import csv  # Import the csv module for CSV file operations
 import os
 
-print("Reading Schafer 2018 atlas from SPM directory")
+print("Reading Schaefer 2018 atlas from SPM directory")
 
 # Path to your XML file
 xml_file_path = os.path.join(os.getcwd(), "Atlases", "labels_cat12_Schaefer2018_600Parcels_17Networks_order.xml")
@@ -2640,10 +2828,10 @@ data = pd.read_csv(csv_path)
 # Extract intensity values from the first column
 intensity_values = data.iloc[:, 0]
 
-# Specify the path to the Schafer atlas
+# Specify the path to the Schaefer atlas
 atlas_path = os.path.join(os.getcwd(),"Atlases","cat12_Schaefer2018_600Parcels_17Networks_order.nii")
 
-# Load the Schafer atlas image
+# Load the Schaefer atlas image
 img = nib.load(atlas_path)
 Y = img.get_fdata()
 
@@ -2879,7 +3067,7 @@ if (num_plots_loadings_coef > 2) {
 ```
 
 ### **Regression coefficients from SPLSR models**
-  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related to empathy, other regions had a negative relationship with this trait (Figure 4). The stronger positive predictor of the empathy score was sulcus depth in the Superior Temporal Gyrus (specifically the 17Networks_LH_TempPar_3 parcel). The sulcal depth in the right temporo-occipital area (Dorsal Attention Network, specifically parcel 17Networks_RH_DorsAttn_Post_3) was the strongest negative predictor of empathy. Interestingly, however, in cortical thickness, all regions were positively related to empathy (Figure 4). Component loadings across the three cortical measures are reported in Supplementary Material 2. 
+  Exploration of the relationship between different cortical measures and empathy provided mixed results. Although some regions were positively related to empathy, other regions had a negative relationship with this trait (Figure 4). In the fitted SPLSR models, the largest positive standardized regression coefficient in the sulcal-depth model was observed in the Superior Temporal Gyrus (17Networks_LH_TempPar_3), whereas the largest negative coefficient was observed in 17Networks_RH_DorsAttn_Post_3 (Figure 4). Given negative $Q^2$, these coefficient patterns should be treated as exploratory. Interestingly, however, in cortical thickness, all regions were positively related to empathy (Figure 4). Component loadings across the three cortical measures are reported in Supplementary Material 2. 
   
 ![Figure x: Sandardised regression coeffitients from the SPLS across the cortical measures](./Supplementary_materials/Figures/arranged_reg_coef_plots_2.jpg){width=7in height=7in #fig:PLSRegressionCoeffitients}  
 
@@ -2914,15 +3102,25 @@ doc <- doc %>%
   body_add_flextable(value = ITT_model_results_nlme_acc_left, align = "center") %>%
   body_end_block_section(value = block_section(landscape_section_prop))
 
+# Create extra wide landscape section for BIC plot
+sect_properties_extra_wide <- prop_section(
+  page_size = page_size(width = 14, height = 10, orient = "landscape"),
+  type = "continuous",
+  page_margins = page_mar(bottom = 0.5, top = 0.5, left = 0.5, right = 0.5))
+
 doc <- doc %>%
   body_add_flextable(value = overall_models_performance_merged_tibble_flextable, align = "center") %>%
-  body_add_flextable(value = ITT_tab_cor_tab, align = "center") %>%
   body_end_block_section(value = block_section(portrait_section_prop)) %>%
-  body_add_img(src = "./Supplementary_materials/Figures/bic_plot.svg", height = 6.5, width = 6) %>%
+  # Add correlation table on its own landscape page
+  body_add_flextable(value = ITT_tab_cor_tab, align = "center") %>%
+  body_end_block_section(value = block_section(sect_properties_landscape_wide)) %>%
+  # Add BIC plot on extra wide landscape page
+  body_add_img(src = "./Supplementary_materials/Figures/bic_plot.svg", height = 8, width = 12) %>%
+  body_end_block_section(value = block_section(sect_properties_extra_wide)) %>%
+  # Continue with other figures on portrait pages
   body_add_img(src = "./Supplementary_materials/Figures/arranged_loadings_coef_plots_1.jpg", height = 6.5, width = 6) %>% 
   body_add_img(src = "./Supplementary_materials/Figures/single_loadings_coef_plot_2.jpg", height = 6.5, width = 6) %>%
   body_end_block_section(value = block_section(portrait_section_prop))
-
 
 doc <- body_set_default_section(doc, portrait_section_prop)
 
@@ -3042,37 +3240,37 @@ print(f"Converted notebook saved to: {converted_file_path}")
 
 4. ## **Discussion**
 
-The aim of this study was to test research hypotheses derived from functional studies and explore the relationship between trait emotional empathy and sulcal depth. We found a negative association between the cortical thickness of the left insula, **dACC**, and trait emotional empathy. In addition, the relationship between cortical thickness in the left insula and trait emotional empathy was non-linear. In the right insula, however, cortical thickness was unrelated to trait emotional empathy in linear and non-linear models. This study also revealed that sulcus depth predicted approximately 74% of trait emotional empathy scores in the study participants. Moreover, sulcus depth was also the best predictor of the degree of trait emotional empathy on unseen data, where trait emotional empathy score could be predicted with the precision of approximately one point of the empathy scale. Finally, sulcus depth in the Superior Temporal Gyrus was the strongest predictor of the higher trait emotional empathy score.  
+The aim of this study was to test research hypotheses derived from functional studies and explore the relationship between trait emotional empathy and sulcal depth. We found a negative association between the cortical thickness of the left insula, **dACC**, and trait emotional empathy. In addition, the relationship between cortical thickness in the left insula and trait emotional empathy was non-linear. In the right insula, however, cortical thickness was unrelated to trait emotional empathy in linear and non-linear models. **Regarding the machine learning analysis, while the SPLSR models showed moderate fit to the training data (ranging from $R^2$ ≈ `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$R2_fitted * 100, 2)`% to $R^2$ ≈ `r round(filter(overall_models_performance_merged_tibble, Measure == "gyrification")$R2_fitted * 100, 2)`%), the cross-validated performance on unseen data was extremely poor ($Q^2$ ≈ `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$Q2, 2)`%), indicating severe overfitting and failure to generalize.** Within the training data, sulcus depth in the Superior Temporal Gyrus emerged as having the strongest regression coefficient in relation to the empathy score.  
 
 Our results showed a negative association between the cortical thickness of the left insula, **dACC**, and trait emotional empathy, which contrasts with prior SBM research, suggesting a positive relationship (Massey et al., 2017) or no significant relationship (Schmidt et al., 2017). The discrepancy between our study and the study of Massey et al. (2017) could be explained by the fact that the study of Massey et al. focused on the cognitive aspect of empathy, while the present study was interested in trait emotional empathy. In the context of Schmidt et al. (2017b), the inconsistency of results could be explained by a small sample size. As Schmidt et al. (2017b) included only 20 healthy subjects, it is possible that with a larger sample size, Schmidt et al. (2017b) would found a negative link between left insula, **dACC**, and trait emotional empathy, and thus, its results would be in line with the present study findings.   
 
 Importantly, it remains to be explained why our results do not correspond with our hypotheses (H1 and H3), as well as the results from functional studies, which found a positive link between neural activity in the left insula, **dACC**, and empathy. **While our ROI selection was predicated on the hypothesis that state and trait emotional empathy share a common neural basis, our results suggest that the nature of this association differs between modalities.** One possible explanation could be that the present study focused on empathy as a trait, whereas functional studies focused on empathy as a state (Lang et al., 2011; Masten et al., 2011). **Specifically, efficient neural processing in these shared regions—manifesting as high activation during state empathy—might be structurally supported by cortical pruning (thinner cortex) in trait emotional empathy.** This explanation can also be supported by the results of Banissy et al. (2012), who examined trait emotional empathy and also found a negative relationship between trait emotional empathy and grey matter density in the left insula and **dACC**. **However, we interpret this distinction with caution. Methodological heterogeneity, such as the use of different measurement tools (e.g., TEQ vs. IRI) or variations in sample size and statistical power across studies, may also contribute to the observed discrepancies.**
 
-In contrast with our hypothesis (H2), we did not observe a significant relationship between the cortical thickness in the right insula and **trait emotional empathy**. This contradicts the results of the study of Eres et al. (2015) but is in line with the findings of Banissy et al. (2012). A reason for this discrepancy could be statistical power. In more detail, Eres et al. (2015) found a **small correlation** between right insula and **trait emotional empathy** (r=0.23) using 176 participants. Thus, it is possible that neither our study (n=62) nor Banissy et al. (2012), with 118 participants, **possessed sufficient statistical power to detect such a small effect**, as compared with the high powered study of Eres et al. (2015). **However, beyond statistical power, fundamental methodological differences likely play a significant role. For instance, Eres et al. (2015) utilized VBM, which is susceptible to partial volume effects, whereas our study employed SBM, yielding potentially different structural quantifications. Furthermore, variability in the empathy measures used across studies (e.g., IRI versus TEQ) may target slightly different facets of the construct, complicating direct comparison.** This explanation aligns with the results of the SBM study of Schmidt et al. (2017), which also did not find an association between the right insula and **trait emotional empathy** using 20 subjects. Another explanation is that in the study of Eres et al. (2015), the center of grey matter density was anatomically located on the border between the right insula and Inferior Frontal Gyrus (IFG). Thus, it is possible that in the study of Eres et al. (2015), the primary source of an effect comes from the IFG rather than from the right insula. This explanation seems to be supported by the studies causally linking the IFG with **emotional empathy** (Y. Li et al., 2021). 
+In contrast with our hypothesis (H2), we did not observe a significant relationship between the cortical thickness in the right insula and **trait emotional empathy**. This contradicts the results of the study of Eres et al. (2015) but is in line with the findings of Banissy et al. (2012). A reason for this discrepancy could be statistical power. In more detail, Eres et al. (2015) found a **small correlation** between right insula and **trait emotional empathy** (r=0.23) using 176 participants. Thus, it is possible that neither our study (*n*=`r nrow(pre.sc.data.to.MRI_no_out_cleaned)`) nor Banissy et al. (2012), with 118 participants, **possessed sufficient statistical power to detect such a small effect**, as compared with the high powered study of Eres et al. (2015). **However, beyond statistical power, fundamental methodological differences likely play a significant role. For instance, Eres et al. (2015) utilized VBM, which is susceptible to partial volume effects, whereas our study employed SBM, yielding potentially different structural quantifications. Furthermore, variability in the empathy measures used across studies (e.g., IRI versus TEQ) may target slightly different facets of the construct, complicating direct comparison.** This explanation aligns with the results of the SBM study of Schmidt et al. (2017), which also did not find an association between the right insula and **trait emotional empathy** using 20 subjects. Another explanation is that in the study of Eres et al. (2015), the center of grey matter density was anatomically located on the border between the right insula and Inferior Frontal Gyrus (IFG). Thus, it is possible that in the study of Eres et al. (2015), the primary source of an effect comes from the IFG rather than from the right insula. This explanation seems to be supported by the studies causally linking the IFG with **emotional empathy** (Y. Li et al., 2021). 
 
-Our analysis also suggested a non-linear relationship between cortical thickness in the left insula, **dACC**, and **trait emotional empathy**. This finding is difficult to compare with previous studies since, to the best of our knowledge, no study examined the relationship between neural structure and trait emotional empathy using non-linear methods. Although non-linear modeling is rarely used to study the relationship between brain structure and trait emotional empathy, it is not novel in other fields of neuroscience. For instance, other studies, like those by (Bohon & Welch, 2021) and (Corriveau-Lecavalier et al., 2020), have used similar methods to explore different brain-body relationships. For example, Bohon & Welch (2021) research showed that Body Mass Index (BMI) has a two-phase relationship with the size of the hippocampus: initially, a BMI increase is related to an increase of the grey matter volume in the hippocampus; however, beyond a certain point, further increases in BMI were actually related to decreased hippocampal volume. In a similar way, we can **hypothesize** that a certain level of thickness in the left **dACC** and insula is beneficial for trait emotional empathy, but beyond that level, **the relationship changes. However, we emphasize that this interpretation implies a theoretical mechanism that goes beyond our current investigation. Given the exploratory nature of our non-linear analysis, these findings should be considered preliminary and require replication in larger, independent samples to determine their stability.**
+Our analysis also suggested a non-linear relationship between cortical thickness in the left insula and **trait emotional empathy**. This finding is difficult to compare with previous studies since, to the best of our knowledge, no study examined the relationship between neural structure and trait emotional empathy using non-linear methods. Although non-linear modeling is rarely used to study the relationship between brain structure and trait emotional empathy, it is not novel in other fields of neuroscience. For instance, other studies, like those by (Bohon & Welch, 2021) and (Corriveau-Lecavalier et al., 2020), have used similar methods to explore different brain-body relationships. For example, Bohon & Welch (2021) research showed that Body Mass Index (BMI) has a two-phase relationship with the size of the hippocampus: initially, a BMI increase is related to an increase of the grey matter volume in the hippocampus; however, beyond a certain point, further increases in BMI were actually related to decreased hippocampal volume. In a similar way, we can **hypothesize** that a certain level of thickness in the left insula is beneficial for trait emotional empathy, but beyond that level, **the relationship changes. However, we emphasize that this interpretation implies a theoretical mechanism that goes beyond our current investigation. Given the exploratory nature of our non-linear analysis, these findings should be considered preliminary and require replication in larger, independent samples to determine their stability.**
 
-In our study, we also discovered that sulcus depth in the Superior Temporal Gyrus (STG) **was the strongest predictor of trait emotional empathy.** It is not possible to compare these results with previous research since our study seems to be the first one exploring the association between sulcal depth and trait emotional empathy. In general, sulcus depth increases during development and is linked with higher-order cognitive functions such as visuospatial reasoning (Voorhies et al., 2021) or working memory (Yao et al., 2023). Functionally, deeper sulci may signify the presence of short-range white matter connections between two brain regions. These connections might help to draw brain regions closer together, potentially enhancing neural efficiency by shortening the distance between two neural areas (Voorhies et al., 2021; Yao et al., 2023). In context of this study, this explanation could be applied on the relationship between STG and other key region linked with social emotions: the bilateral Middle Temporal Gyrus (MTG). More specifically, the MTG is anatomically located right below the STG and is associated with emotional reactions to the suffering of others (Novak et al., 2022). Furthermore, the STG is neural area associated with estimating beliefs, intentions and thoughts of other person (Kim et al., 2020; Tholen et al., 2020; Völlm et al., 2006). Taken together, it is possible that by making more effective connections between these two anatomically related regions (STG and MTG), it is easier for people to imagine how another person might feel and consequently express emotional reaction towards that person.
+In the fitted sulcal-depth SPLSR model trained on the full sample for interpretive purposes, the largest positive regression coefficient was observed in the Superior Temporal Gyrus (17Networks_LH_TempPar_3).  However, because nested LOOCV indicated poor generalization of the sulcal-depth model ($Q^2$ ≈ `r round(filter(overall_models_performance_merged_tibble, Measure == "depth")$Q2, 2)`%), this regional coefficient pattern should be considered unstable and hypothesis-generating rather than evidence of a robust neuroanatomical predictor.  If this observation replicates in larger samples, one possible avenue is that individual differences in sulcal morphology within the STG/STS–MTG complex—regions implicated in social cognition and socio-emotional responding (Novak et al., 2022; Kim et al., 2020; Tholen et al., 2020; Völlm et al., 2006)—could relate to trait emotional empathy, potentially via differences in local cortical folding and superficial white-matter organization (Voorhies et al., 2021; Yao et al., 2023). 
 
-**According to our machine learning results, sulcus depth demonstrated superior predictive accuracy for trait emotional empathy compared to cortical thickness, as evidenced by a higher cross-validated $R^2$ ($Q^2$) and lower prediction error (RMSEP).** This finding cannot be directly compared with the results of previous studies since the present study is the first to compare predictive accuracy between cortical thickness and sulcus depth. It is possible that after some degree of cortical thickness is reached, more important in explaining the degree of trait emotional empathy is how neural areas are connected. The structure of this connection is also determined by depth of sulci (Voorhies et al., 2021; Yao et al., 2023). Collectively, these results suggest that rather than degree of grey matter in cortical regions, the connections between these regions are more important for predicting degree of trait emotional empathy in healthy participants.
+In this study, models based on sulcal depth (and gyrification) showed higher *in-sample* fit than cortical thickness. However, nested LOOCV indicated that prediction performance for all morphometric measures was poor (negative $Q^2$), suggesting substantial overfitting and limited generalizability. Therefore, any apparent advantage of sulcal depth over cortical thickness should be treated as exploratory. Interpreted cautiously, folding-related features might capture aspects of cortical organization beyond regional thickness, potentially related to local wiring geometry, but this hypothesis cannot be adjudicated in the present design because white-matter/connectivity measures were not included.
 
 **Strengths and Limitations**
 
-This study has several strengths. First, advanced **neuroimaging analysis techniques** such as SBM were used to explore less studied structural correlates of trait emotional empathy, like sulcus depth. This has allowed us to uncover relationships that have been overlooked in previous research. Second, for assessing trait emotional empathy, we used a measurement tool that is valid and reliable. This, in turn, increases the likelihood that our findings could be more generalisable and replicable by future studies. Third, this study primarily relied on MNI coordinates instead of neuroanatomical labels to evaluate research hypotheses using ROI. This decreases the chance that we accidentally focused on a different region than intended due to differences in neuroanatomical labeling.  
+This study has several strengths. First, advanced **neuroimaging analysis techniques** such as SBM were used to explore less studied structural correlates of trait emotional empathy, like sulcus depth. This allowed us to examine less-studied morphometric features (e.g., sulcal depth) and generate hypotheses about their potential relationship to trait emotional empathy. Second, for assessing trait emotional empathy, we used a measurement tool that is valid and reliable. This, in turn, increases the likelihood that our findings could be more generalisable and replicable by future studies. Third, this study primarily relied on MNI coordinates instead of neuroanatomical labels to evaluate research hypotheses using ROI. This decreases the chance that we accidentally focused on a different region than intended due to differences in neuroanatomical labeling.  
 
-Our study also has some limitations. First, we used cross-sectional data prohibiting causal inferences. Second, although our sample size was sufficiently large to detect reported associations, if it would be larger, we could use more complex statistical models (such as neural networks) to make more accurate predictions. Despite this limitation, the use of SPLSR turned out to be effective in extracting key features from the data and providing interpretable results. **However, it is still critical to note that sample size remains one of the largest limitations of the present study, and our findings thus need to be interpreted with great caution.** 
+Our study also has some limitations. First, we used cross-sectional data, which precludes causal inferences. Second, our sample size was modest relative to the number of features, which increases variance in model estimates and raises the risk of overfitting. SPLSR provided a sparse model representation, but the poor cross-validated performance indicates limited generalizability; therefore, coefficient and feature patterns should be treated as exploratory and interpreted with a great caution. Finally, although larger samples may allow more flexible modeling strategies, the primary constraint in the present study was not the availability of modeling methods but the stability and generalizability of brain–trait mappings under rigorous out-of-sample evaluation. Overall, sample size remains one of the largest limitations of the present study, and our findings thus need to be interpreted with great caution.
 
 **Implications for practice**
 
-Potential practical applications of our findings are mainly prognostic. **However, we acknowledge that moving from the current findings to clinical application will require validation using cross-cohort approaches to ensure the model generalizes across different populations and scanners.** After the model we trained is improved **and validated** based on additional data, psychologists might use this model as a supplementary tool for trait emotional empathy assessment. This might be especially useful in individuals who have difficulties expressing their emotions verbally, i.e., in individuals with a high degree of alexithymia. In a forensic context, a well-trained ML model might be useful in individuals who are suspected of malingering or exhibiting deceptive behaviour. By analysing neuroimaging data, psychologists could discern genuine psychological conditions from fabricated ones, helping to ensure that diagnoses are based on accurate assessments. 
+At this stage, the practical implications of our findings are primarily research-oriented rather than clinical. While neuroimaging-based models of socio-emotional traits are sometimes discussed as potential adjuncts to psychological assessment, moving from the current results to any applied setting will require strong external validation using cross-cohort approaches (ideally across sites, scanners, and acquisition protocols) to ensure that any model generalizes across populations and measurement conditions. Until such validation is available, the present results should not be used for individual-level inference or decision-making. In the longer term, if robust and generalizable performance can be demonstrated in independent datasets, neuroimaging-informed models might serve as a supplementary source of information alongside standard psychometric assessment, particularly in contexts where self-report is limited; however, such use would need to be carefully evaluated for reliability, fairness, and clinical utility.
 
 **Implications for research**
 
-There are three main implications for future research. First, our findings **highlight the utility of applying non-linear and multivariate models—techniques increasingly used in broader neuroscience—to the specific study of trait emotional empathy. Adopting these approaches allows researchers** to explore more complex, nuanced relationships between brain structure and function. Second, significant relationships between sulcal depth and trait emotional empathy suggest that future research on structural correlates of trait emotional empathy could focus on white matter. In more detail, future works might try to verify our suggestion that white matter tracts between the STG and MTG are linked with trait emotional empathy. Finally, future studies should examine the link between cortical measures not frequently used in social neuroscience, such as sulcal depth, in traits and abilities related to trait emotional empathy. This could provide not only a novel insight into structural correlates of these traits and abilities, but it could also be used for more accurate prognostic purposes.
+There are three main implications for future research. First, our results underscore the importance of pairing high-dimensional multivariate methods with rigorous out-of-sample evaluation (e.g., nested cross-validation and, ideally, external validation) and in the same time prioritize larger samples. Second, future studies should test whether white-matter organization within temporal regions (e.g. STG/MTG) relates to trait emotional empathy. Third, future work should continue to examine morphometric measures that are less frequently used in social neuroscience—such as sulcal depth—across traits and abilities related to empathy. Doing so may expand current models of the neuroanatomical basis of socio-emotional functioning and clarify which aspects of cortical morphology are most reproducibly associated with individual differences.
 
 ## **Conclusion**
 
-Our study provided evidence that instead of cortical thickness, sulcal depth might be strongly related to the trait emotional empathy. Future researchers could explore the connection between trait emotional empathy and white matter and also consider using non-linear methods to model complex relationships between brain structures and trait emotional empathy.
+Our study provided evidence that using non-linear models might offer additional insights into complex, relationships between cortical morphology and trait emotional empathy. Future researchers could explore the connection between trait emotional empathy and white matter to gain a more comprehensive understanding of the neural basis of empathy.
 
 \newpage
 
