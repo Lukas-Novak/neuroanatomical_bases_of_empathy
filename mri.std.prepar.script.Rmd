@@ -3304,62 +3304,112 @@ During the preparation of this work, the authors used a Generative pre-trained t
 
 # **References** 
 
-Albiero, P., Matricardi, G., Speltri, D., & Toso, D. (2009). The assessment of empathy in adolescence: A contribution to the Italian validation of the “Basic Empathy Scale”. *Journal of Adolescence*, *32*(2), 393–408. https://doi.org/10.1016/j.adolescence.2008.01.001  
-Bachmann, T., Schroeter, M. L., Chen, K., Reiman, E. M., & Weise, C. M. (2023). Longitudinal changes in surface based brain morphometry measures in amnestic mild cognitive impairment and Alzheimer’s Disease. *NeuroImage: Clinical*, *38*, 103371\. https://doi.org/10.1016/j.nicl.2023.103371  
-Banissy, M. J., Kanai, R., Walsh, V., & Rees, G. (2012). Inter-individual differences in empathy are reflected in human brain structure. *NeuroImage*, *62*(3), 2034–2039. https://doi.org/10.1016/j.neuroimage.2012.05.081  
-Baron-Cohen, S., & Wheelwright, S. (2004). The empathy quotient: An investigation of adults with asperger syndrome or high functioning autism, and normal sex differences. *Journal of Autism and Developmental Disorders*, *34*(2), 163–175. https://doi.org/10.1023/B:JADD.0000022607.19833.00  
-Batchelder, L., Brosnan, M., & Ashwin, C. (2017). The Development and Validation of the Empathy Components Questionnaire (ECQ). *PLOS ONE*, *12*(1), e0169185. https://doi.org/10.1371/journal.pone.0169185  
-Bohon, C., & Welch, H. (2021). Quadratic relations of BMI with depression and brain volume in children: Analysis of data from the ABCD study. *Journal of Psychiatric Research*, *136*, 421–427. https://doi.org/10.1016/j.jpsychires.2021.02.038  
-Bray, K. O., Pozzi, E., Vijayakumar, N., Richmond, S., Deane, C., Pantelis, C., Anderson, V., & Whittle, S. (2022). Individual differences in brain structure and self-reported empathy in children. *Cognitive, Affective, & Behavioral Neuroscience*, *22*(5), 1078–1089. https://doi.org/10.3758/s13415-022-00993-2  
-Chrysikou, E. G., & Thompson, W. J. (2016). Assessing cognitive and affective empathy through the Interpersonal Reactivity Index: An argument against a two-factor model. In *Assessment* (Vol. 23, Issue 6, pp. 769–777). https://doi.org/10.1177/1073191115599055  
-Corriveau-Lecavalier, N., Duchesne, S., Gauthier, S., Hudon, C., Kergoat, M.-J., Mellah, S., Belleville, S., & Disease-Quebec (CIMA-Q),  for the C. for the E. I. of A. (2020). A quadratic function of activation in individuals at risk of Alzheimer’s disease. *Alzheimer’s & Dementia: Diagnosis, Assessment & Disease Monitoring*, *12*(1), e12139. https://doi.org/10.1002/dad2.12139  
-Cox, C. L., Uddin, L. Q., Di Martino, A., Castellanos, F. X., Milham, M. P., & Kelly, C. (2012). The balance between feeling and knowing: Affective and cognitive empathy are reflected in the brain’s intrinsic functional dynamics. *Social Cognitive and Affective Neuroscience*, *7*(6), 727–737. https://doi.org/10.1093/scan/nsr051  
-Davis, M. H. (1980). A multidimensional approach to individual difference in empathy. *JSAS Catalog of Selected Documents in Psychology*, 85\.  
-Davis, M. H. (1983). Measuring individual differences in empathy: Evidence for a multidimensional approach. *Journal of Personality and Social Psychology*, *44*(1), 113–126. https://doi.org/10.1037/0022-3514.44.1.113  
-Eres, R., Decety, J., Louis, W. R., & Molenberghs, P. (2015). Individual differences in local gray matter density are associated with differences in affective and cognitive empathy. *NeuroImage*, *117*, 305–310. https://doi.org/10.1016/j.neuroimage.2015.05.038  
-Fan, Y., Duncan, N. W., de Greck, M., & Northoff, G. (2011). Is there a core neural network in empathy? An fMRI based quantitative meta-analysis. *Neuroscience & Biobehavioral Reviews*, *35*(3), 903–911. https://doi.org/10.1016/j.neubiorev.2010.10.009  
-Giorgio, J., Landau, S. M., Jagust, W. J., Tino, P., & Kourtzi, Z. (2020). Modelling prognostic trajectories of cognitive decline due to Alzheimer’s disease. *NeuroImage: Clinical*, *26*, 102199\. https://doi.org/10.1016/j.nicl.2020.102199  
-Griffiths-King, D., Wood, A. G., & Novak, J. (2023). Predicting ‘Brainage’ in late childhood to adolescence (6-17yrs) using structural MRI, morphometric similarity, and machine learning. *Scientific Reports*, *13*(1), Article 1\. https://doi.org/10.1038/s41598-023-42414-5  
-Hall, J. A., & Schwartz, R. (2019). Empathy present and future. *The Journal of Social Psychology*, *159*(3), 225–243. https://doi.org/10.1080/00224545.2018.1477442  
-Kajonius, P. J., & Björkman, T. (2020). Individuals with dark traits have the ability but not the disposition to empathize. *Personality and Individual Differences*, *155*, 109716\. https://doi.org/10.1016/j.paid.2019.109716  
-Kim, E. J., Son, J.-W., Park, S. K., Chung, S., Ghim, H.-R., Lee, S., Lee, S.-I., Shin, C.-J., Kim, S., Ju, G., Park, H., & Lee, J. (2020). Cognitive and Emotional Empathy in Young Adolescents: An fMRI Study. *Journal of the Korean Academy of Child and Adolescent Psychiatry*, *31*(3), 121–130. https://doi.org/10.5765/jkacap.200020  
-Lamm, C., Decety, J., & Singer, T. (2011). Meta-analytic evidence for common and distinct neural networks associated with directly experienced pain and empathy for pain. *NeuroImage*, *54*(3), 2492–2502. https://doi.org/10.1016/j.neuroimage.2010.10.014  
-Lang, S., Yu, T., Markl, A., Müller, F., & Kotchoubey, B. (2011). Hearing others’ pain: Neural activity related to empathy. *Cognitive, Affective, & Behavioral Neuroscience*, *11*(3), 386\. https://doi.org/10.3758/s13415-011-0035-0  
-Lê Cao, K.-A., Rossouw, D., Robert-Granié, C., & Besse, P. (2008). A Sparse PLS for Variable Selection when Integrating Omics Data. *Statistical Applications in Genetics and Molecular Biology*, *7*(1). https://doi.org/10.2202/1544-6115.1390  
-Li, M., Yan, J., Wen, H., Lin, J., Liang, L., Li, S., Xie, S., Li, W., Lin, C., & Jiang, G. (2021). Cortical thickness, gyrification and sulcal depth in trigeminal neuralgia. *Scientific Reports*, *11*(1), Article 1\. https://doi.org/10.1038/s41598-021-95811-z  
-Li, Y., Li, W., Zhang, T., Zhang, J., Jin, Z., & Li, L. (2021). Probing the role of the right inferior frontal gyrus during Pain-Related empathy processing: Evidence from fMRI and TMS. *Human Brain Mapping*, *42*(5), 1518–1531. https://doi.org/10.1002/hbm.25310  
-Linting, M., Meulman, J. J., Groenen, P. J. F., & van der Koojj, A. J. (2007). Nonlinear principal components analysis: Introduction and application. *Psychological Methods*, *12*(3), 336–358. https://doi.org/10.1037/1082-989X.12.3.336  
-Liu, Y., Peng, J., & Wang, Y. (2018). Application of partial least squares regression in detecting the important landscape indicators determining urban land surface temperature variation. *Landscape Ecology*, *33*(7), 1133–1145. https://doi.org/10.1007/s10980-018-0663-7  
-Massey, S. H., Stern, D., Alden, E. C., Petersen, J. E., Cobia, D. J., Wang, L., Csernansky, J. G., & Smith, M. J. (2017). Cortical thickness of neural substrates supporting cognitive empathy in individuals with schizophrenia. *Schizophrenia Research*, *179*, 119–124. https://doi.org/10.1016/j.schres.2016.09.025  
-Masten, C. L., Morelli, S. A., & Eisenberger, N. I. (2011). An fMRI investigation of empathy for ‘social pain’ and subsequent prosocial behavior. *NeuroImage*, *55*(1), 381–388. https://doi.org/10.1016/j.neuroimage.2010.11.060  
-McIntosh, A. R., & Lobaugh, N. J. (2004). Partial least squares analysis of neuroimaging data: Applications and advances. *NeuroImage*, *23*, S250–S263. https://doi.org/10.1016/j.neuroimage.2004.07.020  
-Michaels, T. M., Horan, W. P., Ginger, E. J., Martinovich, Z., Pinkham, A. E., & Smith, M. J. (2014). Cognitive empathy contributes to poor social functioning in schizophrenia: Evidence from a new self-report measure of cognitive and affective empathy. *Psychiatry Research*, *220*(3), 803–810. https://doi.org/10.1016/j.psychres.2014.08.054  
-Novak, L. (2022). *psychtoolbox: Tools for psychology research and psychometrics*. Olomouc University Social Health Institute, Palacky University in Olomouc, Olomouc, Czech Republic. https://gitlab.com/lukas.novak/psychtoolbox  
-Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., Dechterenko, F., Ptacek, R., & Tavel, P. (2021). Psychometric Analysis of the Czech Version of the Toronto Empathy Questionnaire. *International Journal of Environmental Research and Public Health*, *18*(10), Article 10\. https://doi.org/10.3390/ijerph18105343  
-Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., & Tavel, P. (2022). Neural correlates of compassion – An integrative systematic review. *International Journal of Psychophysiology*, *172*, 46–59. https://doi.org/10.1016/j.ijpsycho.2021.12.004  
-Rajasundaram, D. (2015). *Integrative analysis of heterogeneous plant cell wall related data* \[Doctoralthesis\]. Universität Potsdam.  
-Schaefer, A., Kong, R., Gordon, E. M., Laumann, T. O., Zuo, X.-N., Holmes, A. J., Eickhoff, S. B., & Yeo, B. T. T. (2018). Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. *Cerebral Cortex*, *28*(9), 3095–3114. https://doi.org/10.1093/cercor/bhx179  
-Schmidt, T., Roser, P., Ze, O., Juckel, G., Suchan, B., & Thoma, P. (2017). Cortical thickness and trait empathy in patients and people at high risk for alcohol use disorders. *Psychopharmacology*, *234*(23), 3521–3533. https://doi.org/10.1007/s00213-017-4741-3  
-Shibata, K., Watanabe, T., Kawato, M., & Sasaki, Y. (2016). Differential Activation Patterns in the Same Brain Region Led to Opposite Emotional States. *PLOS Biology*, *14*(9), e1002546. https://doi.org/10.1371/journal.pbio.1002546  
-Spreng, R. N., McKinnon, M. C., Mar, R. A., & Levine, B. (2009). The toronto empathy questionnaire: Scale development and initial validation of a factor-analytic solution to multiple empathy measures. *Journal of Personality Assessment*, *91*(1), 62–71. https://doi.org/10.1080/00223890802484381  
-Tholen, M. G., Trautwein, F.-M., Böckler, A., Singer, T., & Kanske, P. (2020). Functional magnetic resonance imaging (fMRI) item analysis of empathy and theory of mind. *Human Brain Mapping*, *41*(10), 2611–2628. https://doi.org/10.1002/hbm.24966  
-Uribe, C., Puig-Davi, A., Abos, A., Baggio, H. C., Junque, C., & Segura, B. (2019). Neuroanatomical and Functional Correlates of Cognitive and Affective Empathy in Young Healthy Adults. *Frontiers in Behavioral Neuroscience*, *13*. https://doi.org/10.3389/fnbeh.2019.00085  
-van der Graaff, J., Meeus, W., Wied, M. de, Boxtel, A. van, Lier, P. A. C. van, Koot, H. M., & Branje, S. (2016). Motor, affective and cognitive empathy in adolescence: Interrelations between facial electromyography and self-reported trait and state measures. *Cognition and Emotion*, *30*(4), 745–761. https://doi.org/10.1080/02699931.2015.1027665  
-Van Rossum, G., & Drake, F. L. (2009). *Python 3 Reference Manual*. CreateSpace.  
-Völlm, B. A., Taylor, A. N. W., Richardson, P., Corcoran, R., Stirling, J., McKie, S., Deakin, J. F. W., & Elliott, R. (2006). Neuronal correlates of theory of mind and empathy: A functional magnetic resonance imaging study in a nonverbal task. *NeuroImage*, *29*(1), 90–98. https://doi.org/10.1016/j.neuroimage.2005.07.022  
-Voorhies, W. I., Miller, J. A., Yao, J. K., Bunge, S. A., & Weiner, K. S. (2021). Cognitive insights from tertiary sulci in prefrontal cortex. *Nature Communications*, *12*(1), Article 1\. https://doi.org/10.1038/s41467-021-25162-w  
+Albiero, P., Matricardi, G., Speltri, D., & Toso, D. (2009). The assessment of empathy in adolescence: A contribution to the Italian validation of the "Basic Empathy Scale". *Journal of Adolescence*, *32*(2), 393–408. https://doi.org/10.1016/j.adolescence.2008.01.001
+
+Avinun, R., Israel, S., Knodt, A. R., & Hariri, A. R. (2020). Little evidence for associations between the Big Five personality traits and variability in brain gray or white matter. *NeuroImage, 220*, 117092. https://doi.org/10.1016/j.neuroimage.2020.117092
+
+Bachmann, T., Schroeter, M. L., Chen, K., Reiman, E. M., & Weise, C. M. (2023). Longitudinal changes in surface based brain morphometry measures in amnestic mild cognitive impairment and Alzheimer's Disease. *NeuroImage: Clinical*, *38*, 103371. https://doi.org/10.1016/j.nicl.2023.103371
+
+Banissy, M. J., Kanai, R., Walsh, V., & Rees, G. (2012). Inter-individual differences in empathy are reflected in human brain structure. *NeuroImage*, *62*(3), 2034–2039. https://doi.org/10.1016/j.neuroimage.2012.05.081
+
+Baron-Cohen, S., & Wheelwright, S. (2004). The empathy quotient: An investigation of adults with asperger syndrome or high functioning autism, and normal sex differences. *Journal of Autism and Developmental Disorders*, *34*(2), 163–175. https://doi.org/10.1023/B:JADD.0000022607.19833.00
+
+Batchelder, L., Brosnan, M., & Ashwin, C. (2017). The Development and Validation of the Empathy Components Questionnaire (ECQ). *PLOS ONE*, *12*(1), e0169185. https://doi.org/10.1371/journal.pone.0169185
+
+Bohon, C., & Welch, H. (2021). Quadratic relations of BMI with depression and brain volume in children: Analysis of data from the ABCD study. *Journal of Psychiatric Research*, *136*, 421–427. https://doi.org/10.1016/j.jpsychires.2021.02.038
+
+Bray, K. O., Pozzi, E., Vijayakumar, N., Richmond, S., Deane, C., Pantelis, C., Anderson, V., & Whittle, S. (2022). Individual differences in brain structure and self-reported empathy in children. *Cognitive, Affective, & Behavioral Neuroscience*, *22*(5), 1078–1089. https://doi.org/10.3758/s13415-022-00993-2
+
+Chen, Y.-W., & Canli, T. (2022). "Nothing to see here": No structural brain differences as a function of the Big Five personality traits from a systematic review and meta-analysis. *Personality Neuroscience, 5*, e8. https://doi.org/10.1017/pen.2021.5
+
+Christov-Moore, L., Reggente, N., Douglas, P. K., Feusner, J. D., & Iacoboni, M. (2020). Predicting empathy from resting state brain connectivity: A multivariate approach. *Frontiers in Integrative Neuroscience, 14*, 3. https://doi.org/10.3389/fnint.2020.00003
+
+Chrysikou, E. G., & Thompson, W. J. (2016). Assessing cognitive and affective empathy through the Interpersonal Reactivity Index: An argument against a two-factor model. *Assessment*, *23*(6), 769–777. https://doi.org/10.1177/1073191115599055
+
+Corriveau-Lecavalier, N., Duchesne, S., Gauthier, S., Hudon, C., Kergoat, M.-J., Mellah, S., Belleville, S., & Disease-Quebec (CIMA-Q), for the C. for the E. I. of A. (2020). A quadratic function of activation in individuals at risk of Alzheimer's disease. *Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring*, *12*(1), e12139. https://doi.org/10.1002/dad2.12139
+
+Cox, C. L., Uddin, L. Q., Di Martino, A., Castellanos, F. X., Milham, M. P., & Kelly, C. (2012). The balance between feeling and knowing: Affective and cognitive empathy are reflected in the brain's intrinsic functional dynamics. *Social Cognitive and Affective Neuroscience*, *7*(6), 727–737. https://doi.org/10.1093/scan/nsr051
+
+Davis, M. H. (1980). A multidimensional approach to individual difference in empathy. *JSAS Catalog of Selected Documents in Psychology*, 85.
+
+Davis, M. H. (1983). Measuring individual differences in empathy: Evidence for a multidimensional approach. *Journal of Personality and Social Psychology*, *44*(1), 113–126. https://doi.org/10.1037/0022-3514.44.1.113
+
+Eres, R., Decety, J., Louis, W. R., & Molenberghs, P. (2015). Individual differences in local gray matter density are associated with differences in affective and cognitive empathy. *NeuroImage*, *117*, 305–310. https://doi.org/10.1016/j.neuroimage.2015.05.038
+
+Fan, Y., Duncan, N. W., de Greck, M., & Northoff, G. (2011). Is there a core neural network in empathy? An fMRI based quantitative meta-analysis. *Neuroscience & Biobehavioral Reviews*, *35*(3), 903–911. https://doi.org/10.1016/j.neubiorev.2010.10.009
+
+Giorgio, J., Landau, S. M., Jagust, W. J., Tino, P., & Kourtzi, Z. (2020). Modelling prognostic trajectories of cognitive decline due to Alzheimer's disease. *NeuroImage: Clinical*, *26*, 102199. https://doi.org/10.1016/j.nicl.2020.102199
+
+Griffiths-King, D., Wood, A. G., & Novak, J. (2023). Predicting 'Brainage' in late childhood to adolescence (6-17yrs) using structural MRI, morphometric similarity, and machine learning. *Scientific Reports*, *13*(1), Article 1. https://doi.org/10.1038/s41598-023-42414-5
+
+Hall, J. A., & Schwartz, R. (2019). Empathy present and future. *The Journal of Social Psychology*, *159*(3), 225–243. https://doi.org/10.1080/00224545.2018.1477442
+
+Kajonius, P. J., & Björkman, T. (2020). Individuals with dark traits have the ability but not the disposition to empathize. *Personality and Individual Differences*, *155*, 109716. https://doi.org/10.1016/j.paid.2019.109716
+
+Kim, E. J., Son, J.-W., Park, S. K., Chung, S., Ghim, H.-R., Lee, S., Lee, S.-I., Shin, C.-J., Kim, S., Ju, G., Park, H., & Lee, J. (2020). Cognitive and Emotional Empathy in Young Adolescents: An fMRI Study. *Journal of the Korean Academy of Child and Adolescent Psychiatry*, *31*(3), 121–130. https://doi.org/10.5765/jkacap.200020
+
+Lamm, C., Decety, J., & Singer, T. (2011). Meta-analytic evidence for common and distinct neural networks associated with directly experienced pain and empathy for pain. *NeuroImage*, *54*(3), 2492–2502. https://doi.org/10.1016/j.neuroimage.2010.10.014
+
+Lang, S., Yu, T., Markl, A., Müller, F., & Kotchoubey, B. (2011). Hearing others' pain: Neural activity related to empathy. *Cognitive, Affective, & Behavioral Neuroscience*, *11*(3), 386. https://doi.org/10.3758/s13415-011-0035-0
+
+Lê Cao, K.-A., Rossouw, D., Robert-Granié, C., & Besse, P. (2008). A Sparse PLS for Variable Selection when Integrating Omics Data. *Statistical Applications in Genetics and Molecular Biology*, *7*(1). https://doi.org/10.2202/1544-6115.1390
+
+Li, M., Yan, J., Wen, H., Lin, J., Liang, L., Li, S., Xie, S., Li, W., Lin, C., & Jiang, G. (2021). Cortical thickness, gyrification and sulcal depth in trigeminal neuralgia. *Scientific Reports*, *11*(1), Article 1. https://doi.org/10.1038/s41598-021-95811-z
+
+Li, Y., Li, W., Zhang, T., Zhang, J., Jin, Z., & Li, L. (2021). Probing the role of the right inferior frontal gyrus during Pain-Related empathy processing: Evidence from fMRI and TMS. *Human Brain Mapping*, *42*(5), 1518–1531. https://doi.org/10.1002/hbm.25310
+
+Linting, M., Meulman, J. J., Groenen, P. J. F., & van der Koojj, A. J. (2007). Nonlinear principal components analysis: Introduction and application. *Psychological Methods*, *12*(3), 336–358. https://doi.org/10.1037/1082-989X.12.3.336
+
+Liu, Y., Peng, J., & Wang, Y. (2018). Application of partial least squares regression in detecting the important landscape indicators determining urban land surface temperature variation. *Landscape Ecology*, *33*(7), 1133–1145. https://doi.org/10.1007/s10980-018-0663-7
+
+Marek, S., Tervo-Clemmens, B., Calabro, F. J., Montez, D. F., Kay, B. P., Hatoum, A. S., Donohue, M. R., Foran, W., Miller, R. L., Hendrickson, T. J., Malone, S. M., Kandala, S., Feczko, E., Miranda-Dominguez, O., Graham, A. M., Earl, E. A., Perrone, A. J., Cordova, M., Doyle, O., … Dosenbach, N. U. F. (2022). Reproducible brain-wide association studies require thousands of individuals. *Nature, 603*(7902), 654–660. https://doi.org/10.1038/s41586-022-04492-9
+
+Massey, S. H., Stern, D., Alden, E. C., Petersen, J. E., Cobia, D. J., Wang, L., Csernansky, J. G., & Smith, M. J. (2017). Cortical thickness of neural substrates supporting cognitive empathy in individuals with schizophrenia. *Schizophrenia Research*, *179*, 119–124. https://doi.org/10.1016/j.schres.2016.09.025
+
+Masten, C. L., Morelli, S. A., & Eisenberger, N. I. (2011). An fMRI investigation of empathy for 'social pain' and subsequent prosocial behavior. *NeuroImage*, *55*(1), 381–388. https://doi.org/10.1016/j.neuroimage.2010.11.060
+
+McIntosh, A. R., & Lobaugh, N. J. (2004). Partial least squares analysis of neuroimaging data: Applications and advances. *NeuroImage*, *23*, S250–S263. https://doi.org/10.1016/j.neuroimage.2004.07.020
+
+Michaels, T. M., Horan, W. P., Ginger, E. J., Martinovich, Z., Pinkham, A. E., & Smith, M. J. (2014). Cognitive empathy contributes to poor social functioning in schizophrenia: Evidence from a new self-report measure of cognitive and affective empathy. *Psychiatry Research*, *220*(3), 803–810. https://doi.org/10.1016/j.psychres.2014.08.054
+
+Novak, L. (2022). *psychtoolbox: Tools for psychology research and psychometrics*. Olomouc University Social Health Institute, Palacky University in Olomouc, Olomouc, Czech Republic. https://gitlab.com/lukas.novak/psychtoolbox
+
+Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., Dechterenko, F., Ptacek, R., & Tavel, P. (2021). Psychometric Analysis of the Czech Version of the Toronto Empathy Questionnaire. *International Journal of Environmental Research and Public Health*, *18*(10), Article 10. https://doi.org/10.3390/ijerph18105343
+
+Novak, L., Malinakova, K., Mikoska, P., van Dijk, J. P., & Tavel, P. (2022). Neural correlates of compassion – An integrative systematic review. *International Journal of Psychophysiology*, *172*, 46–59. https://doi.org/10.1016/j.ijpsycho.2021.12.004
+
+R Core Team. (2020). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing. https://www.R-project.org/
+
+Rajasundaram, D. (2015). *Integrative analysis of heterogeneous plant cell wall related data* [Doctoral thesis]. Universität Potsdam.
+
+Rasero, J., Sentis, A. I., Yeh, F.-C., & Verstynen, T. (2021). Integrating across neuroimaging modalities boosts prediction accuracy of cognitive ability. *PLOS Computational Biology, 17*(3), e1008347. https://doi.org/10.1371/journal.pcbi.1008347
+
+Rohart, F., Gautier, B., Singh, A., & Lê Cao, K.-A. (2017). mixOmics: An R package for 'omics feature selection and multiple data integration. *PLOS Computational Biology, 13*(11), e1005752. https://doi.org/10.1371/journal.pcbi.1005752
+
+Schaefer, A., Kong, R., Gordon, E. M., Laumann, T. O., Zuo, X.-N., Holmes, A. J., Eickhoff, S. B., & Yeo, B. T. T. (2018). Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. *Cerebral Cortex*, *28*(9), 3095–3114. https://doi.org/10.1093/cercor/bhx179
+
+Schmidt, T., Roser, P., Ze, O., Juckel, G., Suchan, B., & Thoma, P. (2017). Cortical thickness and trait empathy in patients and people at high risk for alcohol use disorders. *Psychopharmacology*, *234*(23), 3521–3533. https://doi.org/10.1007/s00213-017-4741-3
+
+Schulz, M.-A., Bzdok, D., Haufe, S., Haynes, J.-D., & Ritter, K. (2024). Performance reserves in brain-imaging-based phenotype prediction. *Cell Reports, 43*(1), 113597. https://doi.org/10.1016/j.celrep.2023.113597
+
+Shibata, K., Watanabe, T., Kawato, M., & Sasaki, Y. (2016). Differential Activation Patterns in the Same Brain Region Led to Opposite Emotional States. *PLOS Biology*, *14*(9), e1002546. https://doi.org/10.1371/journal.pbio.1002546
+
+Spreng, R. N., McKinnon, M. C., Mar, R. A., & Levine, B. (2009). The toronto empathy questionnaire: Scale development and initial validation of a factor-analytic solution to multiple empathy measures. *Journal of Personality Assessment*, *91*(1), 62–71. https://doi.org/10.1080/00223890802484381
+
+Tholen, M. G., Trautwein, F.-M., Böckler, A., Singer, T., & Kanske, P. (2020). Functional magnetic resonance imaging (fMRI) item analysis of empathy and theory of mind. *Human Brain Mapping*, *41*(10), 2611–2628. https://doi.org/10.1002/hbm.24966
+
+Uribe, C., Puig-Davi, A., Abos, A., Baggio, H. C., Junque, C., & Segura, B. (2019). Neuroanatomical and Functional Correlates of Cognitive and Affective Empathy in Young Healthy Adults. *Frontiers in Behavioral Neuroscience*, *13*. https://doi.org/10.3389/fnbeh.2019.00085
+
+van der Graaff, J., Meeus, W., Wied, M. de, Boxtel, A. van, Lier, P. A. C. van, Koot, H. M., & Branje, S. (2016). Motor, affective and cognitive empathy in adolescence: Interrelations between facial electromyography and self-reported trait and state measures. *Cognition and Emotion*, *30*(4), 745–761. https://doi.org/10.1080/02699931.2015.1027665
+
+Van Rossum, G., & Drake, F. L. (2009). *Python 3 Reference Manual*. CreateSpace.
+
+Varoquaux, G. (2018). Cross-validation failure: Small sample sizes lead to large error bars. *NeuroImage, 180*(Pt A), 68–77. https://doi.org/10.1016/j.neuroimage.2017.06.061
+
+Völlm, B. A., Taylor, A. N. W., Richardson, P., Corcoran, R., Stirling, J., McKie, S., Deakin, J. F. W., & Elliott, R. (2006). Neuronal correlates of theory of mind and empathy: A functional magnetic resonance imaging study in a nonverbal task. *NeuroImage*, *29*(1), 90–98. https://doi.org/10.1016/j.neuroimage.2005.07.022
+
+Voorhies, W. I., Miller, J. A., Yao, J. K., Bunge, S. A., & Weiner, K. S. (2021). Cognitive insights from tertiary sulci in prefrontal cortex. *Nature Communications*, *12*(1), Article 1. https://doi.org/10.1038/s41467-021-25162-w
+
 Yao, J. K., Voorhies, W. I., Miller, J. A., Bunge, S. A., & Weiner, K. S. (2023). Sulcal depth in prefrontal cortex: A novel predictor of working memory performance. *Cerebral Cortex*, *33*(5), 1799–1813. https://doi.org/10.1093/cercor/bhac173
-Zaki, J., Davis, J. I., & Ochsner, K. N. (2012). Overlapping activity in anterior insula during interoception and emotional experience. *NeuroImage*, *62*(1), 493–499. https://doi.org/10.1016/j.neuroimage.2012.05.012 
-Avinun, R., Israel, S., Knodt, A. R., & Hariri, A. R. (2020). Little evidence for associations between the Big Five personality traits and variability in brain gray or white matter. *NeuroImage, 220*, 117092. [https://doi.org/10.1016/j.neuroimage.2020.117092](https://doi.org/10.1016/j.neuroimage.2020.117092)
 
-Chen, Y.-W., & Canli, T. (2022). “Nothing to see here”: No structural brain differences as a function of the Big Five personality traits from a systematic review and meta-analysis. *Personality Neuroscience, 5*, e8. [https://doi.org/10.1017/pen.2021.5](https://doi.org/10.1017/pen.2021.5)
-
-Marek, S., Tervo-Clemmens, B., Calabro, F. J., Montez, D. F., Kay, B. P., Hatoum, A. S., Donohue, M. R., Foran, W., Miller, R. L., Hendrickson, T. J., Malone, S. M., Kandala, S., Feczko, E., Miranda-Dominguez, O., Graham, A. M., Earl, E. A., Perrone, A. J., Cordova, M., Doyle, O., … Dosenbach, N. U. F. (2022). Reproducible brain-wide association studies require thousands of individuals. *Nature, 603*(7902), 654–660. [https://doi.org/10.1038/s41586-022-04492-9](https://doi.org/10.1038/s41586-022-04492-9)
-
-Rasero, J., Sentis, A. I., Yeh, F.-C., & Verstynen, T. (2021). Integrating across neuroimaging modalities boosts prediction accuracy of cognitive ability. *PLOS Computational Biology, 17*(3), e1008347. [https://doi.org/10.1371/journal.pcbi.1008347](https://doi.org/10.1371/journal.pcbi.1008347)
-
-Schulz, M.-A., Bzdok, D., Haufe, S., Haynes, J.-D., & Ritter, K. (2024). Performance reserves in brain-imaging-based phenotype prediction. *Cell Reports, 43*(1), 113597. (https://doi.org/10.1016/j.celrep.2023.113597)
-
-Varoquaux, G. (2018). Cross-validation failure: Small sample sizes lead to large error bars. *NeuroImage, 180*(Pt A), 68–77. [https://doi.org/10.1016/j.neuroimage.2017.06.061](https://doi.org/10.1016/j.neuroimage.2017.06.061)
-
-Christov-Moore, L., Reggente, N., Douglas, P. K., Feusner, J. D., & Iacoboni, M. (2020). Predicting empathy from resting state brain connectivity: A multivariate approach. *Frontiers in Integrative Neuroscience, 14*, 3. [https://doi.org/10.3389/fnint.2020.00003](https://doi.org/10.3389/fnint.2020.00003)
+Zaki, J., Davis, J. I., & Ochsner, K. N. (2012). Overlapping activity in anterior insula during interoception and emotional experience. *NeuroImage*, *62*(1), 493–499. https://doi.org/10.1016/j.neuroimage.2012.05.012
