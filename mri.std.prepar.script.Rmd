@@ -2765,9 +2765,11 @@ Although in-sample fit appeared moderate for some models (e.g., fitted $R^2$ of 
 
 Given that $Q^2<0$ indicates lack of useful generalization, we do not interpret the fitted SPLSR regression coefficients in the main text. Coefficient are therefore provided only as descriptive material in Supplementary Material 2. Figure\ \@ref(fig:RsquaredPlot) depicts the relationship between predicted and observed empathy scores for the gyrification model.
 
-```{r RsquaredPlot, fig.cap= "relationship between predicted values by the model and observed values in TEQ score using gyrification for prediction of empathy score", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
+```{r RsquaredPlot, fig.cap= "relationship between predicted values (y-axis) by the model and observed values (x-axis) in TEQ score using gyrification for prediction of empathy score. The blue line shows the linear relationship between observed and predicted values with 95% confidence interval (gray shading). The red dashed line indicates perfect prediction (y=x). Q² = Cross-validated coefficient of determination (predictive accuracy metric), p = p-value from permutation test (1000 permutations), CV = Cross-validation (leave-one-out method).", fig.height=4.5, fig.width=5, warning=FALSE, essage=FALSE}
 pls_sparse_plots$gyrification
 ```
+
+Note: Scatter plot showing observed TEQ scores (x-axis) versus predicted TEQ scores (y-axis) from nested leave-one-out cross-validation using sparse partial least squares regression on gyrification measures. Each point represents one participant. The blue line shows the linear relationship between observed and predicted values with 95% confidence interval (gray shading). The red dashed line indicates perfect prediction (y=x). The model shows poor predictive performance (Q² = -9.196, p = 0.438), indicating gyrification measures do not reliably predict TEQ scores beyond chance.
 
 ```{python saving_intensities_from_XML_file, include=FALSE}
 #reticulate::repl_python()
